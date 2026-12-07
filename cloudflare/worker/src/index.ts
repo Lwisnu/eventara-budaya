@@ -166,12 +166,15 @@ async function authenticate(request: Request, env: Env): Promise<AuthUser | null
       jwks = createRemoteJWKSet(new URL(env.OIDC_JWKS_URL));
       jwksByUrl.set(env.OIDC_JWKS_URL, jwks);
     }
+    const trustedIssuers = env.OIDC_ISSUER === "https://accounts.google.com"
+      ? ["https://accounts.google.com", "accounts.google.com"]
+      : env.OIDC_ISSUER;
     const verified = await jwtVerify(token, jwks, {
-      issuer: env.OIDC_ISSUER,
+      issuer: trustedIssuers,
       audience: env.OIDC_AUDIENCE,
     });
     const claims: JWTPayload = verified.payload;
-    if (!claims.sub || typeof claims.email !== "string") return null;
+    if (!claims.sub || typeof claims.email !== "string" || claims.email_verified !== true) return null;
     return {
       subject: claims.sub,
       issuer: String(claims.iss || env.OIDC_ISSUER),
