@@ -222,18 +222,133 @@ async function audit(env: Env, user: AuthUser, action: string, target = "", deta
   ).bind(id, user.subject, user.email, action, target.slice(0, 180), details.slice(0, 500), now()).run();
 }
 
+type EventInput = {
+  title?: string; category?: string; description?: string; culturalRelevance?: string;
+  supportingLinks?: string[]; format?: string; startDate?: string; endDate?: string;
+  startTime?: string; endTime?: string; venue?: string; address?: string; district?: string;
+  mapLink?: string; latitude?: string | number; longitude?: string | number;
+  ticketType?: string; ticketPrice?: string; ticketLink?: string; registrationInfo?: string;
+  status?: string; posterBase64?: string; posterContentType?: string; posterName?: string;
+  responsibilityLetterBase64?: string; responsibilityLetterContentType?: string;
+  responsibilityLetterName?: string;
+};
+
+async function readBody(request: Request): Promise<Record<string, unknown>> {
+  try {
+    const value = await request.json();
+    return value && typeof value === "object" ? value as Record<string, unknown> : {};
+  } catch { return {}; }
+}
+
+function textValue(value: unknown, max = 4000) {
+  return String(value ?? "").trim().slice(0, max);
+}
+
+function safeFilePart(value: string) {
+  return value.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80) || "file";
+}
+
+function cleanEvent(input: EventInput) {
+  const links = Array.isArray(input.supportingLinks)
+    ? input.supportingLinks.filter((value): value is string => typeof value === "string" && /^https?:\/\//i.test(value.trim())).map(value => value.trim()).slice(0, 12)
+    : [];
+  const latitude = Number(input.latitude);
+  const longitude = Number(input.longitude);
+  return {
+    title: textValue(input.title, 200),
+    category: textValue(input.category, 100),
+    description: textValue(input.description, 10000),
+    cultural_relevance: textValue(input.culturalRelevance, 3000),
+    supporting_links_json: JSON.stringify(links),
+    format: ["Luring", "Daring", "Hibrida"].includes(String(input.format)) ? String(input.format) : "Luring",
+    start_date: textValue(input.startDate, 20),
+    end_date: textValue(input.endDate, 20),
+    start_time: textValue(input.startTime, 20),
+    end_time: textValue(input.endTime, 20),
+    venue: textValue(input.venue, 250),
+    address: textValue(input.address, 500),
+    district: textValue(input.district, 120),
+    map_link: /^https?:\/\//i.test(String(input.mapLink || "")) ? textValue(input.mapLink, 1000) : "",
+    latitude: Number.isFinite(latitude) && input.latitude !== "" && latitude >= -90 && latitude <= 90 ? latitude : null,
+    longitude: Number.isFinite(longitude) && input.longitude !== "" && longitude >= -180 && longitude <= 180 ? longitude : null,
+    ticket_type: input.ticketType === "Berbayar" ? "Berbayar" : "Gratis",
+    ticket_price: textValue(input.ticketPrice, 100),
+    ticket_link: /^https?:\/\//i.test(String(input.ticketLink || "")) ? textValue(input.ticketLink, 1000) : "",
+    registration_info: textValue(input.registrationInfo, 2000),
+    responsibility_letter_name: textValue(input.responsibilityLetterName, 200),
+  };
+}
+
+async function storeUpload(env: Env, folder: "event-posters" | "event-evidence", ownerId: string, eventId: string, base64?: string, contentType?: string, fileName?: string) {
+  if (!base64 || !contentType) return "";
+  const allowed = ["image/jpeg", "image/png", "application/pdf"];
+  if (!allowed.includes(contentType)) throw new Error("Jenis file tidak didukung.");
+  if (base64.length > 11_200_000) throw new Error("Ukuran file melebihi batas 8 MB.");
+  let binary: string;
+  try { binary = atob(base64); } catch { throw new Error("Data file tidak valid."); }
+  if (binary.length > 8 * 1024 * 1024) throw new Error("Ukuran file melebihi batas 8 MB.");
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  const key = folder + "/" + safeFilePart(ownerId) + "/" + eventId + "/" + safeFilePart(fileName || "upload");
+  await env.MEDIA.put(key, bytes, { httpMetadata: { contentType } });
+  return key;
+}
+
+function eventValues(record: Record<string, unknown>) {
+  const columns = Object.keys(record);
+  return { columns, values: columns.map(column => record[column]) };
+}
+
+async function insertEvent(env: Env, record: Record<string, unknown>) {
+  const { columns, values } = eventValues(record);
+  const sql = `INSERT INTO events (${columns.join(",")}) VALUES (${columns.map(() => "?").join(",")})`;
+  await env.DB.prepare(sql).bind(...values).run();
+}
+
+async function updateEvent(env: Env, id: string, record: Record<string, unknown>) {
+  const { columns, values } = eventValues(record);
+  const sql = `UPDATE events SET ${columns.map(column => column + " = ?").join(",")} WHERE id = ?`;
+  const result = await env.DB.prepare(sql).bind(...values, id).run();
+  return (result.meta.changes || 0) > 0;
+}
+
+async function findEvent(env: Env, id: string) {
+  return await env.DB.prepare("SELECT * FROM events WHERE id = ? OR legacy_event_id = ? LIMIT 1")
+    .bind(id, id).first<EventRow>();
+}
+
+async function isOwner(user: AuthUser, env: Env, row: EventRow) {
+  const owners = await legacyOwnerIds(user, env);
+  return owners.includes(row.owner_id) || (!!row.legacy_owner_id && owners.includes(row.legacy_owner_id));
+}
+
+function eventHistory(row: EventRow) {
+  return parseJson<Array<{ at: string; action: string; note?: string }>>(row.history_json, []);
+}
+
+function adminRecordId(email: string) {
+  let hash = 2166136261;
+  for (const char of normalizeEmail(email)) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+  return "adm_" + (hash >>> 0).toString(16);
+}
+
 async function handleMedia(request: Request, env: Env, user: AuthUser | null, origin: string) {
   const key = new URL(request.url).searchParams.get("key");
-  if (!key || !key.startsWith("event-posters/")) return failure("Media tidak ditemukan.", 404);
-  const event = await env.DB.prepare("SELECT * FROM events WHERE poster_path = ? LIMIT 1").bind(key).first<EventRow>();
+  if (!key || (!key.startsWith("event-posters/") && !key.startsWith("event-evidence/"))) {
+    return failure("Media tidak ditemukan.", 404);
+  }
+
+  const isEvidence = key.startsWith("event-evidence/");
+  const event = isEvidence
+    ? await env.DB.prepare("SELECT * FROM events WHERE responsibility_letter_path = ? LIMIT 1").bind(key).first<EventRow>()
+    : await env.DB.prepare("SELECT * FROM events WHERE poster_path = ? LIMIT 1").bind(key).first<EventRow>();
   if (!event) return failure("Media tidak ditemukan.", 404);
 
-  if (event.status !== "published") {
+  if (isEvidence || event.status !== "published") {
     if (!user) return failure("Akses media ditolak.", 401);
-    const owners = await legacyOwnerIds(user, env);
-    const isOwner = owners.includes(event.owner_id) || (!!event.legacy_owner_id && owners.includes(event.legacy_owner_id));
+    const owner = await isOwner(user, env, event);
     const role = await roleFor(user, env);
-    if (!isOwner && role !== "admin" && role !== "superadmin") return failure("Akses media ditolak.", 403);
+    if (!owner && role !== "admin" && role !== "superadmin") return failure("Akses media ditolak.", 403);
   }
 
   const object = await env.MEDIA.get(key);
@@ -241,10 +356,9 @@ async function handleMedia(request: Request, env: Env, user: AuthUser | null, or
   const headers = new Headers();
   object.writeHttpMetadata(headers);
   headers.set("etag", object.httpEtag);
-  headers.set("Cache-Control", event.status === "published" ? "public, max-age=3600" : "private, no-store");
+  headers.set("Cache-Control", !isEvidence && event.status === "published" ? "public, max-age=3600" : "private, no-store");
   return new Response(object.body, { headers });
 }
-
 async function route(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -293,6 +407,223 @@ async function route(request: Request, env: Env): Promise<Response> {
   if (method === "GET" && path === "/api/access/me") {
     if (!user) return failure("Autentikasi diperlukan.", 401);
     return response({ role: await roleFor(user, env) });
+  }
+
+  if (method === "POST" && path === "/api/organizer/profile") {
+    if (!user) return failure("Autentikasi diperlukan.", 401);
+    const body = await readBody(request);
+    const displayName = textValue(body.displayName, 120);
+    if (!displayName) return failure("Nama tampilan penyelenggara wajib diisi.", 400);
+    const existing = await allProfilesFor(user, env);
+    const ids = await legacyOwnerIds(user, env);
+    const legacyId = ids.find(id => id !== user.subject) || existing?.legacy_owner_id || "";
+    const id = existing?.id || user.subject;
+    const type = body.type === "organization" ? "organization" : "individual";
+    const description = textValue(body.description, 1200);
+    const city = textValue(body.city, 120);
+    const website = /^https?:\/\//i.test(String(body.website || "")) ? textValue(body.website, 1000) : "";
+    const socialLink = /^https?:\/\//i.test(String(body.socialLink || "")) ? textValue(body.socialLink, 1000) : "";
+    const updatedAt = now();
+    if (existing) {
+      await env.DB.prepare(
+        "UPDATE organizer_profiles SET display_name = ?, type = ?, description = ?, city = ?, website = ?, social_link = ?, owner_id = ?, legacy_owner_id = ?, updated_at = ? WHERE id = ?"
+      ).bind(displayName, type, description, city, website, socialLink, user.subject, legacyId, updatedAt, id).run();
+    } else {
+      await env.DB.prepare(
+        "INSERT INTO organizer_profiles (id, display_name, type, description, city, website, social_link, owner_id, legacy_owner_id, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      ).bind(id, displayName, type, description, city, website, socialLink, user.subject, legacyId, updatedAt).run();
+    }
+    return response({ profile: { id, displayName, type, description, city, website, socialLink, ownerId: user.subject, updatedAt } });
+  }
+
+  if (method === "POST" && path === "/api/organizer/events") {
+    if (!user) return failure("Autentikasi diperlukan.", 401);
+    const body = await readBody(request) as EventInput;
+    const profile = await allProfilesFor(user, env);
+    if (!profile) return failure("Lengkapi profil penyelenggara sebelum mengajukan acara.", 400);
+    const fields = cleanEvent(body);
+    if (!fields.title) return failure("Nama acara wajib diisi.", 400);
+    const status = body.status === "pending" ? "pending" : "draft";
+    if (status === "pending" && (!body.posterBase64 || !fields.start_date || !fields.end_date || !fields.venue || !fields.cultural_relevance)) {
+      return failure("Poster, tanggal, lokasi, dan relevansi budaya wajib dilengkapi untuk pengajuan.", 400);
+    }
+    const id = "evt_" + crypto.randomUUID().replace(/-/g, "");
+    let posterPath = "";
+    let evidencePath = "";
+    try {
+      posterPath = await storeUpload(env, "event-posters", user.subject, id, body.posterBase64, body.posterContentType, body.posterName);
+      evidencePath = await storeUpload(env, "event-evidence", user.subject, id, body.responsibilityLetterBase64, body.responsibilityLetterContentType, body.responsibilityLetterName);
+    } catch (error) {
+      return failure(error instanceof Error ? error.message : "Unggahan file gagal.", 400);
+    }
+    const timestamp = now();
+    const ids = await legacyOwnerIds(user, env);
+    await insertEvent(env, {
+      id, legacy_event_id: null, owner_id: user.subject, legacy_owner_id: ids.find(value => value !== user.subject) || null,
+      organizer_name: profile.display_name, ...fields,
+      poster_path: posterPath, poster_name: textValue(body.posterName, 200),
+      poster_content_type: textValue(body.posterContentType, 100),
+      responsibility_letter_path: evidencePath, status, admin_note: "",
+      created_at: timestamp, updated_at: timestamp, published_at: "",
+      cancellation_requested: 0, cancellation_reason: "", cancellation_requested_at: "",
+      cancellation_admin_note: "", cancelled_at: "",
+      history_json: JSON.stringify([{ at: timestamp, action: status === "pending" ? "Pengajuan dikirim" : "Draf dibuat" }]),
+    });
+    return response({ id, status });
+  }
+
+  const organizerEventMatch = path.match(/^\/api\/organizer\/events\/([^/]+)$/);
+  if (method === "PUT" && organizerEventMatch) {
+    if (!user) return failure("Autentikasi diperlukan.", 401);
+    const id = decodeURIComponent(organizerEventMatch[1]);
+    const existing = await findEvent(env, id);
+    if (!existing || !(await isOwner(user, env, existing))) return failure("Acara tidak ditemukan pada akun ini.", 404);
+    const body = await readBody(request) as EventInput;
+    const profile = await allProfilesFor(user, env);
+    if (!profile) return failure("Profil penyelenggara tidak ditemukan.", 400);
+    const fields = cleanEvent(body);
+    if (!fields.title) return failure("Nama acara wajib diisi.", 400);
+    if (body.status === "pending" && (!fields.start_date || !fields.end_date || !fields.venue || !fields.cultural_relevance || (!body.posterBase64 && !existing.poster_path))) {
+      return failure("Poster, tanggal, lokasi, dan relevansi budaya wajib dilengkapi untuk pengajuan.", 400);
+    }
+    let posterPath = existing.poster_path || "";
+    let evidencePath = existing.responsibility_letter_path || "";
+    try {
+      const newPoster = await storeUpload(env, "event-posters", user.subject, existing.id, body.posterBase64, body.posterContentType, body.posterName);
+      const newEvidence = await storeUpload(env, "event-evidence", user.subject, existing.id, body.responsibilityLetterBase64, body.responsibilityLetterContentType, body.responsibilityLetterName);
+      if (newPoster) posterPath = newPoster;
+      if (newEvidence) evidencePath = newEvidence;
+    } catch (error) {
+      return failure(error instanceof Error ? error.message : "Unggahan file gagal.", 400);
+    }
+    const timestamp = now();
+    const status = existing.status === "published" ? "published"
+      : body.status === "pending" ? "pending"
+      : existing.status === "revision" ? "revision"
+      : body.status === "draft" ? "draft" : existing.status;
+    const history = eventHistory(existing);
+    history.push({ at: timestamp, action: existing.status === "published" ? "Acara terbit diperbarui" : status === "pending" ? "Pengajuan dikirim ulang" : "Draf diperbarui" });
+    const ids = await legacyOwnerIds(user, env);
+    const ok = await updateEvent(env, existing.id, {
+      ...fields, owner_id: user.subject, legacy_owner_id: existing.legacy_owner_id || (existing.owner_id !== user.subject ? existing.owner_id : ids.find(value => value !== user.subject) || null),
+      organizer_name: profile.display_name, poster_path: posterPath,
+      poster_name: textValue(body.posterName, 200) || existing.poster_name,
+      poster_content_type: textValue(body.posterContentType, 100) || existing.poster_content_type,
+      responsibility_letter_path: evidencePath,
+      status, admin_note: status === "pending" && existing.status === "revision" ? "" : existing.admin_note,
+      updated_at: timestamp, history_json: JSON.stringify(history.slice(-40)),
+    });
+    if (!ok) return failure("Perubahan acara gagal disimpan.", 500);
+    return response({ id, status });
+  }
+
+  const cancelRequestMatch = path.match(/^\/api\/organizer\/events\/([^/]+)\/cancel-request$/);
+  if (method === "POST" && cancelRequestMatch) {
+    if (!user) return failure("Autentikasi diperlukan.", 401);
+    const id = decodeURIComponent(cancelRequestMatch[1]);
+    const existing = await findEvent(env, id);
+    if (!existing || !(await isOwner(user, env, existing))) return failure("Acara tidak ditemukan pada akun ini.", 404);
+    if (existing.status !== "published" || existing.cancellation_requested) return failure("Acara ini tidak dapat diajukan pembatalannya.", 400);
+    const body = await readBody(request);
+    const reason = textValue(body.reason, 1500);
+    if (reason.length < 10) return failure("Jelaskan alasan pembatalan minimal 10 karakter.", 400);
+    const timestamp = now();
+    const history = eventHistory(existing);
+    history.push({ at: timestamp, action: "Penyelenggara mengajukan pembatalan", note: reason });
+    const ok = await updateEvent(env, existing.id, {
+      status: "published", cancellation_requested: 1, cancellation_reason: reason,
+      cancellation_requested_at: timestamp, updated_at: timestamp,
+      history_json: JSON.stringify(history.slice(-40)),
+    });
+    if (!ok) return failure("Pengajuan pembatalan gagal disimpan.", 500);
+    return response({ id, status: "cancellation_requested" });
+  }
+
+  if (method === "POST" && path === "/api/admin/users") {
+    if (!user) return failure("Autentikasi diperlukan.", 401);
+    const denied = await requireRole(user, env, "superadmin");
+    if (denied) return denied;
+    const body = await readBody(request);
+    const email = normalizeEmail(textValue(body.email, 254));
+    const action = body.action;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return failure("Alamat email admin tidak valid.", 400);
+    if (action !== "grant" && action !== "revoke") return failure("Tindakan pengelolaan admin tidak valid.", 400);
+    if (user.email === email) return failure("Superadmin tidak perlu menambahkan dirinya sendiri sebagai admin.", 400);
+    if (emailList(env.EVENTARA_SUPERADMIN_EMAILS).includes(email)) return failure("Akun superadmin tidak dapat dikelola sebagai admin biasa.", 400);
+    const id = adminRecordId(email);
+    const existing = await env.DB.prepare("SELECT * FROM admins WHERE id = ?").bind(id).first<Record<string, unknown>>();
+    const timestamp = now();
+    if (action === "grant") {
+      if (existing) {
+        await env.DB.prepare("UPDATE admins SET active = 1, updated_at = ?, granted_by = ? WHERE id = ?")
+          .bind(timestamp, user.email, id).run();
+      } else {
+        await env.DB.prepare("INSERT INTO admins (id, email, active, created_at, updated_at, granted_by, revoked_by) VALUES (?, ?, 1, ?, ?, ?, '')")
+          .bind(id, email, timestamp, timestamp, user.email).run();
+      }
+    } else {
+      if (!existing) return failure("Akun admin tidak ditemukan.", 404);
+      await env.DB.prepare("UPDATE admins SET active = 0, updated_at = ?, revoked_by = ? WHERE id = ?")
+        .bind(timestamp, user.email, id).run();
+    }
+    await audit(env, user, action === "grant" ? "admin_granted" : "admin_revoked", email);
+    return response({ email, active: action === "grant" });
+  }
+
+  const cancellationMatch = path.match(/^\/api\/admin\/events\/([^/]+)\/cancellation$/);
+  if (method === "POST" && cancellationMatch) {
+    if (!user) return failure("Autentikasi diperlukan.", 401);
+    const denied = await requireRole(user, env);
+    if (denied) return denied;
+    const body = await readBody(request);
+    const action = String(body.action || "");
+    const note = textValue(body.note, 1500);
+    if (!["approve", "reject", "direct"].includes(action)) return failure("Tindakan pembatalan tidak valid.", 400);
+    if (note.length < 5) return failure("Alasan atau catatan admin wajib diisi minimal 5 karakter.", 400);
+    const existing = await findEvent(env, decodeURIComponent(cancellationMatch[1]));
+    if (!existing) return failure("Acara tidak ditemukan.", 404);
+    if ((action === "approve" || action === "reject") && !existing.cancellation_requested) return failure("Tidak ada permohonan pembatalan yang menunggu keputusan.", 400);
+    if (action === "direct" && existing.status !== "published") return failure("Admin hanya dapat membatalkan acara yang sedang diterbitkan.", 400);
+    const timestamp = now();
+    const cancelled = action !== "reject";
+    const history = eventHistory(existing);
+    history.push({ at: timestamp, action: action === "approve" ? "Pembatalan disetujui admin" : action === "direct" ? "Acara dibatalkan langsung oleh admin" : "Permohonan pembatalan ditolak", note });
+    const ok = await updateEvent(env, existing.id, {
+      status: cancelled ? "cancelled" : "published", cancellation_requested: 0,
+      cancellation_admin_note: note, updated_at: timestamp,
+      cancelled_at: cancelled ? timestamp : "",
+      history_json: JSON.stringify(history.slice(-40)),
+    });
+    if (!ok) return failure("Status pembatalan gagal disimpan.", 500);
+    await audit(env, user, action === "reject" ? "event_cancellation_rejected" : "event_cancelled", existing.id, note);
+    return response({ id: existing.id, status: cancelled ? "cancelled" : "published" });
+  }
+
+  const reviewMatch = path.match(/^\/api\/admin\/events\/([^/]+)\/review$/);
+  if (method === "POST" && reviewMatch) {
+    if (!user) return failure("Autentikasi diperlukan.", 401);
+    const denied = await requireRole(user, env);
+    if (denied) return denied;
+    const id = decodeURIComponent(reviewMatch[1]);
+    const body = await readBody(request);
+    const action = String(body.action || "");
+    const note = textValue(body.note, 1500);
+    if (!["approve", "revision", "reject"].includes(action)) return failure("Keputusan admin tidak valid.", 400);
+    if ((action === "revision" || action === "reject") && !note) return failure("Catatan wajib untuk revisi atau penolakan.", 400);
+    const existing = await findEvent(env, id);
+    if (!existing) return failure("Pengajuan tidak ditemukan.", 404);
+    const timestamp = now();
+    const status = action === "approve" ? "published" : action === "revision" ? "revision" : "rejected";
+    const history = eventHistory(existing);
+    history.push({ at: timestamp, action: action === "approve" ? "Disetujui dan diterbitkan" : action === "revision" ? "Perlu revisi" : "Ditolak", note });
+    const ok = await updateEvent(env, existing.id, {
+      status, admin_note: note, updated_at: timestamp,
+      published_at: action === "approve" ? timestamp : existing.published_at,
+      history_json: JSON.stringify(history.slice(-40)),
+    });
+    if (!ok) return failure("Keputusan admin gagal disimpan.", 500);
+    await audit(env, user, "event_" + action, id, "Status: " + status);
+    return response({ id, status });
   }
 
   if (method === "GET" && path === "/api/organizer/me") {
@@ -356,20 +687,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     return response({ entries });
   }
 
-  // Write routes will be added alongside the matching frontend auth adapter.
-  // The production frontend is intentionally not pointed at this Worker yet.
-  const writeRoutes = [
-    "POST /api/organizer/profile",
-    "POST /api/organizer/events",
-    "PUT /api/organizer/events/:id",
-    "POST /api/organizer/events/:id/cancel-request",
-    "POST /api/admin/users",
-    "POST /api/admin/events/:id/cancellation",
-    "POST /api/admin/events/:id/review",
-  ];
-  if (writeRoutes.some(routeSpec => routeSpec.split(" ")[0] === method && path.startsWith(routeSpec.split(" ")[1].split("/:id")[0]))) {
-    return failure("Endpoint ini belum diaktifkan pada tahap migrasi.", 501);
-  }
+  // All current read and write routes are implemented above.
 
   return failure("Endpoint tidak ditemukan.", 404);
 }
