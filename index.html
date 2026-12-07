@@ -70,7 +70,228 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 @media(max-width:390px){.navbar{padding:0 14px}.brand{font-size:17px}.brand-logo{width:44px;height:44px}.hero-content{padding-left:20px;padding-right:20px}.hero-controls{margin-left:20px;margin-right:20px}.nearby-card{gap:6px;padding-left:9px}.nearby-pin{width:38px;height:38px}.nearby-card h2{font-size:16px}.nearby-button{padding:8px 9px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 </style>
-<script src="./config.js"></script>
+<script src="./config.js">
+/* Organizer portal client: Google ID token is verified again by the Cloudflare Worker. */
+const eventaraConfig=window.EVENTARA_CONFIG||{};
+const eventaraApiBase=String(eventaraConfig.API_BASE_URL||'').replace(/\/$/,'');
+const eventaraGoogleClientId=String(eventaraConfig.GOOGLE_CLIENT_ID||'');
+let organizerIdToken='';
+let organizerUser=null;
+let organizerProfile=null;
+let organizerEvents=[];
+let organizerStep=1;
+let editingEventId='';
+let existingPosterUrl='';
+let googleButtonReady=false;
+const organizerDialog=document.getElementById('organizerDialog');
+const organizerViews=['organizerAuthView','organizerProfileView','organizerDashboardView','organizerEventFormView'];
+function organizerShowView(id){organizerViews.forEach(viewId=>{document.getElementById(viewId).hidden=viewId!==id;});}
+function organizerSetMessage(id,message,type=''){const node=document.getElementById(id);if(!node)return;node.textContent=message;node.className='organizer-feedback'+(type?' '+type:'');}
+function organizerReady(){
+  const apiReady=eventaraApiBase.startsWith('https://')&&!eventaraApiBase.includes('YOUR-WORKER');
+  const googleReady=eventaraGoogleClientId.endsWith('.apps.googleusercontent.com')&&!eventaraGoogleClientId.includes('YOUR_GOOGLE');
+  return {apiReady,googleReady,ready:apiReady&&googleReady};
+}
+function organizerApi(path,options={}){
+  const config=organizerReady();
+  if(!config.apiReady)throw new Error('Alamat Cloudflare Worker belum diatur pada config.js.');
+  const headers={'Content-Type':'application/json',...(options.headers||{})};
+  if(organizerIdToken)headers.Authorization='Bearer '+organizerIdToken;
+  return fetch(eventaraApiBase+path,{...options,headers}).then(async response=>{
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(result.error||'Permintaan ke layanan Eventara gagal ('+response.status+').');
+    return result;
+  });
+}
+function initializeGoogleSignIn(){
+  const state=organizerReady();
+  const message=document.getElementById('organizerAuthMessage');
+  if(!state.apiReady){message.textContent='Login belum aktif: URL Cloudflare Worker belum diisi pada config.js.';}
+  else if(!state.googleReady){message.textContent='Login belum aktif: Google OAuth Client ID belum diisi pada config.js.';}
+  if(!state.ready)return;
+  if(!window.google||!google.accounts||!google.accounts.id){message.textContent='Layanan Google Login sedang dimuat. Coba sebentar lagi.';return;}
+  if(googleButtonReady)return;
+  google.accounts.id.initialize({client_id:eventaraGoogleClientId,callback:handleGoogleCredential,auto_select:false,cancel_on_tap_outside:true});
+  const container=document.getElementById('googleSignInButton');
+  container.innerHTML='';
+  google.accounts.id.renderButton(container,{type:'standard',theme:'outline',size:'large',shape:'rectangular',text:'signin_with',logo_alignment:'left',width:300});
+  googleButtonReady=true;
+  message.textContent='Gunakan akun Google untuk masuk ke Ruang Penyelenggara.';
+}
+function loadGoogleIdentityLibrary(){
+  if(window.google&&google.accounts&&google.accounts.id){initializeGoogleSignIn();return;}
+  if(document.getElementById('googleIdentityScript'))return;
+  const script=document.createElement('script');script.id='googleIdentityScript';script.src='https://accounts.google.com/gsi/client';script.async=true;script.defer=true;script.onload=initializeGoogleSignIn;script.onerror=()=>organizerSetMessage('organizerAuthMessage','Library Google Login gagal dimuat. Periksa koneksi internet.','error');document.head.appendChild(script);
+}
+async function handleGoogleCredential(response){
+  if(!response||!response.credential){organizerSetMessage('organizerAuthMessage','Google tidak mengembalikan token login. Coba lagi.','error');return;}
+  organizerIdToken=response.credential;
+  organizerSetMessage('organizerAuthMessage','Memverifikasi akun dan memuat ruang penyelenggara…');
+  try{await loadOrganizerWorkspace();}
+  catch(error){organizerIdToken='';organizerSetMessage('organizerAuthMessage',error.message||'Login gagal.','error');}
+}
+function organizerOpen(){
+  if(!organizerDialog.open)organizerDialog.showModal();
+  if(organizerIdToken){loadOrganizerWorkspace().catch(error=>organizerSetMessage('organizerAuthMessage',error.message,'error'));}
+  else{organizerShowView('organizerAuthView');loadGoogleIdentityLibrary();initializeGoogleSignIn();}
+}
+document.getElementById('openOrganizer').addEventListener('click',organizerOpen);
+document.getElementById('organizerClose').addEventListener('click',()=>organizerDialog.close());
+organizerDialog.addEventListener('click',event=>{if(event.target===organizerDialog)organizerDialog.close();});
+document.getElementById('organizerSignOut').addEventListener('click',()=>{
+  organizerIdToken='';organizerUser=null;organizerProfile=null;organizerEvents=[];editingEventId='';existingPosterUrl='';
+  document.getElementById('organizerSignedEmail').textContent='';
+  document.getElementById('organizerSignOut').hidden=true;
+  organizerShowView('organizerAuthView');
+  organizerSetMessage('organizerAuthMessage','Kamu sudah keluar dari Ruang Penyelenggara.');
+  if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect();
+});
+async function loadOrganizerWorkspace(){
+  const payload=await organizerApi('/api/organizer/me');
+  organizerUser=payload.user||null;organizerProfile=payload.profile||null;organizerEvents=Array.isArray(payload.events)?payload.events:[];
+  document.getElementById('organizerSignedEmail').textContent=organizerUser?.email||'';
+  document.getElementById('organizerSignOut').hidden=false;
+  if(!organizerProfile){
+    document.getElementById('profileDisplayName').value=organizerUser?.name||'';
+    organizerShowView('organizerProfileView');
+  }else{
+    renderOrganizerDashboard();
+    organizerShowView('organizerDashboardView');
+  }
+}
+document.getElementById('organizerProfileForm').addEventListener('submit',async event=>{
+  event.preventDefault();const button=document.getElementById('saveProfileButton');button.disabled=true;button.textContent='Menyimpan…';organizerSetMessage('profileMessage','');
+  const profile={type:document.getElementById('profileType').value,displayName:document.getElementById('profileDisplayName').value.trim(),description:document.getElementById('profileDescription').value.trim(),city:document.getElementById('profileCity').value.trim(),website:document.getElementById('profileWebsite').value.trim(),socialLink:document.getElementById('profileSocial').value.trim()};
+  try{await organizerApi('/api/organizer/profile',{method:'POST',body:JSON.stringify(profile)});await loadOrganizerWorkspace();}
+  catch(error){organizerSetMessage('profileMessage',error.message,'error');}
+  finally{button.disabled=false;button.textContent='Simpan profil';}
+});
+const organizerStatusLabels={draft:'DRAF',pending:'MENUNGGU VERIFIKASI',revision:'PERLU REVISI',published:'DITERBITKAN',rejected:'DITOLAK',cancellation_requested:'MENUNGGU PEMBATALAN',cancelled:'DIBATALKAN'};
+function renderOrganizerDashboard(){
+  document.getElementById('organizerWelcome').textContent='Halo, '+(organizerProfile?.displayName||organizerUser?.name||'Penyelenggara');
+  document.getElementById('organizerProfileSummary').textContent='Profil penyelenggara: '+(organizerProfile?.displayName||'')+' · '+(organizerProfile?.city||'Yogyakarta');
+  const list=document.getElementById('organizerEventList');list.innerHTML='';
+  if(!organizerEvents.length){const empty=document.createElement('p');empty.className='organizer-feedback';empty.textContent='Belum ada acara yang diajukan dari akun ini.';list.appendChild(empty);return;}
+  organizerEvents.slice().sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).forEach(item=>{
+    const row=document.createElement('article');row.className='organizer-submission';
+    const left=document.createElement('div');const title=document.createElement('h4');title.textContent=item.title||'Tanpa nama';const meta=document.createElement('p');meta.textContent=(item.category||'Kategori belum diisi')+' · '+(item.startDate||'Tanggal belum diatur');left.append(title,meta);
+    const status=document.createElement('span');status.className='organizer-status';status.textContent=organizerStatusLabels[item.status]||String(item.status||'STATUS');
+    row.append(left,status);list.appendChild(row);
+  });
+}
+document.getElementById('refreshOrganizerEvents').addEventListener('click',async()=>{
+  try{await loadOrganizerWorkspace();organizerSetMessage('organizerDashboardMessage','Daftar acara diperbarui.','success');}
+  catch(error){organizerSetMessage('organizerDashboardMessage',error.message,'error');}
+});
+function resetOrganizerEventForm(){
+  editingEventId='';existingPosterUrl='';
+  document.getElementById('organizerEventForm').reset();
+  document.getElementById('eventFormat').value='Luring';
+  document.getElementById('eventTicketType').value='Gratis';
+  document.getElementById('eventTicketPriceWrap').hidden=true;
+  document.getElementById('eventPoster').value='';document.getElementById('eventLetter').value='';
+  organizerStep=1;renderOrganizerStep();updateOrganizerPreview();organizerSetMessage('organizerFormMessage','');
+}
+document.getElementById('newEventButton').addEventListener('click',()=>{
+  resetOrganizerEventForm();document.getElementById('organizerProfileNote').textContent='Profil penyelenggara: '+(organizerProfile?.displayName||'')+'. Pengajuan akan tercatat atas nama profil ini.';
+  organizerShowView('organizerEventFormView');
+});
+function renderOrganizerStep(){
+  document.querySelectorAll('.organizer-step').forEach(step=>step.hidden=Number(step.dataset.organizerStep)!==organizerStep);
+  document.querySelectorAll('#organizerStepper span').forEach((node,index)=>{node.className=index+1===organizerStep?'active':index+1<organizerStep?'done':'';});
+  document.getElementById('organizerStepLabel').textContent='Langkah '+organizerStep+' dari 4';
+  document.getElementById('organizerStepPrevious').hidden=organizerStep===1;
+  document.getElementById('organizerStepNext').hidden=organizerStep===4;
+  document.getElementById('organizerSubmit').hidden=organizerStep!==4;
+}
+function validateOrganizerStep(){
+  const panel=document.querySelector('.organizer-step[data-organizer-step="'+organizerStep+'"]');
+  const required=[...panel.querySelectorAll('[required]')];
+  const missing=required.find(field=>!String(field.value||'').trim());
+  if(missing){missing.focus();missing.reportValidity();return false;}
+  if(organizerStep===2){
+    const start=document.getElementById('eventStartDate').value,end=document.getElementById('eventEndDate').value;
+    if(start&&end&&end<start){organizerSetMessage('organizerFormMessage','Tanggal selesai tidak boleh lebih awal daripada tanggal mulai.','error');return false;}
+  }
+  if(organizerStep===3&&document.getElementById('eventTicketType').value==='Berbayar'&&!document.getElementById('eventTicketPrice').value.trim()){
+    document.getElementById('eventTicketPrice').focus();organizerSetMessage('organizerFormMessage','Isi harga tiket untuk acara berbayar.','error');return false;
+  }
+  return true;
+}
+function updateOrganizerPreview(){
+  const v=id=>document.getElementById(id).value.trim();
+  document.getElementById('previewCategory').textContent=v('eventCategory').toUpperCase();
+  document.getElementById('previewTitle').textContent=v('eventTitle')||'Nama acara belum diisi';
+  document.getElementById('previewDate').textContent=(v('eventStartDate')||'Tanggal mulai')+(v('eventEndDate')&&v('eventEndDate')!==v('eventStartDate')?' – '+v('eventEndDate'):'');
+  document.getElementById('previewLocation').textContent=(v('eventVenue')||'Tempat belum diisi')+' · '+v('eventDistrict');
+  document.getElementById('previewDescription').textContent=v('eventDescription')||'Deskripsi acara akan tampil di sini.';
+}
+document.getElementById('organizerStepNext').addEventListener('click',()=>{
+  if(!validateOrganizerStep())return;organizerSetMessage('organizerFormMessage','');
+  if(organizerStep<4){organizerStep+=1;renderOrganizerStep();updateOrganizerPreview();}
+});
+document.getElementById('organizerStepPrevious').addEventListener('click',()=>{if(organizerStep>1){organizerStep-=1;renderOrganizerStep();organizerSetMessage('organizerFormMessage','');}});
+document.getElementById('organizerFormBack').addEventListener('click',()=>{renderOrganizerDashboard();organizerShowView('organizerDashboardView');});
+document.getElementById('eventTicketType').addEventListener('change',event=>{document.getElementById('eventTicketPriceWrap').hidden=event.target.value!=='Berbayar';});
+document.getElementById('eventTitle').addEventListener('input',updateOrganizerPreview);
+document.getElementById('eventCategory').addEventListener('change',updateOrganizerPreview);
+document.getElementById('eventStartDate').addEventListener('change',updateOrganizerPreview);
+document.getElementById('eventEndDate').addEventListener('change',updateOrganizerPreview);
+document.getElementById('eventVenue').addEventListener('input',updateOrganizerPreview);
+document.getElementById('eventDistrict').addEventListener('change',updateOrganizerPreview);
+document.getElementById('eventDescription').addEventListener('input',updateOrganizerPreview);
+function fileToBase64(file){
+  return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.onerror=()=>reject(new Error('File gagal dibaca.'));reader.readAsDataURL(file);});
+}
+function validateOrganizerUpload(input,label,required){
+  const file=input.files&&input.files[0];if(!file){if(required)throw new Error(label+' wajib diunggah.');return null;}
+  const allowed=['image/jpeg','image/png','application/pdf'];
+  if(!allowed.includes(file.type))throw new Error(label+' harus berupa JPG, PNG, atau PDF.');
+  if(file.size>8*1024*1024)throw new Error('Ukuran '+label.toLowerCase()+' maksimal 8 MB.');
+  return file;
+}
+document.getElementById('organizerEventForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(organizerStep!==4||!validateOrganizerStep())return;
+  if(!document.getElementById('eventConsent').checked){organizerSetMessage('organizerFormMessage','Konfirmasi kebenaran informasi wajib dicentang.','error');return;}
+  const button=document.getElementById('organizerSubmit');button.disabled=true;button.textContent='Mengirim…';organizerSetMessage('organizerFormMessage','Menyiapkan pengajuan dan mengunggah poster…');
+  try{
+    const poster=validateOrganizerUpload(document.getElementById('eventPoster'),'Poster acara',true);
+    const letter=validateOrganizerUpload(document.getElementById('eventLetter'),'Surat tanggung jawab',false);
+    const payload={
+      title:document.getElementById('eventTitle').value.trim(),
+      category:document.getElementById('eventCategory').value,
+      description:document.getElementById('eventDescription').value.trim(),
+      culturalRelevance:document.getElementById('eventCulturalRelevance').value.trim(),
+      supportingLinks:document.getElementById('eventSupportingLinks').value.split('\n').map(v=>v.trim()).filter(Boolean),
+      format:document.getElementById('eventFormat').value,
+      startDate:document.getElementById('eventStartDate').value,
+      endDate:document.getElementById('eventEndDate').value,
+      startTime:document.getElementById('eventStartTime').value,
+      endTime:document.getElementById('eventEndTime').value,
+      venue:document.getElementById('eventVenue').value.trim(),
+      address:document.getElementById('eventAddress').value.trim(),
+      district:document.getElementById('eventDistrict').value,
+      mapLink:document.getElementById('eventMapLink').value.trim(),
+      latitude:document.getElementById('eventLatitude').value,
+      longitude:document.getElementById('eventLongitude').value,
+      ticketType:document.getElementById('eventTicketType').value,
+      ticketPrice:document.getElementById('eventTicketPrice').value.trim(),
+      ticketLink:document.getElementById('eventTicketLink').value.trim(),
+      registrationInfo:document.getElementById('eventRegistrationInfo').value.trim(),
+      posterBase64:await fileToBase64(poster),
+      posterContentType:poster.type,
+      posterName:poster.name,
+      status:'pending'
+    };
+    if(letter){payload.responsibilityLetterBase64=await fileToBase64(letter);payload.responsibilityLetterContentType=letter.type;payload.responsibilityLetterName=letter.name;}
+    await organizerApi('/api/organizer/events',{method:'POST',body:JSON.stringify(payload)});
+    await loadOrganizerWorkspace();organizerShowView('organizerDashboardView');
+    organizerSetMessage('organizerDashboardMessage','Pengajuan berhasil dikirim dan menunggu verifikasi admin. Acara belum tampil di katalog sebelum disetujui.','success');
+  }catch(error){organizerSetMessage('organizerFormMessage',error.message||'Pengajuan gagal dikirim.','error');}
+  finally{button.disabled=false;button.textContent='Kirim untuk verifikasi';}
+});
+</script>
 </head>
 <body><div class="site-shell" id="top">
 <header class="navbar">
