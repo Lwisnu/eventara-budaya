@@ -38,3 +38,18 @@ Preserve source paths in an old-path → R2-key manifest. Do not delete original
 
 ## Not yet performed
 No database records exported, no files copied, no D1 created/modified, and no production code/data changed.
+
+## Physical database IDs and identity mapping
+
+- Capture AppDeploy's `__appdeploy_ddb_id` in `legacy_appdeploy_id`; it is only the old physical record key.
+- Keep Eventara's application `id` as the D1 primary key and preserve the former `eventId` separately as `legacy_event_id`.
+- Keep the old account ID from `ownerId` in `legacy_owner_id` until its new OIDC identity is verified.
+- `user_identity_map` connects `legacy_user_id` to `oidc_issuer + oidc_subject`. Set `mapping_status = 'verified'` only after the account relationship has been confirmed. Use `manual_review` for ambiguous cases.
+- Do not infer account ownership from an unverified email. Email can help locate a candidate account, but it is not sufficient proof for automatic account linking.
+- The additional columns and mapping table are introduced by `0002_legacy_identity_mapping.sql`.
+
+## Worker / authentication notes
+
+- The Cloudflare Worker API verifies bearer JWTs against the configured OIDC issuer, audience, and JWKS URL.
+- The frontend still uses AppDeploy auth and API clients. It must not be pointed at the Worker until its login/session adapter has been replaced and tested.
+- New poster and responsibility-letter uploads use R2. Old test uploads are excluded from the import.
