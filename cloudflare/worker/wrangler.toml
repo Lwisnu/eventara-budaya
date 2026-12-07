@@ -1,0 +1,41 @@
+name = "eventara-budaya-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-07"
+
+# Local development uses local D1/R2 emulation.
+# Replace the database_id and bucket name with real Cloudflare resources before remote deployment.
+[[d1_databases]]
+binding = "DB"
+database_name = "eventara-budaya"
+database_id = "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID"
+migrations_dir = "../migrations"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "eventara-budaya-media"
+
+[vars]
+# Set the values for the chosen OIDC provider before deploying.
+OIDC_ISSUER = ""
+OIDC_AUDIENCE = ""
+OIDC_JWKS_URL = ""
+ALLOWED_ORIGINS = "http://localhost:5173"
+
+[env.staging]
+name = "eventara-budaya-api-staging"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "eventara-budaya-staging"
+database_id = "REPLACE_WITH_STAGING_D1_DATABASE_ID"
+migrations_dir = "../migrations"
+
+[[env.staging.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "eventara-budaya-media-staging"
+
+[env.staging.vars]
+OIDC_ISSUER = ""
+OIDC_AUDIENCE = ""
+OIDC_JWKS_URL = ""
+ALLOWED_ORIGINS = "http://localhost:5173"
