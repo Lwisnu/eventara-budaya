@@ -33,6 +33,13 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 .organizer-button{display:inline-flex;align-items:center;gap:24px;padding:16px 20px;background:var(--gold);color:#15231c;border:0;border-radius:4px;font-size:13px;font-weight:700;text-decoration:none;margin-top:23px}.organizer-button svg{width:19px;height:19px}
 .footer{max-width:1248px;margin:auto;padding:26px 0;display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid #ffffff27;background:transparent}
 .footer .brand{font-size:22px}.footer .brand-logo{width:48px;height:48px}.footer p,.footer>span{font-size:12px;color:#aebbb2;margin:0}
+/* Event detail panel */
+.archive-card{cursor:pointer}.archive-card:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.detail-dialog{width:min(680px,calc(100% - 72px));max-width:none;max-height:88vh;padding:0;border:1px solid #ffffff30;border-radius:12px;background:#092b24;color:#f8f5ed;overflow:auto;overscroll-behavior:contain;box-shadow:0 28px 90px #000b}
+.detail-dialog::backdrop{background:rgba(0,8,7,.76);backdrop-filter:blur(3px)}
+.detail-panel{position:relative}.detail-image-wrap{height:270px;position:relative;background:#102c25}.detail-image-wrap:after{content:'';position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#061c18a8)}.detail-image-wrap>img{width:100%;height:100%;display:block;object-fit:cover}.detail-status{position:absolute;z-index:2;right:18px;top:18px;padding:9px 14px;border-radius:4px;background:#183d32ef;color:#f4e6c7;font-size:10px;font-weight:700;letter-spacing:1px}.detail-close{position:absolute;z-index:3;right:16px;top:16px;width:46px;height:46px;border:0;border-radius:50%;background:#08271fe8;color:#fff;font-size:34px;line-height:1;display:grid;place-items:center}.detail-status{right:72px}
+.detail-content{padding:42px 38px 38px}.detail-content>.eyebrow{margin:0 0 18px}.detail-content h2{font-family:Oswald,'Arial Narrow',sans-serif;font-size:clamp(32px,5vw,48px);line-height:1.04;text-transform:uppercase;margin:0 0 24px;color:#fff}.detail-facts{display:grid;gap:14px;margin-bottom:23px}.detail-facts p{display:flex;align-items:flex-start;gap:12px;margin:0;font-size:15px;line-height:1.5;color:#d9e1da}.detail-icon{width:22px;flex:0 0 22px;color:var(--gold);font-size:21px;line-height:1}
+.detail-map-link{display:inline-flex;align-items:center;gap:12px;padding:15px 20px;border:1px solid #d9b8798a;border-radius:5px;color:var(--gold);font-size:14px;font-weight:700;text-decoration:none;margin:2px 0 28px}.detail-map-link b{font-size:20px;margin-left:5px}.detail-block{padding:0 0 24px;margin:0 0 24px;border-bottom:1px solid #ffffff22}.detail-block h3{font-family:Oswald,sans-serif;color:var(--gold);font-size:24px;letter-spacing:.6px;margin:0 0 14px;text-transform:uppercase}.detail-block h4{font-size:16px;color:var(--gold);margin:24px 0 9px}.detail-block p{font-size:15px;line-height:1.7;color:#d0dbd3;margin:0 0 10px;white-space:pre-line}.detail-notice{border-left:3px solid var(--gold);background:#ffffff0a;padding:14px 16px;color:#d5d3b8;font-size:12px;line-height:1.7;margin:2px 0 25px}.detail-back{border:0;border-radius:5px;padding:15px 22px;background:var(--gold);color:#15231c;font-size:14px;font-weight:700}
 @media(max-width:760px){
 .navbar{height:66px;padding:0 20px}.brand{font-size:18px;gap:6px}.brand-logo{width:48px;height:48px}.mobile-menu-button{display:grid}.nav-search{width:32px;height:38px}.nav-links{display:none;position:absolute;top:65px;left:0;right:0;height:auto;padding:12px 20px 18px;align-items:stretch;gap:0;flex-direction:column;background:#0b2722;border-bottom:1px solid #ffffff30}.nav-links.open{display:flex}.nav-links a{height:auto;padding:14px 0}.nav-links a.active:after{height:1px;right:auto;width:48px}
 .hero{height:auto;min-height:820px;padding-bottom:72px;overflow:hidden}.hero:before{background-position:57% center}.hero-shade{background:linear-gradient(90deg,rgba(3,20,18,.86),rgba(4,23,20,.35)),linear-gradient(0deg,#071d1a 0%,transparent 42%)}.hero-content{padding:90px 22px 0}.hero h1{font-size:clamp(43px,11vw,62px);line-height:.99}.hero-description{max-width:320px;font-size:13px;line-height:1.65;margin:22px 0}.hero-controls{position:relative;left:auto;right:auto;bottom:auto;margin:24px 22px 0;grid-template-columns:1fr;gap:12px}.hero-search{max-width:100%;height:50px;padding:0 12px;gap:12px}.hero-search input{font-size:12px}.search-submit{padding:9px 11px}.filter-trigger{margin-top:15px;font-size:12px}.nearby-card{min-height:69px;padding:8px 10px 8px 13px;gap:8px}.nearby-pin{width:43px;height:43px}.nearby-card h2{font-size:18px}.nearby-kicker{font-size:8px;letter-spacing:1.3px}.nearby-button{min-height:56px;padding:9px 12px;font-size:11px;gap:6px}.nearby-button svg{width:17px;height:17px}.hero-index{bottom:42px;gap:9px}.hero-index i{width:8px;height:8px}.hero-index i:first-child{width:18px}.hero-bottom-note{left:22px;bottom:18px;font-size:7px;letter-spacing:1.2px}
@@ -54,6 +61,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 .footer .brand-logo{width:52px;height:52px}
 .footer p,.footer>span{font-size:12px;line-height:1.5}
 }
+@media(max-width:760px){.detail-dialog{width:calc(100% - 36px);max-height:88dvh;border-radius:12px}.detail-image-wrap{height:240px}.detail-content{padding:38px 22px 26px}.detail-content h2{font-size:clamp(31px,8vw,42px)}.detail-facts{gap:12px}.detail-facts p{font-size:14px}.detail-map-link{width:100%;justify-content:flex-start;padding:14px 15px;font-size:13px}.detail-block h3{font-size:22px}.detail-block p{font-size:14px}.detail-close{width:42px;height:42px;right:12px;top:12px}.detail-status{right:64px;top:17px;font-size:9px}}
 @media(max-width:390px){.navbar{padding:0 14px}.brand{font-size:17px}.brand-logo{width:44px;height:44px}.hero-content{padding-left:20px;padding-right:20px}.hero-controls{margin-left:20px;margin-right:20px}.nearby-card{gap:6px;padding-left:9px}.nearby-pin{width:38px;height:38px}.nearby-card h2{font-size:16px}.nearby-button{padding:8px 9px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 </style>
@@ -89,8 +97,12 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 <section class="archive-section" id="arsip">
 <div class="archive-heading"><div><p class="eyebrow">JEJAK KEGIATAN BUDAYA</p><h2>ARSIP <span>ACARA</span></h2><p>Dokumentasi acara budaya yang telah selesai atau dibatalkan.</p></div><span class="archive-count">2 acara</span></div>
 <div class="event-grid">
-<article class="event-card"><div class="event-image-wrap"><img src="https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="Dokumentasi seni pertunjukan" loading="lazy"><span class="event-category">SENI PERTUNJUKAN</span><span class="archive-ribbon">SELESAI</span></div><div class="event-info"><h3>Dokumentasi kegiatan budaya</h3><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg> Arsip kegiatan</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg> Yogyakarta</p></div></article>
-<article class="event-card"><div class="event-image-wrap"><img src="https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="Dokumentasi pameran seni" loading="lazy"><span class="event-category">PAMERAN &amp; SENI RUPA</span><span class="archive-ribbon">SELESAI</span></div><div class="event-info"><h3>Dokumentasi pameran budaya</h3><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg> Arsip kegiatan</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg> Yogyakarta</p></div></article>
+<article class="event-card archive-card" data-event-id="jathilan-kudobudoyo" role="button" tabindex="0" aria-label="Lihat detail Jathilan Kudobudoyo">
+<div class="event-image-wrap"><img src="https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="Dokumentasi Jathilan Kudobudoyo" loading="lazy"><span class="event-category">SENI PERTUNJUKAN</span><span class="archive-ribbon">SELESAI</span></div>
+<div class="event-info"><h3>jathilan kudobudoyo</h3><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg> 04 Nov 2026</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg> lapangan pandan sari, Kulon Progo</p></div></article>
+<article class="event-card archive-card" data-event-id="cc" role="button" tabindex="0" aria-label="Lihat detail CC">
+<div class="event-image-wrap"><img src="https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="Dokumentasi acara CC" loading="lazy"><span class="event-category">SENI PERTUNJUKAN</span><span class="archive-ribbon">SELESAI</span></div>
+<div class="event-info"><h3>cc</h3><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg> 29 Okt 2026</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg> mbah tum, Sleman</p></div></article>
 </div>
 </section>
 
@@ -116,6 +128,27 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   <p>Katalog acara budaya Daerah Istimewa Yogyakarta.</p>
   <span>Ruang untuk merayakan budaya.</span>
 </footer>
+<dialog class="detail-dialog" id="eventDetailDialog" aria-labelledby="detailTitle">
+  <div class="detail-panel">
+    <div class="detail-image-wrap"><img id="detailImage" src="" alt=""><span class="detail-status">SELESAI</span><button class="detail-close" id="detailClose" aria-label="Tutup detail acara">×</button></div>
+    <div class="detail-content">
+      <p class="eyebrow" id="detailCategory"></p>
+      <h2 id="detailTitle"></h2>
+      <div class="detail-facts">
+        <p><span class="detail-icon">▦</span><span id="detailDate"></span></p>
+        <p><span class="detail-icon">⌖</span><span id="detailLocation"></span></p>
+        <p><span class="detail-icon">◷</span><span id="detailTime"></span></p>
+        <p><span class="detail-icon">▣</span><span id="detailFormat"></span></p>
+      </div>
+      <a class="detail-map-link" id="detailMapLink" href="#" target="_blank" rel="noopener noreferrer"><span>⌖</span> Lihat lokasi di Google Maps <b>→</b></a>
+      <section class="detail-block"><h3>Alamat lengkap</h3><p id="detailAddress"></p></section>
+      <section class="detail-block"><h3>TENTANG ACARA</h3><p id="detailDescription"></p><h4>Penyelenggara</h4><p id="detailOrganizer"></p></section>
+      <section class="detail-block"><h3>TIKET &amp; PENDAFTARAN</h3><p id="detailTicket"></p><p id="detailRegistration"></p></section>
+      <div class="detail-notice">Informasi ini ditampilkan dari data statis yang tersedia di versi GitHub Pages. Konfirmasi detail acara kepada penyelenggara apabila ada informasi yang belum tercantum.</div>
+      <button class="detail-back" id="detailBack">Kembali ke agenda</button>
+    </div>
+  </div>
+</dialog>
 </div>
 <script>
 const menuButton=document.getElementById('menuButton'),navLinks=document.getElementById('navLinks');menuButton.addEventListener('click',()=>{const open=navLinks.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open));});navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{navLinks.classList.remove('open');menuButton.setAttribute('aria-expanded','false');}));
@@ -126,5 +159,44 @@ function clearFilters(){document.getElementById('eventSearch').value='';document
 document.getElementById('resetFilters').addEventListener('click',clearFilters);document.getElementById('clearFilters').addEventListener('click',clearFilters);
 document.querySelectorAll('.category-item').forEach(button=>button.addEventListener('click',()=>{const selected=button.classList.contains('chosen');document.querySelectorAll('.category-item').forEach(b=>b.classList.remove('chosen'));if(!selected){button.classList.add('chosen');document.getElementById('categoryFilter').value=button.dataset.category;}else{document.getElementById('categoryFilter').value='';}document.getElementById('eventCount').textContent='0 acara ditemukan';document.getElementById('agenda').scrollIntoView({behavior:'smooth'});}));
 document.getElementById('nearbyButton').addEventListener('click',function(){const status=document.getElementById('nearbyStatus'),label=this.querySelector('span');status.hidden=false;if(!navigator.geolocation){status.textContent='Browser ini tidak mendukung akses lokasi. Gunakan filter wilayah di katalog.';return;}this.disabled=true;label.textContent='Mencari lokasi…';status.textContent='Meminta izin lokasi perangkat…';navigator.geolocation.getCurrentPosition(()=>{this.disabled=false;label.textContent='Lokasi ditemukan';status.textContent='Lokasi berhasil ditemukan. Versi statis belum terhubung ke koordinat acara, sehingga daftar terdekat belum dapat ditampilkan.';},error=>{this.disabled=false;label.textContent='Gunakan lokasi saya';status.textContent=error.code===error.PERMISSION_DENIED?'Izin lokasi tidak diberikan. Kamu tetap bisa mencari acara melalui katalog utama.':'Lokasi belum bisa didapatkan. Coba lagi atau gunakan filter wilayah.';},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});});
+
+// Static archive event details: populated only with information visible in the supplied Eventara reference.
+const archiveDetails={
+  "jathilan-kudobudoyo":{
+    title:"jathilan kudobudoyo",category:"SENI PERTUNJUKAN",status:"SELESAI",
+    image:"https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=1200&q=85",
+    date:"04 Nov 2026",location:"lapangan pandan sari, Kulon Progo",time:"22:10 – 00:10",format:"Format: Luring",
+    address:"Boro Banjarasri Klibawang",description:"jathilan",organizer:"Arek",ticket:"Berbayar · 50.000",registration:"harus beli dua"
+  },
+  "cc":{
+    title:"cc",category:"SENI PERTUNJUKAN",status:"SELESAI",
+    image:"https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=1200&q=85",
+    date:"29 Okt 2026",location:"mbah tum, Sleman",time:"Belum tersedia pada data statis.",
+    format:"Belum tersedia pada data statis.",address:"Belum tersedia pada data statis.",
+    description:"Belum tersedia pada data statis.",organizer:"Belum tersedia pada data statis.",
+    ticket:"Belum tersedia pada data statis.",registration:"Belum tersedia pada data statis."
+  }
+};
+const detailDialog=document.getElementById('eventDetailDialog');
+const detailFields={category:'detailCategory',title:'detailTitle',date:'detailDate',location:'detailLocation',time:'detailTime',format:'detailFormat',address:'detailAddress',description:'detailDescription',organizer:'detailOrganizer',ticket:'detailTicket',registration:'detailRegistration'};
+function openArchiveDetail(id){
+  const data=archiveDetails[id];if(!data)return;
+  document.getElementById('detailImage').src=data.image;
+  document.getElementById('detailImage').alt='Dokumentasi '+data.title;
+  Object.entries(detailFields).forEach(([key,fieldId])=>{document.getElementById(fieldId).textContent=data[key]||'Belum tersedia pada data statis.';});
+  document.querySelector('.detail-status').textContent=data.status;
+  const map=document.getElementById('detailMapLink');
+  if(data.location){map.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([data.address,data.location].filter(Boolean).join(', '));map.hidden=false;}else{map.hidden=true;}
+  detailDialog.showModal();
+  detailDialog.scrollTop=0;
+}
+document.querySelectorAll('.archive-card[data-event-id]').forEach(card=>{
+  card.addEventListener('click',()=>openArchiveDetail(card.dataset.eventId));
+  card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openArchiveDetail(card.dataset.eventId);}});
+});
+function closeArchiveDetail(){detailDialog.close();}
+document.getElementById('detailClose').addEventListener('click',closeArchiveDetail);
+document.getElementById('detailBack').addEventListener('click',()=>{closeArchiveDetail();document.getElementById('arsip').scrollIntoView({behavior:'smooth'});});
+detailDialog.addEventListener('click',event=>{if(event.target===detailDialog)closeArchiveDetail();});
 </script>
 </body></html>
