@@ -91,7 +91,7 @@ async function signedMediaUrl(row: EventRow, origin: string, env: Env) {
   );
   const signature = await crypto.subtle.sign("HMAC", cryptoKey, new TextEncoder().encode(message));
   const encoded = btoa(String.fromCharCode(...new Uint8Array(signature)))
-    .replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
   return base + "&expires=" + expires + "&sig=" + encoded;
 }
 
@@ -383,7 +383,7 @@ async function handleMedia(request: Request, env: Env, user: AuthUser | null, or
     const message = key + "\\n" + expires;
     const expected = await crypto.subtle.sign("HMAC", cryptoKey, new TextEncoder().encode(message));
     const expectedText = btoa(String.fromCharCode(...new Uint8Array(expected)))
-      .replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
     if (signature !== expectedText) return failure("Tautan media tidak valid.", 403);
   }
 
@@ -678,7 +678,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     const denied = await requireRole(user, env);
     if (denied) return denied;
     const rows = await allEvents(env);
-    return response({ events: rows.map(row => toEvent(row, url.origin)) });
+    return response({ events: await Promise.all(rows.map(row => toEvent(row, url.origin, env))) });
   }
 
   if (method === "GET" && path === "/api/admin/overview") {
