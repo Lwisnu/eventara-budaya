@@ -69,6 +69,51 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 @media(max-width:760px){.detail-dialog{width:calc(100% - 36px);max-height:88dvh;border-radius:12px}.detail-image-wrap{height:240px}.detail-content{padding:38px 22px 26px}.detail-content h2{font-size:clamp(31px,8vw,42px)}.detail-facts{gap:12px}.detail-facts p{font-size:14px}.detail-map-link{width:100%;justify-content:flex-start;padding:14px 15px;font-size:13px}.detail-block h3{font-size:22px}.detail-block p{font-size:14px}.detail-close{width:42px;height:42px;right:12px;top:12px}.detail-status{right:64px;top:17px;font-size:9px}}
 @media(max-width:390px){.navbar{padding:0 14px}.brand{font-size:17px}.brand-logo{width:44px;height:44px}.hero-content{padding-left:20px;padding-right:20px}.hero-controls{margin-left:20px;margin-right:20px}.nearby-card{gap:6px;padding-left:9px}.nearby-pin{width:38px;height:38px}.nearby-card h2{font-size:16px}.nearby-button{padding:8px 9px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+/* Organizer login screen based on the primary Eventara mobile design */
+.organizer-dialog{width:min(760px,calc(100% - 36px));max-height:90vh;background:#f8f6ed}
+.organizer-dialog-header{min-height:78px;padding:10px 34px}
+.organizer-dialog-header .brand{font-size:27px;gap:12px}
+.organizer-dialog-header .brand-logo{width:48px;height:48px}
+.organizer-dialog-close{width:72px;height:72px;border:1px solid #ffffff45;border-radius:10px;display:grid;place-items:center}
+.organizer-dialog-close svg{width:34px;height:34px}
+.organizer-dialog-body{padding:0;min-height:520px}
+.organizer-auth-view{min-height:calc(90vh - 78px);display:flex;flex-direction:column;justify-content:space-between}
+.organizer-auth-content{width:min(620px,100%);margin:auto;padding:52px 38px 42px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.organizer-auth-mark{width:112px;height:112px;border:1px solid #c3a45e;border-radius:50%;display:grid;place-items:center;color:#ad8a3b;margin:0 0 42px}
+.organizer-auth-mark svg{width:55px;height:55px}
+.organizer-auth-view>.organizer-auth-content>.eyebrow{font-size:14px;letter-spacing:3px;margin:0 0 24px;color:#9b7939}
+.organizer-auth-view h2{font:600 clamp(38px,5vw,54px)/1.12 Oswald,'Arial Narrow',sans-serif;text-transform:none;letter-spacing:-.6px;color:#173d32;margin:0 0 25px;max-width:560px}
+.organizer-auth-view .organizer-lead{font-size:17px;line-height:1.7;color:#737a70;margin:0 0 34px;max-width:560px}
+.organizer-auth-card{width:100%;background:transparent;border:0;border-radius:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:14px}
+#googleSignInButton{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center}
+#googleSignInButton iframe{max-width:100%}
+.organizer-auth-card .organizer-feedback{margin:0;color:#747c72;font-size:12px}
+.organizer-fineprint{font-size:14px;line-height:1.7;color:#747b72;margin:26px 0 34px;max-width:580px}
+.organizer-auth-notice{width:100%;display:flex;align-items:center;justify-content:center;gap:13px;padding:19px 16px;background:#f4f0dc;border:1px solid #e2d9b4;border-radius:10px;color:#68634d;font-size:13px;line-height:1.5}
+.organizer-auth-notice svg{width:23px;height:23px;flex:0 0 auto}
+.organizer-auth-footer{width:100%;padding:26px 30px 30px;border-top:1px solid #e5e1d5;background:#f1f0e8;display:flex;flex-direction:column;gap:14px;color:#92968d;font-size:12px}
+.organizer-auth-footer span:first-child{letter-spacing:.5px}
+@media(max-width:600px){
+ .organizer-dialog{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}
+ .organizer-dialog-shell{min-height:100dvh;display:flex;flex-direction:column}
+ .organizer-dialog-header{flex:0 0 auto;min-height:78px;padding:9px 32px}
+ .organizer-dialog-header .brand{font-size:27px;gap:12px}
+ .organizer-dialog-header .brand-logo{width:48px;height:48px}
+ .organizer-dialog-close{width:72px;height:72px;border-radius:10px}
+ .organizer-dialog-body{min-height:0;flex:1;display:flex;flex-direction:column}
+ .organizer-auth-view{min-height:calc(100dvh - 78px);flex:1}
+ .organizer-auth-content{width:100%;padding:clamp(55px,9vh,100px) 38px 48px}
+ .organizer-auth-mark{width:112px;height:112px;margin-bottom:42px}
+ .organizer-auth-view>.organizer-auth-content>.eyebrow{font-size:14px;letter-spacing:3px;margin-bottom:24px}
+ .organizer-auth-view h2{font-size:clamp(38px,10vw,54px);line-height:1.12;margin-bottom:25px}
+ .organizer-auth-view .organizer-lead{font-size:17px;line-height:1.7;margin-bottom:34px}
+ #googleSignInButton{min-height:58px}
+ .organizer-fineprint{font-size:14px;margin:26px 0 34px;line-height:1.7}
+ .organizer-auth-notice{padding:19px 16px;font-size:13px}
+ .organizer-auth-footer{padding:26px 28px 30px;gap:14px;font-size:12px}
+ .organizer-dialog-body:has(#organizerProfileView:not([hidden])),.organizer-dialog-body:has(#organizerDashboardView:not([hidden])),.organizer-dialog-body:has(#organizerEventFormView:not([hidden])){overflow-y:auto}
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -294,50 +339,6 @@ document.getElementById('detailClose').addEventListener('click',closeArchiveDeta
 document.getElementById('detailBack').addEventListener('click',()=>{closeArchiveDetail();document.getElementById('arsip').scrollIntoView({behavior:'smooth'});});
 detailDialog.addEventListener('click',event=>{if(event.target===detailDialog)closeArchiveDetail();});
 
-/* Organizer login screen based on the primary Eventara mobile design */
-.organizer-dialog{width:min(760px,calc(100% - 36px));max-height:90vh;background:#f8f6ed}
-.organizer-dialog-header{min-height:78px;padding:10px 34px}
-.organizer-dialog-header .brand{font-size:27px;gap:12px}
-.organizer-dialog-header .brand-logo{width:48px;height:48px}
-.organizer-dialog-close{width:72px;height:72px;border:1px solid #ffffff45;border-radius:10px;display:grid;place-items:center}
-.organizer-dialog-close svg{width:34px;height:34px}
-.organizer-dialog-body{padding:0;min-height:520px}
-.organizer-auth-view{min-height:calc(90vh - 78px);display:flex;flex-direction:column;justify-content:space-between}
-.organizer-auth-content{width:min(620px,100%);margin:auto;padding:52px 38px 42px;text-align:center;display:flex;flex-direction:column;align-items:center}
-.organizer-auth-mark{width:112px;height:112px;border:1px solid #c3a45e;border-radius:50%;display:grid;place-items:center;color:#ad8a3b;margin:0 0 42px}
-.organizer-auth-mark svg{width:55px;height:55px}
-.organizer-auth-view>.organizer-auth-content>.eyebrow{font-size:14px;letter-spacing:3px;margin:0 0 24px;color:#9b7939}
-.organizer-auth-view h2{font:600 clamp(38px,5vw,54px)/1.12 Oswald,'Arial Narrow',sans-serif;text-transform:none;letter-spacing:-.6px;color:#173d32;margin:0 0 25px;max-width:560px}
-.organizer-auth-view .organizer-lead{font-size:17px;line-height:1.7;color:#737a70;margin:0 0 34px;max-width:560px}
-.organizer-auth-card{width:100%;background:transparent;border:0;border-radius:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:14px}
-#googleSignInButton{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center}
-#googleSignInButton iframe{max-width:100%}
-.organizer-auth-card .organizer-feedback{margin:0;color:#747c72;font-size:12px}
-.organizer-fineprint{font-size:14px;line-height:1.7;color:#747b72;margin:26px 0 34px;max-width:580px}
-.organizer-auth-notice{width:100%;display:flex;align-items:center;justify-content:center;gap:13px;padding:19px 16px;background:#f4f0dc;border:1px solid #e2d9b4;border-radius:10px;color:#68634d;font-size:13px;line-height:1.5}
-.organizer-auth-notice svg{width:23px;height:23px;flex:0 0 auto}
-.organizer-auth-footer{width:100%;padding:26px 30px 30px;border-top:1px solid #e5e1d5;background:#f1f0e8;display:flex;flex-direction:column;gap:14px;color:#92968d;font-size:12px}
-.organizer-auth-footer span:first-child{letter-spacing:.5px}
-@media(max-width:600px){
- .organizer-dialog{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}
- .organizer-dialog-shell{min-height:100dvh;display:flex;flex-direction:column}
- .organizer-dialog-header{flex:0 0 auto;min-height:78px;padding:9px 32px}
- .organizer-dialog-header .brand{font-size:27px;gap:12px}
- .organizer-dialog-header .brand-logo{width:48px;height:48px}
- .organizer-dialog-close{width:72px;height:72px;border-radius:10px}
- .organizer-dialog-body{min-height:0;flex:1;display:flex;flex-direction:column}
- .organizer-auth-view{min-height:calc(100dvh - 78px);flex:1}
- .organizer-auth-content{width:100%;padding:clamp(55px,9vh,100px) 38px 48px}
- .organizer-auth-mark{width:112px;height:112px;margin-bottom:42px}
- .organizer-auth-view>.organizer-auth-content>.eyebrow{font-size:14px;letter-spacing:3px;margin-bottom:24px}
- .organizer-auth-view h2{font-size:clamp(38px,10vw,54px);line-height:1.12;margin-bottom:25px}
- .organizer-auth-view .organizer-lead{font-size:17px;line-height:1.7;margin-bottom:34px}
- #googleSignInButton{min-height:58px}
- .organizer-fineprint{font-size:14px;margin:26px 0 34px;line-height:1.7}
- .organizer-auth-notice{padding:19px 16px;font-size:13px}
- .organizer-auth-footer{padding:26px 28px 30px;gap:14px;font-size:12px}
- .organizer-dialog-body:has(#organizerProfileView:not([hidden])),.organizer-dialog-body:has(#organizerDashboardView:not([hidden])),.organizer-dialog-body:has(#organizerEventFormView:not([hidden])){overflow-y:auto}
-}
 /* Organizer portal client: Google ID token is verified again by the Cloudflare Worker. */
 const eventaraConfig=window.EVENTARA_CONFIG||{};
 const eventaraApiBase=String(eventaraConfig.API_BASE_URL||'').replace(/\/$/,'');
