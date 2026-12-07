@@ -7,7 +7,8 @@ This directory is the isolated Cloudflare implementation workspace. The active A
 - Cloudflare Worker API entry point: `worker/src/index.ts`
 - D1 schema migrations: `migrations/0001_initial_schema.sql`, `migrations/0002_legacy_identity_mapping.sql`
 - R2 object storage binding: `MEDIA`
-- OIDC bearer-token verification for authenticated routes
+- OIDC bearer-token verification for authenticated routes (verified email is required for admin/superadmin roles)
+- Short-lived signed links for draft/pending poster previews; set `MEDIA_SIGNING_SECRET` as a Worker secret
 - API route contract is intended to remain compatible with the current frontend:
   - Public catalog, archive, public organizer profile
   - Organizer profile, event create/update, cancellation request
@@ -33,7 +34,7 @@ The Worker verifies OIDC JWTs using these runtime variables:
 - `OIDC_AUDIENCE`
 - `OIDC_JWKS_URL`
 
-The original frontend calls AppDeploy's `auth.getUser()`, `auth.signIn()`, and `auth.signOut()`. Those calls still need to be replaced with a client adapter for the selected OIDC provider. Do not deploy this Worker as the live API before the provider, callback URLs, token audience, and frontend session flow are agreed.
+The original frontend calls AppDeploy's `auth.getUser()`, `auth.signIn()`, and `auth.signOut()`. Those calls still need to be replaced with a client adapter for the selected OIDC provider. Private poster previews use one-hour signed URLs. Set `MEDIA_SIGNING_SECRET` with `npx wrangler secret put MEDIA_SIGNING_SECRET --env staging`; do not put it in `wrangler.toml` or source control. Do not deploy this Worker as the live API before the provider, callback URLs, token audience, and frontend session flow are agreed.
 
 The migration also needs an explicit export/mapping of AppDeploy auth users. Do not link accounts using an unverified email match. Rows without a safe identity match should remain pending for manual review.
 
@@ -44,7 +45,9 @@ From this directory:
 ```bash
 cd cloudflare/worker
 npm install
+npm run cf-types
 npx wrangler d1 migrations apply eventara-budaya --local
+npm run typecheck
 npm run dev
 ```
 
