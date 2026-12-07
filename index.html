@@ -70,7 +70,221 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 @media(max-width:390px){.navbar{padding:0 14px}.brand{font-size:17px}.brand-logo{width:44px;height:44px}.hero-content{padding-left:20px;padding-right:20px}.hero-controls{margin-left:20px;margin-right:20px}.nearby-card{gap:6px;padding-left:9px}.nearby-pin{width:38px;height:38px}.nearby-card h2{font-size:16px}.nearby-button{padding:8px 9px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 </style>
-<script src="./config.js">
+<script src="./config.js"></script>
+</script>
+</head>
+<body><div class="site-shell" id="top">
+<header class="navbar">
+<a class="brand" href="#top" aria-label="Eventara Budaya beranda"><img class="brand-logo" src="https://raw.githubusercontent.com/Lwisnu/eventara-budaya/main/public/resources/eventara-logo.png" alt=""><span>Eventara <b>Budaya</b></span></a>
+<button class="mobile-menu-button" id="menuButton" aria-label="Buka navigasi" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<nav class="nav-links" id="navLinks"><a class="active" href="#top">Beranda</a><a href="#agenda">Agenda</a><a href="#arsip">Arsip acara</a><a href="#ajukan">Ajukan Acara</a></nav>
+<button class="nav-search" id="navSearch" aria-label="Fokus pencarian"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.2 16.2 5 5"/></svg></button>
+</header>
+<section class="hero" aria-label="Agenda budaya Yogyakarta"><div class="hero-shade"></div><div class="hero-content"><p class="eyebrow">AGENDA BUDAYA YOGYAKARTA</p><h1>Temukan<br><span>budaya,</span><br>temukan<br>pengalaman.</h1><p class="hero-description">Jelajahi berbagai acara budaya di seluruh Yogyakarta, dalam satu tempat.</p></div>
+<div class="hero-controls"><div class="hero-search-column"><form class="hero-search" id="searchForm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.2 16.2 5 5"/></svg><input id="eventSearch" type="search" placeholder="Cari acara budaya..." aria-label="Cari acara budaya"><button class="search-submit" type="submit">Cari</button></form><button class="filter-trigger" id="filterButton" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Semua filter</span></button></div>
+<aside class="nearby-card" aria-label="Cari acara terdekat"><div class="nearby-card-heading"><span class="nearby-pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><p class="nearby-kicker">JELAJAHI SEKITARMU</p><h2>Cari acara terdekat</h2></div></div><button class="nearby-button" id="nearbyButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Gunakan lokasi saya</span></button><div class="nearby-status" id="nearbyStatus" role="status" hidden></div></aside></div>
+<div class="hero-index" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="hero-bottom-note">BUDAYA HIDUP DI SINI <span>•</span> DAERAH ISTIMEWA YOGYAKARTA</div></section>
+
+<section class="category-strip" aria-label="Kategori acara">
+<div class="category-heading">KATEGORI<br>ACARA</div>
+<button class="category-item" data-category="Seni pertunjukan"><svg viewBox="0 0 40 40"><path d="M10 8c0 7-4 8-4 13s4 6 4 11M30 8c0 7 4 8 4 13s-4 6-4 11M14 10c1 5 3 7 6 7s5-2 6-7M15 25c1 3 2 5 5 5s4-2 5-5M11 34h18"/></svg><span>Seni pertunjukan</span></button>
+<button class="category-item" data-category="Musik tradisional"><svg viewBox="0 0 40 40"><path d="M23 7v23M23 7c5 4 8 5 11 5"/><ellipse cx="17" cy="31" rx="6" ry="4"/></svg><span>Musik tradisional</span></button>
+<button class="category-item" data-category="Pameran & seni rupa"><svg viewBox="0 0 40 40"><path d="M20 5a15 15 0 1 0 0 30h2c3 0 4-3 2-5-2-2-1-5 2-5h4c5 0 7-4 5-9A15 15 0 0 0 20 5Z"/><circle cx="12" cy="17" r="1.5"/><circle cx="19" cy="11" r="1.5"/><circle cx="28" cy="14" r="1.5"/></svg><span>Pameran &amp; seni rupa</span></button>
+<button class="category-item" data-category="Tradisi & upacara"><svg viewBox="0 0 40 40"><path d="M4 20h32M7 20c1-8 7-13 13-13s12 5 13 13M10 23l-2 11M30 23l2 11M17 26v3M23 26v3"/></svg><span>Tradisi &amp; upacara</span></button>
+<button class="category-item" data-category="Festival & kirab"><svg viewBox="0 0 40 40"><path d="M20 4l3 10 10 3-10 3-3 10-3-10-10-3 10-3 3-10ZM31 27l1.5 4.5L37 33l-4.5 1.5L31 39l-1.5-4.5L25 33l4.5-1.5L31 27Z"/></svg><span>Festival &amp; kirab</span></button>
+<button class="category-item" data-category="Workshop budaya"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15"/><path d="M20 10v11h8"/></svg><span>Workshop budaya</span></button>
+<button class="category-item" data-category="Sastra & diskusi"><svg viewBox="0 0 40 40"><path d="M4 8h10c4 0 6 3 6 6v21c0-4-3-6-7-6H4V8ZM36 8H26c-4 0-6 3-6 6v21c0-4 3-6 7-6h9V8Z"/></svg><span>Sastra &amp; diskusi</span></button>
+</section>
+<main>
+<section class="events-section" id="agenda">
+<div class="filter-panel" id="filterPanel"><label>Kategori<select id="categoryFilter"><option value="">Semua</option><option>Seni pertunjukan</option><option>Musik tradisional</option><option>Pameran &amp; seni rupa</option><option>Tradisi &amp; upacara</option><option>Festival &amp; kirab</option><option>Workshop budaya</option><option>Sastra &amp; diskusi</option></select></label><label>Waktu acara<select><option>Semua waktu</option><option>Hari ini</option><option>Minggu ini</option><option>Bulan ini</option></select></label><label>Wilayah<select><option>Semua wilayah</option><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label><label>Jenis tiket<select><option>Semua jenis</option><option>Gratis</option><option>Berbayar</option></select></label><button class="reset-filter" id="resetFilters">Reset filter</button></div>
+<div class="event-results-note"><span id="eventCount">0 acara ditemukan</span><span>•</span><span>Data contoh untuk prototipe</span></div>
+<div class="empty-state" id="emptyState"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="17" cy="17" r="12"/><path d="m26 26 9 9"/></svg><h3>Belum ada acara yang cocok</h3><p>Coba kata kunci atau filter yang berbeda.</p><button id="clearFilters">Hapus filter</button></div>
+</section>
+<section class="archive-section" id="arsip">
+<div class="archive-heading"><div><p class="eyebrow">JEJAK KEGIATAN BUDAYA</p><h2>ARSIP <span>ACARA</span></h2><p>Dokumentasi acara budaya yang telah selesai atau dibatalkan.</p></div><span class="archive-count">2 acara</span></div>
+<div class="event-grid">
+<article class="event-card archive-card" data-event-id="jathilan-kudobudoyo" role="button" tabindex="0" aria-label="Lihat detail Jathilan Kudobudoyo">
+<div class="event-image-wrap"><img src="https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="Dokumentasi Jathilan Kudobudoyo" loading="lazy"><span class="event-category">SENI PERTUNJUKAN</span><span class="archive-ribbon">SELESAI</span></div>
+<div class="event-info"><h3>jathilan kudobudoyo</h3><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg> 04 Nov 2026</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg> lapangan pandan sari, Kulon Progo</p></div></article>
+<article class="event-card archive-card" data-event-id="cc" role="button" tabindex="0" aria-label="Lihat detail CC">
+<div class="event-image-wrap"><img src="https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="Dokumentasi acara CC" loading="lazy"><span class="event-category">SENI PERTUNJUKAN</span><span class="archive-ribbon">SELESAI</span></div>
+<div class="event-info"><h3>cc</h3><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg> 29 Okt 2026</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg> mbah tum, Sleman</p></div></article>
+</div>
+</section>
+
+<section class="organizer-section" id="ajukan">
+  <div class="organizer-photo"></div>
+  <div class="organizer-shade"></div>
+  <div class="organizer-copy">
+    <p class="eyebrow">PUNYA ACARA BUDAYA?</p>
+    <h2>Bagikan<br><span>ke publik.</span></h2>
+    <p>Ajukan informasi acara untuk ditinjau dan diterbitkan di Eventara Budaya.</p>
+    <button class="organizer-button" type="button" id="openOrganizer">Ajukan acara
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+</section>
+
+</main>
+<footer class="footer">
+  <a class="brand footer-brand" href="#top" aria-label="Eventara Budaya kembali ke atas">
+    <img class="brand-logo" src="https://raw.githubusercontent.com/Lwisnu/eventara-budaya/main/public/resources/eventara-logo.png" alt="">
+    <span>Eventara <b>Budaya</b></span>
+  </a>
+  <p>Katalog acara budaya Daerah Istimewa Yogyakarta.</p>
+  <span>Ruang untuk merayakan budaya.</span>
+</footer>
+<dialog class="detail-dialog" id="eventDetailDialog" aria-labelledby="detailTitle">
+  <div class="detail-panel">
+    <div class="detail-image-wrap"><img id="detailImage" src="" alt=""><span class="detail-status">SELESAI</span><button class="detail-close" id="detailClose" aria-label="Tutup detail acara">×</button></div>
+    <div class="detail-content">
+      <p class="eyebrow" id="detailCategory"></p>
+      <h2 id="detailTitle"></h2>
+      <div class="detail-facts">
+        <p><span class="detail-icon">▦</span><span id="detailDate"></span></p>
+        <p><span class="detail-icon">⌖</span><span id="detailLocation"></span></p>
+        <p><span class="detail-icon">◷</span><span id="detailTime"></span></p>
+        <p><span class="detail-icon">▣</span><span id="detailFormat"></span></p>
+      </div>
+      <a class="detail-map-link" id="detailMapLink" href="#" target="_blank" rel="noopener noreferrer"><span>⌖</span> Lihat lokasi di Google Maps <b>→</b></a>
+      <section class="detail-block"><h3>Alamat lengkap</h3><p id="detailAddress"></p></section>
+      <section class="detail-block"><h3>TENTANG ACARA</h3><p id="detailDescription"></p><h4>Penyelenggara</h4><p id="detailOrganizer"></p></section>
+      <section class="detail-block"><h3>TIKET &amp; PENDAFTARAN</h3><p id="detailTicket"></p><p id="detailRegistration"></p></section>
+      <div class="detail-notice">Informasi ini ditampilkan dari data statis yang tersedia di versi GitHub Pages. Konfirmasi detail acara kepada penyelenggara apabila ada informasi yang belum tercantum.</div>
+      <button class="detail-back" id="detailBack">Kembali ke agenda</button>
+    </div>
+  </div>
+</dialog>
+</div>
+
+<dialog class="organizer-dialog" id="organizerDialog" aria-labelledby="organizerDialogTitle">
+  <div class="organizer-dialog-shell">
+    <header class="organizer-dialog-header">
+      <a class="brand" href="#top" aria-label="Eventara Budaya"><img class="brand-logo" src="https://raw.githubusercontent.com/Lwisnu/eventara-budaya/main/public/resources/eventara-logo.png" alt=""><span>Eventara <b>Budaya</b></span></a>
+      <div class="organizer-dialog-actions"><span id="organizerSignedEmail"></span><button type="button" id="organizerSignOut" hidden>Keluar</button><button type="button" class="organizer-dialog-close" id="organizerClose" aria-label="Tutup">×</button></div>
+    </header>
+    <div class="organizer-dialog-body">
+      <section id="organizerAuthView" class="organizer-view">
+        <p class="eyebrow">RUANG PENYELENGGARA</p><h2 id="organizerDialogTitle">Acara budaya layak ditemukan.</h2>
+        <p class="organizer-lead">Masuk menggunakan akun Google untuk membuat profil penyelenggara, mengajukan acara, dan memantau status verifikasi.</p>
+        <div class="organizer-auth-card"><div id="googleSignInButton"></div><p id="organizerAuthMessage" class="organizer-feedback" role="status">Login Google akan aktif setelah konfigurasi Google OAuth dan Cloudflare Worker selesai.</p></div>
+        <p class="organizer-fineprint">Akun digunakan untuk mengelola pengajuan acara. Acara baru ditampilkan di katalog setelah disetujui admin Eventara.</p>
+      </section>
+      <section id="organizerProfileView" class="organizer-view" hidden>
+        <p class="eyebrow">IDENTITAS PENYELENGGARA</p><h2>Buat profil penyelenggara</h2>
+        <p class="organizer-lead">Satu akun menggunakan satu identitas penyelenggara. Individu maupun komunitas, sanggar, dan organisasi dapat mengajukan acara.</p>
+        <form id="organizerProfileForm" class="organizer-form">
+          <label>Jenis penyelenggara<select id="profileType"><option value="individual">Individu</option><option value="organization">Organisasi / komunitas / sanggar</option></select></label>
+          <label>Nama tampilan penyelenggara *<input id="profileDisplayName" required maxlength="120" placeholder="Nama pribadi atau nama komunitas"></label>
+          <label>Deskripsi singkat<textarea id="profileDescription" rows="3" maxlength="1200" placeholder="Ceritakan kegiatan dan fokus budaya penyelenggara."></textarea></label>
+          <label>Kota / wilayah<input id="profileCity" value="Yogyakarta" maxlength="120"></label>
+          <div class="organizer-two-fields"><label>Situs web (opsional)<input id="profileWebsite" type="url" placeholder="https://"></label><label>Media sosial (opsional)<input id="profileSocial" type="url" placeholder="https://instagram.com/..."></label></div>
+          <p class="organizer-feedback" id="profileMessage" role="status"></p>
+          <button class="organizer-primary" type="submit" id="saveProfileButton">Simpan profil</button>
+        </form>
+      </section>
+      <section id="organizerDashboardView" class="organizer-view" hidden>
+        <p class="eyebrow">DASHBOARD PENYELENGGARA</p><h2 id="organizerWelcome">Pengajuan acara</h2>
+        <p class="organizer-lead" id="organizerProfileSummary"></p>
+        <button type="button" class="organizer-primary" id="newEventButton">+ Ajukan acara baru</button>
+        <div class="organizer-submission-heading"><h3>Acara saya</h3><button type="button" id="refreshOrganizerEvents">Muat ulang</button></div>
+        <div id="organizerEventList" class="organizer-submission-list"></div>
+        <p id="organizerDashboardMessage" class="organizer-feedback" role="status"></p>
+      </section>
+      <section id="organizerEventFormView" class="organizer-view" hidden>
+        <div class="organizer-form-heading"><div><p class="eyebrow">PENGAJUAN ACARA</p><h2>Ajukan acara baru</h2><p class="organizer-lead">Lengkapi empat tahap berikut. Data dikirim ke admin untuk verifikasi.</p></div><span id="organizerStepLabel">Langkah 1 dari 4</span></div>
+        <div class="organizer-stepper" id="organizerStepper"><span class="active">1 Informasi</span><span>2 Waktu &amp; lokasi</span><span>3 Tiket</span><span>4 Pratinjau</span></div>
+        <form id="organizerEventForm" class="organizer-form" novalidate>
+          <div class="organizer-step" data-organizer-step="1">
+            <h3>Informasi acara</h3>
+            <label>Nama acara *<input id="eventTitle" required maxlength="200" placeholder="Nama acara yang akan ditampilkan"></label>
+            <label>Kategori *<select id="eventCategory" required><option>Seni pertunjukan</option><option>Musik tradisional</option><option>Pameran &amp; seni rupa</option><option>Tradisi &amp; upacara</option><option>Festival &amp; kirab</option><option>Workshop budaya</option><option>Sastra &amp; diskusi</option><option>Kuliner &amp; kriya</option><option>Film &amp; audiovisual</option><option>Lainnya</option></select></label>
+            <label>Deskripsi acara *<textarea id="eventDescription" rows="4" required maxlength="10000" placeholder="Jelaskan kegiatan dan rangkaian acara."></textarea></label>
+            <label>Relevansi budaya *<textarea id="eventCulturalRelevance" rows="3" required maxlength="3000" placeholder="Jelaskan kaitan acara dengan seni, tradisi, kriya, sejarah, sastra, atau budaya lokal."></textarea></label>
+            <label>Tautan informasi / pengumuman resmi<textarea id="eventSupportingLinks" rows="2" placeholder="Satu tautan per baris (opsional)."></textarea></label>
+          </div>
+          <div class="organizer-step" data-organizer-step="2" hidden>
+            <h3>Waktu dan lokasi</h3>
+            <label>Format acara *<select id="eventFormat"><option>Luring</option><option>Daring</option><option>Hibrida</option></select></label>
+            <div class="organizer-two-fields"><label>Tanggal mulai *<input id="eventStartDate" type="date" required></label><label>Tanggal selesai *<input id="eventEndDate" type="date" required></label><label>Jam mulai<input id="eventStartTime" type="time"></label><label>Jam selesai<input id="eventEndTime" type="time"></label></div>
+            <label>Nama tempat / platform *<input id="eventVenue" required maxlength="250" placeholder="Nama tempat atau platform daring"></label>
+            <label>Alamat lengkap<textarea id="eventAddress" rows="2" maxlength="500" placeholder="Alamat acara"></textarea></label>
+            <label>Kota / kabupaten *<select id="eventDistrict"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option><option>Luar DIY</option></select></label>
+            <label>Tautan Google Maps<input id="eventMapLink" type="url" placeholder="https://maps.google.com/..."></label>
+            <div class="organizer-two-fields"><label>Latitude (opsional)<input id="eventLatitude" type="number" step="any" placeholder="-7.8014"></label><label>Longitude (opsional)<input id="eventLongitude" type="number" step="any" placeholder="110.3642"></label></div>
+          </div>
+          <div class="organizer-step" data-organizer-step="3" hidden>
+            <h3>Tiket dan pendaftaran</h3>
+            <label>Jenis tiket *<select id="eventTicketType"><option>Gratis</option><option>Berbayar</option></select></label>
+            <label id="eventTicketPriceWrap" hidden>Rentang / harga tiket<input id="eventTicketPrice" maxlength="100" placeholder="Contoh: Rp25.000–Rp50.000"></label>
+            <label>Tautan pembelian tiket<input id="eventTicketLink" type="url" placeholder="https://"></label>
+            <label>Syarat pendaftaran (opsional)<textarea id="eventRegistrationInfo" rows="3" maxlength="2000" placeholder="Misalnya pendaftaran daring atau batas usia."></textarea></label>
+            <div class="organizer-note" id="organizerProfileNote"></div>
+          </div>
+          <div class="organizer-step" data-organizer-step="4" hidden>
+            <h3>Pratinjau dan kelengkapan</h3>
+            <div class="organizer-preview"><p class="eyebrow" id="previewCategory"></p><h3 id="previewTitle">Nama acara</h3><p id="previewDate"></p><p id="previewLocation"></p><p id="previewDescription"></p></div>
+            <label class="organizer-upload">Poster acara *<span>JPG, PNG, atau PDF. Maksimal 8 MB.</span><input id="eventPoster" type="file" accept=".jpg,.jpeg,.png,.pdf" required></label>
+            <label class="organizer-upload">Surat pernyataan tanggung jawab (opsional)<span>PDF/JPG/PNG, maksimal 8 MB.</span><input id="eventLetter" type="file" accept=".pdf,.jpg,.jpeg,.png"></label>
+            <label class="organizer-consent"><input type="checkbox" id="eventConsent"> Saya menyatakan informasi yang diberikan benar dan memiliki hak menggunakan poster serta materi yang diunggah.</label>
+            <div class="organizer-note">Pengajuan pertama diperiksa admin sebelum diterbitkan. Bukti tambahan dapat diminta sesuai kebutuhan, tanpa menjadikan dokumen izin sebagai persyaratan umum.</div>
+          </div>
+          <p id="organizerFormMessage" class="organizer-feedback" role="status"></p>
+          <div class="organizer-form-actions"><button type="button" class="organizer-secondary" id="organizerFormBack">Kembali</button><div><button type="button" class="organizer-secondary" id="organizerStepPrevious" hidden>Sebelumnya</button><button type="button" class="organizer-primary" id="organizerStepNext">Lanjut</button><button type="submit" class="organizer-primary" id="organizerSubmit" hidden>Kirim untuk verifikasi</button></div></div>
+        </form>
+      </section>
+    </div>
+  </div>
+</dialog>
+<script>
+const menuButton=document.getElementById('menuButton'),navLinks=document.getElementById('navLinks');menuButton.addEventListener('click',()=>{const open=navLinks.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open));});navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{navLinks.classList.remove('open');menuButton.setAttribute('aria-expanded','false');}));
+document.getElementById('navSearch').addEventListener('click',()=>{document.getElementById('eventSearch').focus();document.getElementById('agenda').scrollIntoView({behavior:'smooth'});});
+document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('agenda').scrollIntoView({behavior:'smooth'});});
+const panel=document.getElementById('filterPanel'),filterButton=document.getElementById('filterButton');filterButton.addEventListener('click',()=>{const open=panel.classList.toggle('open');filterButton.setAttribute('aria-expanded',String(open));filterButton.querySelector('span').textContent=open?'Tutup filter':'Semua filter';document.getElementById('agenda').scrollIntoView({behavior:'smooth'});});
+function clearFilters(){document.getElementById('eventSearch').value='';document.getElementById('categoryFilter').value='';document.querySelectorAll('#filterPanel select').forEach(s=>s.selectedIndex=0);document.querySelectorAll('.category-item').forEach(b=>b.classList.remove('chosen'));document.getElementById('eventCount').textContent='0 acara ditemukan';}
+document.getElementById('resetFilters').addEventListener('click',clearFilters);document.getElementById('clearFilters').addEventListener('click',clearFilters);
+document.querySelectorAll('.category-item').forEach(button=>button.addEventListener('click',()=>{const selected=button.classList.contains('chosen');document.querySelectorAll('.category-item').forEach(b=>b.classList.remove('chosen'));if(!selected){button.classList.add('chosen');document.getElementById('categoryFilter').value=button.dataset.category;}else{document.getElementById('categoryFilter').value='';}document.getElementById('eventCount').textContent='0 acara ditemukan';document.getElementById('agenda').scrollIntoView({behavior:'smooth'});}));
+document.getElementById('nearbyButton').addEventListener('click',function(){const status=document.getElementById('nearbyStatus'),label=this.querySelector('span');status.hidden=false;if(!navigator.geolocation){status.textContent='Browser ini tidak mendukung akses lokasi. Gunakan filter wilayah di katalog.';return;}this.disabled=true;label.textContent='Mencari lokasi…';status.textContent='Meminta izin lokasi perangkat…';navigator.geolocation.getCurrentPosition(()=>{this.disabled=false;label.textContent='Lokasi ditemukan';status.textContent='Lokasi berhasil ditemukan. Versi statis belum terhubung ke koordinat acara, sehingga daftar terdekat belum dapat ditampilkan.';},error=>{this.disabled=false;label.textContent='Gunakan lokasi saya';status.textContent=error.code===error.PERMISSION_DENIED?'Izin lokasi tidak diberikan. Kamu tetap bisa mencari acara melalui katalog utama.':'Lokasi belum bisa didapatkan. Coba lagi atau gunakan filter wilayah.';},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});});
+
+// Static archive event details: populated only with information visible in the supplied Eventara reference.
+const archiveDetails={
+  "jathilan-kudobudoyo":{
+    title:"jathilan kudobudoyo",category:"SENI PERTUNJUKAN",status:"SELESAI",
+    image:"https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=1200&q=85",
+    date:"04 Nov 2026",location:"lapangan pandan sari, Kulon Progo",time:"22:10 – 00:10",format:"Format: Luring",
+    address:"Boro Banjarasri Klibawang",description:"jathilan",organizer:"Arek",ticket:"Berbayar · 50.000",registration:"harus beli dua"
+  },
+  "cc":{
+    title:"cc",category:"SENI PERTUNJUKAN",status:"SELESAI",
+    image:"https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=1200&q=85",
+    date:"29 Okt 2026",location:"mbah tum, Sleman",time:"Belum tersedia pada data statis.",
+    format:"Belum tersedia pada data statis.",address:"Belum tersedia pada data statis.",
+    description:"Belum tersedia pada data statis.",organizer:"Belum tersedia pada data statis.",
+    ticket:"Belum tersedia pada data statis.",registration:"Belum tersedia pada data statis."
+  }
+};
+const detailDialog=document.getElementById('eventDetailDialog');
+const detailFields={category:'detailCategory',title:'detailTitle',date:'detailDate',location:'detailLocation',time:'detailTime',format:'detailFormat',address:'detailAddress',description:'detailDescription',organizer:'detailOrganizer',ticket:'detailTicket',registration:'detailRegistration'};
+function openArchiveDetail(id){
+  const data=archiveDetails[id];if(!data)return;
+  document.getElementById('detailImage').src=data.image;
+  document.getElementById('detailImage').alt='Dokumentasi '+data.title;
+  Object.entries(detailFields).forEach(([key,fieldId])=>{document.getElementById(fieldId).textContent=data[key]||'Belum tersedia pada data statis.';});
+  document.querySelector('.detail-status').textContent=data.status;
+  const map=document.getElementById('detailMapLink');
+  if(data.location){map.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([data.address,data.location].filter(Boolean).join(', '));map.hidden=false;}else{map.hidden=true;}
+  detailDialog.showModal();
+  detailDialog.scrollTop=0;
+}
+document.querySelectorAll('.archive-card[data-event-id]').forEach(card=>{
+  card.addEventListener('click',()=>openArchiveDetail(card.dataset.eventId));
+  card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openArchiveDetail(card.dataset.eventId);}});
+});
+function closeArchiveDetail(){detailDialog.close();}
+document.getElementById('detailClose').addEventListener('click',closeArchiveDetail);
+document.getElementById('detailBack').addEventListener('click',()=>{closeArchiveDetail();document.getElementById('arsip').scrollIntoView({behavior:'smooth'});});
+detailDialog.addEventListener('click',event=>{if(event.target===detailDialog)closeArchiveDetail();});
 /* Organizer portal client: Google ID token is verified again by the Cloudflare Worker. */
 const eventaraConfig=window.EVENTARA_CONFIG||{};
 const eventaraApiBase=String(eventaraConfig.API_BASE_URL||'').replace(/\/$/,'');
@@ -291,219 +505,6 @@ document.getElementById('organizerEventForm').addEventListener('submit',async ev
   }catch(error){organizerSetMessage('organizerFormMessage',error.message||'Pengajuan gagal dikirim.','error');}
   finally{button.disabled=false;button.textContent='Kirim untuk verifikasi';}
 });
-</script>
-</head>
-<body><div class="site-shell" id="top">
-<header class="navbar">
-<a class="brand" href="#top" aria-label="Eventara Budaya beranda"><img class="brand-logo" src="https://raw.githubusercontent.com/Lwisnu/eventara-budaya/main/public/resources/eventara-logo.png" alt=""><span>Eventara <b>Budaya</b></span></a>
-<button class="mobile-menu-button" id="menuButton" aria-label="Buka navigasi" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-<nav class="nav-links" id="navLinks"><a class="active" href="#top">Beranda</a><a href="#agenda">Agenda</a><a href="#arsip">Arsip acara</a><a href="#ajukan">Ajukan Acara</a></nav>
-<button class="nav-search" id="navSearch" aria-label="Fokus pencarian"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.2 16.2 5 5"/></svg></button>
-</header>
-<section class="hero" aria-label="Agenda budaya Yogyakarta"><div class="hero-shade"></div><div class="hero-content"><p class="eyebrow">AGENDA BUDAYA YOGYAKARTA</p><h1>Temukan<br><span>budaya,</span><br>temukan<br>pengalaman.</h1><p class="hero-description">Jelajahi berbagai acara budaya di seluruh Yogyakarta, dalam satu tempat.</p></div>
-<div class="hero-controls"><div class="hero-search-column"><form class="hero-search" id="searchForm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.2 16.2 5 5"/></svg><input id="eventSearch" type="search" placeholder="Cari acara budaya..." aria-label="Cari acara budaya"><button class="search-submit" type="submit">Cari</button></form><button class="filter-trigger" id="filterButton" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Semua filter</span></button></div>
-<aside class="nearby-card" aria-label="Cari acara terdekat"><div class="nearby-card-heading"><span class="nearby-pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><p class="nearby-kicker">JELAJAHI SEKITARMU</p><h2>Cari acara terdekat</h2></div></div><button class="nearby-button" id="nearbyButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Gunakan lokasi saya</span></button><div class="nearby-status" id="nearbyStatus" role="status" hidden></div></aside></div>
-<div class="hero-index" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="hero-bottom-note">BUDAYA HIDUP DI SINI <span>•</span> DAERAH ISTIMEWA YOGYAKARTA</div></section>
 
-<section class="category-strip" aria-label="Kategori acara">
-<div class="category-heading">KATEGORI<br>ACARA</div>
-<button class="category-item" data-category="Seni pertunjukan"><svg viewBox="0 0 40 40"><path d="M10 8c0 7-4 8-4 13s4 6 4 11M30 8c0 7 4 8 4 13s-4 6-4 11M14 10c1 5 3 7 6 7s5-2 6-7M15 25c1 3 2 5 5 5s4-2 5-5M11 34h18"/></svg><span>Seni pertunjukan</span></button>
-<button class="category-item" data-category="Musik tradisional"><svg viewBox="0 0 40 40"><path d="M23 7v23M23 7c5 4 8 5 11 5"/><ellipse cx="17" cy="31" rx="6" ry="4"/></svg><span>Musik tradisional</span></button>
-<button class="category-item" data-category="Pameran & seni rupa"><svg viewBox="0 0 40 40"><path d="M20 5a15 15 0 1 0 0 30h2c3 0 4-3 2-5-2-2-1-5 2-5h4c5 0 7-4 5-9A15 15 0 0 0 20 5Z"/><circle cx="12" cy="17" r="1.5"/><circle cx="19" cy="11" r="1.5"/><circle cx="28" cy="14" r="1.5"/></svg><span>Pameran &amp; seni rupa</span></button>
-<button class="category-item" data-category="Tradisi & upacara"><svg viewBox="0 0 40 40"><path d="M4 20h32M7 20c1-8 7-13 13-13s12 5 13 13M10 23l-2 11M30 23l2 11M17 26v3M23 26v3"/></svg><span>Tradisi &amp; upacara</span></button>
-<button class="category-item" data-category="Festival & kirab"><svg viewBox="0 0 40 40"><path d="M20 4l3 10 10 3-10 3-3 10-3-10-10-3 10-3 3-10ZM31 27l1.5 4.5L37 33l-4.5 1.5L31 39l-1.5-4.5L25 33l4.5-1.5L31 27Z"/></svg><span>Festival &amp; kirab</span></button>
-<button class="category-item" data-category="Workshop budaya"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15"/><path d="M20 10v11h8"/></svg><span>Workshop budaya</span></button>
-<button class="category-item" data-category="Sastra & diskusi"><svg viewBox="0 0 40 40"><path d="M4 8h10c4 0 6 3 6 6v21c0-4-3-6-7-6H4V8ZM36 8H26c-4 0-6 3-6 6v21c0-4 3-6 7-6h9V8Z"/></svg><span>Sastra &amp; diskusi</span></button>
-</section>
-<main>
-<section class="events-section" id="agenda">
-<div class="filter-panel" id="filterPanel"><label>Kategori<select id="categoryFilter"><option value="">Semua</option><option>Seni pertunjukan</option><option>Musik tradisional</option><option>Pameran &amp; seni rupa</option><option>Tradisi &amp; upacara</option><option>Festival &amp; kirab</option><option>Workshop budaya</option><option>Sastra &amp; diskusi</option></select></label><label>Waktu acara<select><option>Semua waktu</option><option>Hari ini</option><option>Minggu ini</option><option>Bulan ini</option></select></label><label>Wilayah<select><option>Semua wilayah</option><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label><label>Jenis tiket<select><option>Semua jenis</option><option>Gratis</option><option>Berbayar</option></select></label><button class="reset-filter" id="resetFilters">Reset filter</button></div>
-<div class="event-results-note"><span id="eventCount">0 acara ditemukan</span><span>•</span><span>Data contoh untuk prototipe</span></div>
-<div class="empty-state" id="emptyState"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="17" cy="17" r="12"/><path d="m26 26 9 9"/></svg><h3>Belum ada acara yang cocok</h3><p>Coba kata kunci atau filter yang berbeda.</p><button id="clearFilters">Hapus filter</button></div>
-</section>
-<section class="archive-section" id="arsip">
-<div class="archive-heading"><div><p class="eyebrow">JEJAK KEGIATAN BUDAYA</p><h2>ARSIP <span>ACARA</span></h2><p>Dokumentasi acara budaya yang telah selesai atau dibatalkan.</p></div><span class="archive-count">2 acara</span></div>
-<div class="event-grid">
-<article class="event-card archive-card" data-event-id="jathilan-kudobudoyo" role="button" tabindex="0" aria-label="Lihat detail Jathilan Kudobudoyo">
-<div class="event-image-wrap"><img src="https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="Dokumentasi Jathilan Kudobudoyo" loading="lazy"><span class="event-category">SENI PERTUNJUKAN</span><span class="archive-ribbon">SELESAI</span></div>
-<div class="event-info"><h3>jathilan kudobudoyo</h3><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg> 04 Nov 2026</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg> lapangan pandan sari, Kulon Progo</p></div></article>
-<article class="event-card archive-card" data-event-id="cc" role="button" tabindex="0" aria-label="Lihat detail CC">
-<div class="event-image-wrap"><img src="https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="Dokumentasi acara CC" loading="lazy"><span class="event-category">SENI PERTUNJUKAN</span><span class="archive-ribbon">SELESAI</span></div>
-<div class="event-info"><h3>cc</h3><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg> 29 Okt 2026</p><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg> mbah tum, Sleman</p></div></article>
-</div>
-</section>
-
-<section class="organizer-section" id="ajukan">
-  <div class="organizer-photo"></div>
-  <div class="organizer-shade"></div>
-  <div class="organizer-copy">
-    <p class="eyebrow">PUNYA ACARA BUDAYA?</p>
-    <h2>Bagikan<br><span>ke publik.</span></h2>
-    <p>Ajukan informasi acara untuk ditinjau dan diterbitkan di Eventara Budaya.</p>
-    <button class="organizer-button" type="button" id="openOrganizer">Ajukan acara
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-    </button>
-  </div>
-</section>
-
-</main>
-<footer class="footer">
-  <a class="brand footer-brand" href="#top" aria-label="Eventara Budaya kembali ke atas">
-    <img class="brand-logo" src="https://raw.githubusercontent.com/Lwisnu/eventara-budaya/main/public/resources/eventara-logo.png" alt="">
-    <span>Eventara <b>Budaya</b></span>
-  </a>
-  <p>Katalog acara budaya Daerah Istimewa Yogyakarta.</p>
-  <span>Ruang untuk merayakan budaya.</span>
-</footer>
-<dialog class="detail-dialog" id="eventDetailDialog" aria-labelledby="detailTitle">
-  <div class="detail-panel">
-    <div class="detail-image-wrap"><img id="detailImage" src="" alt=""><span class="detail-status">SELESAI</span><button class="detail-close" id="detailClose" aria-label="Tutup detail acara">×</button></div>
-    <div class="detail-content">
-      <p class="eyebrow" id="detailCategory"></p>
-      <h2 id="detailTitle"></h2>
-      <div class="detail-facts">
-        <p><span class="detail-icon">▦</span><span id="detailDate"></span></p>
-        <p><span class="detail-icon">⌖</span><span id="detailLocation"></span></p>
-        <p><span class="detail-icon">◷</span><span id="detailTime"></span></p>
-        <p><span class="detail-icon">▣</span><span id="detailFormat"></span></p>
-      </div>
-      <a class="detail-map-link" id="detailMapLink" href="#" target="_blank" rel="noopener noreferrer"><span>⌖</span> Lihat lokasi di Google Maps <b>→</b></a>
-      <section class="detail-block"><h3>Alamat lengkap</h3><p id="detailAddress"></p></section>
-      <section class="detail-block"><h3>TENTANG ACARA</h3><p id="detailDescription"></p><h4>Penyelenggara</h4><p id="detailOrganizer"></p></section>
-      <section class="detail-block"><h3>TIKET &amp; PENDAFTARAN</h3><p id="detailTicket"></p><p id="detailRegistration"></p></section>
-      <div class="detail-notice">Informasi ini ditampilkan dari data statis yang tersedia di versi GitHub Pages. Konfirmasi detail acara kepada penyelenggara apabila ada informasi yang belum tercantum.</div>
-      <button class="detail-back" id="detailBack">Kembali ke agenda</button>
-    </div>
-  </div>
-</dialog>
-</div>
-
-<dialog class="organizer-dialog" id="organizerDialog" aria-labelledby="organizerDialogTitle">
-  <div class="organizer-dialog-shell">
-    <header class="organizer-dialog-header">
-      <a class="brand" href="#top" aria-label="Eventara Budaya"><img class="brand-logo" src="https://raw.githubusercontent.com/Lwisnu/eventara-budaya/main/public/resources/eventara-logo.png" alt=""><span>Eventara <b>Budaya</b></span></a>
-      <div class="organizer-dialog-actions"><span id="organizerSignedEmail"></span><button type="button" id="organizerSignOut" hidden>Keluar</button><button type="button" class="organizer-dialog-close" id="organizerClose" aria-label="Tutup">×</button></div>
-    </header>
-    <div class="organizer-dialog-body">
-      <section id="organizerAuthView" class="organizer-view">
-        <p class="eyebrow">RUANG PENYELENGGARA</p><h2 id="organizerDialogTitle">Acara budaya layak ditemukan.</h2>
-        <p class="organizer-lead">Masuk menggunakan akun Google untuk membuat profil penyelenggara, mengajukan acara, dan memantau status verifikasi.</p>
-        <div class="organizer-auth-card"><div id="googleSignInButton"></div><p id="organizerAuthMessage" class="organizer-feedback" role="status">Login Google akan aktif setelah konfigurasi Google OAuth dan Cloudflare Worker selesai.</p></div>
-        <p class="organizer-fineprint">Akun digunakan untuk mengelola pengajuan acara. Acara baru ditampilkan di katalog setelah disetujui admin Eventara.</p>
-      </section>
-      <section id="organizerProfileView" class="organizer-view" hidden>
-        <p class="eyebrow">IDENTITAS PENYELENGGARA</p><h2>Buat profil penyelenggara</h2>
-        <p class="organizer-lead">Satu akun menggunakan satu identitas penyelenggara. Individu maupun komunitas, sanggar, dan organisasi dapat mengajukan acara.</p>
-        <form id="organizerProfileForm" class="organizer-form">
-          <label>Jenis penyelenggara<select id="profileType"><option value="individual">Individu</option><option value="organization">Organisasi / komunitas / sanggar</option></select></label>
-          <label>Nama tampilan penyelenggara *<input id="profileDisplayName" required maxlength="120" placeholder="Nama pribadi atau nama komunitas"></label>
-          <label>Deskripsi singkat<textarea id="profileDescription" rows="3" maxlength="1200" placeholder="Ceritakan kegiatan dan fokus budaya penyelenggara."></textarea></label>
-          <label>Kota / wilayah<input id="profileCity" value="Yogyakarta" maxlength="120"></label>
-          <div class="organizer-two-fields"><label>Situs web (opsional)<input id="profileWebsite" type="url" placeholder="https://"></label><label>Media sosial (opsional)<input id="profileSocial" type="url" placeholder="https://instagram.com/..."></label></div>
-          <p class="organizer-feedback" id="profileMessage" role="status"></p>
-          <button class="organizer-primary" type="submit" id="saveProfileButton">Simpan profil</button>
-        </form>
-      </section>
-      <section id="organizerDashboardView" class="organizer-view" hidden>
-        <p class="eyebrow">DASHBOARD PENYELENGGARA</p><h2 id="organizerWelcome">Pengajuan acara</h2>
-        <p class="organizer-lead" id="organizerProfileSummary"></p>
-        <button type="button" class="organizer-primary" id="newEventButton">+ Ajukan acara baru</button>
-        <div class="organizer-submission-heading"><h3>Acara saya</h3><button type="button" id="refreshOrganizerEvents">Muat ulang</button></div>
-        <div id="organizerEventList" class="organizer-submission-list"></div>
-        <p id="organizerDashboardMessage" class="organizer-feedback" role="status"></p>
-      </section>
-      <section id="organizerEventFormView" class="organizer-view" hidden>
-        <div class="organizer-form-heading"><div><p class="eyebrow">PENGAJUAN ACARA</p><h2>Ajukan acara baru</h2><p class="organizer-lead">Lengkapi empat tahap berikut. Data dikirim ke admin untuk verifikasi.</p></div><span id="organizerStepLabel">Langkah 1 dari 4</span></div>
-        <div class="organizer-stepper" id="organizerStepper"><span class="active">1 Informasi</span><span>2 Waktu &amp; lokasi</span><span>3 Tiket</span><span>4 Pratinjau</span></div>
-        <form id="organizerEventForm" class="organizer-form" novalidate>
-          <div class="organizer-step" data-organizer-step="1">
-            <h3>Informasi acara</h3>
-            <label>Nama acara *<input id="eventTitle" required maxlength="200" placeholder="Nama acara yang akan ditampilkan"></label>
-            <label>Kategori *<select id="eventCategory" required><option>Seni pertunjukan</option><option>Musik tradisional</option><option>Pameran &amp; seni rupa</option><option>Tradisi &amp; upacara</option><option>Festival &amp; kirab</option><option>Workshop budaya</option><option>Sastra &amp; diskusi</option><option>Kuliner &amp; kriya</option><option>Film &amp; audiovisual</option><option>Lainnya</option></select></label>
-            <label>Deskripsi acara *<textarea id="eventDescription" rows="4" required maxlength="10000" placeholder="Jelaskan kegiatan dan rangkaian acara."></textarea></label>
-            <label>Relevansi budaya *<textarea id="eventCulturalRelevance" rows="3" required maxlength="3000" placeholder="Jelaskan kaitan acara dengan seni, tradisi, kriya, sejarah, sastra, atau budaya lokal."></textarea></label>
-            <label>Tautan informasi / pengumuman resmi<textarea id="eventSupportingLinks" rows="2" placeholder="Satu tautan per baris (opsional)."></textarea></label>
-          </div>
-          <div class="organizer-step" data-organizer-step="2" hidden>
-            <h3>Waktu dan lokasi</h3>
-            <label>Format acara *<select id="eventFormat"><option>Luring</option><option>Daring</option><option>Hibrida</option></select></label>
-            <div class="organizer-two-fields"><label>Tanggal mulai *<input id="eventStartDate" type="date" required></label><label>Tanggal selesai *<input id="eventEndDate" type="date" required></label><label>Jam mulai<input id="eventStartTime" type="time"></label><label>Jam selesai<input id="eventEndTime" type="time"></label></div>
-            <label>Nama tempat / platform *<input id="eventVenue" required maxlength="250" placeholder="Nama tempat atau platform daring"></label>
-            <label>Alamat lengkap<textarea id="eventAddress" rows="2" maxlength="500" placeholder="Alamat acara"></textarea></label>
-            <label>Kota / kabupaten *<select id="eventDistrict"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option><option>Luar DIY</option></select></label>
-            <label>Tautan Google Maps<input id="eventMapLink" type="url" placeholder="https://maps.google.com/..."></label>
-            <div class="organizer-two-fields"><label>Latitude (opsional)<input id="eventLatitude" type="number" step="any" placeholder="-7.8014"></label><label>Longitude (opsional)<input id="eventLongitude" type="number" step="any" placeholder="110.3642"></label></div>
-          </div>
-          <div class="organizer-step" data-organizer-step="3" hidden>
-            <h3>Tiket dan pendaftaran</h3>
-            <label>Jenis tiket *<select id="eventTicketType"><option>Gratis</option><option>Berbayar</option></select></label>
-            <label id="eventTicketPriceWrap" hidden>Rentang / harga tiket<input id="eventTicketPrice" maxlength="100" placeholder="Contoh: Rp25.000–Rp50.000"></label>
-            <label>Tautan pembelian tiket<input id="eventTicketLink" type="url" placeholder="https://"></label>
-            <label>Syarat pendaftaran (opsional)<textarea id="eventRegistrationInfo" rows="3" maxlength="2000" placeholder="Misalnya pendaftaran daring atau batas usia."></textarea></label>
-            <div class="organizer-note" id="organizerProfileNote"></div>
-          </div>
-          <div class="organizer-step" data-organizer-step="4" hidden>
-            <h3>Pratinjau dan kelengkapan</h3>
-            <div class="organizer-preview"><p class="eyebrow" id="previewCategory"></p><h3 id="previewTitle">Nama acara</h3><p id="previewDate"></p><p id="previewLocation"></p><p id="previewDescription"></p></div>
-            <label class="organizer-upload">Poster acara *<span>JPG, PNG, atau PDF. Maksimal 8 MB.</span><input id="eventPoster" type="file" accept=".jpg,.jpeg,.png,.pdf" required></label>
-            <label class="organizer-upload">Surat pernyataan tanggung jawab (opsional)<span>PDF/JPG/PNG, maksimal 8 MB.</span><input id="eventLetter" type="file" accept=".pdf,.jpg,.jpeg,.png"></label>
-            <label class="organizer-consent"><input type="checkbox" id="eventConsent"> Saya menyatakan informasi yang diberikan benar dan memiliki hak menggunakan poster serta materi yang diunggah.</label>
-            <div class="organizer-note">Pengajuan pertama diperiksa admin sebelum diterbitkan. Bukti tambahan dapat diminta sesuai kebutuhan, tanpa menjadikan dokumen izin sebagai persyaratan umum.</div>
-          </div>
-          <p id="organizerFormMessage" class="organizer-feedback" role="status"></p>
-          <div class="organizer-form-actions"><button type="button" class="organizer-secondary" id="organizerFormBack">Kembali</button><div><button type="button" class="organizer-secondary" id="organizerStepPrevious" hidden>Sebelumnya</button><button type="button" class="organizer-primary" id="organizerStepNext">Lanjut</button><button type="submit" class="organizer-primary" id="organizerSubmit" hidden>Kirim untuk verifikasi</button></div></div>
-        </form>
-      </section>
-    </div>
-  </div>
-</dialog>
-<script>
-const menuButton=document.getElementById('menuButton'),navLinks=document.getElementById('navLinks');menuButton.addEventListener('click',()=>{const open=navLinks.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open));});navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{navLinks.classList.remove('open');menuButton.setAttribute('aria-expanded','false');}));
-document.getElementById('navSearch').addEventListener('click',()=>{document.getElementById('eventSearch').focus();document.getElementById('agenda').scrollIntoView({behavior:'smooth'});});
-document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('agenda').scrollIntoView({behavior:'smooth'});});
-const panel=document.getElementById('filterPanel'),filterButton=document.getElementById('filterButton');filterButton.addEventListener('click',()=>{const open=panel.classList.toggle('open');filterButton.setAttribute('aria-expanded',String(open));filterButton.querySelector('span').textContent=open?'Tutup filter':'Semua filter';document.getElementById('agenda').scrollIntoView({behavior:'smooth'});});
-function clearFilters(){document.getElementById('eventSearch').value='';document.getElementById('categoryFilter').value='';document.querySelectorAll('#filterPanel select').forEach(s=>s.selectedIndex=0);document.querySelectorAll('.category-item').forEach(b=>b.classList.remove('chosen'));document.getElementById('eventCount').textContent='0 acara ditemukan';}
-document.getElementById('resetFilters').addEventListener('click',clearFilters);document.getElementById('clearFilters').addEventListener('click',clearFilters);
-document.querySelectorAll('.category-item').forEach(button=>button.addEventListener('click',()=>{const selected=button.classList.contains('chosen');document.querySelectorAll('.category-item').forEach(b=>b.classList.remove('chosen'));if(!selected){button.classList.add('chosen');document.getElementById('categoryFilter').value=button.dataset.category;}else{document.getElementById('categoryFilter').value='';}document.getElementById('eventCount').textContent='0 acara ditemukan';document.getElementById('agenda').scrollIntoView({behavior:'smooth'});}));
-document.getElementById('nearbyButton').addEventListener('click',function(){const status=document.getElementById('nearbyStatus'),label=this.querySelector('span');status.hidden=false;if(!navigator.geolocation){status.textContent='Browser ini tidak mendukung akses lokasi. Gunakan filter wilayah di katalog.';return;}this.disabled=true;label.textContent='Mencari lokasi…';status.textContent='Meminta izin lokasi perangkat…';navigator.geolocation.getCurrentPosition(()=>{this.disabled=false;label.textContent='Lokasi ditemukan';status.textContent='Lokasi berhasil ditemukan. Versi statis belum terhubung ke koordinat acara, sehingga daftar terdekat belum dapat ditampilkan.';},error=>{this.disabled=false;label.textContent='Gunakan lokasi saya';status.textContent=error.code===error.PERMISSION_DENIED?'Izin lokasi tidak diberikan. Kamu tetap bisa mencari acara melalui katalog utama.':'Lokasi belum bisa didapatkan. Coba lagi atau gunakan filter wilayah.';},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});});
-
-// Static archive event details: populated only with information visible in the supplied Eventara reference.
-const archiveDetails={
-  "jathilan-kudobudoyo":{
-    title:"jathilan kudobudoyo",category:"SENI PERTUNJUKAN",status:"SELESAI",
-    image:"https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=1200&q=85",
-    date:"04 Nov 2026",location:"lapangan pandan sari, Kulon Progo",time:"22:10 – 00:10",format:"Format: Luring",
-    address:"Boro Banjarasri Klibawang",description:"jathilan",organizer:"Arek",ticket:"Berbayar · 50.000",registration:"harus beli dua"
-  },
-  "cc":{
-    title:"cc",category:"SENI PERTUNJUKAN",status:"SELESAI",
-    image:"https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=1200&q=85",
-    date:"29 Okt 2026",location:"mbah tum, Sleman",time:"Belum tersedia pada data statis.",
-    format:"Belum tersedia pada data statis.",address:"Belum tersedia pada data statis.",
-    description:"Belum tersedia pada data statis.",organizer:"Belum tersedia pada data statis.",
-    ticket:"Belum tersedia pada data statis.",registration:"Belum tersedia pada data statis."
-  }
-};
-const detailDialog=document.getElementById('eventDetailDialog');
-const detailFields={category:'detailCategory',title:'detailTitle',date:'detailDate',location:'detailLocation',time:'detailTime',format:'detailFormat',address:'detailAddress',description:'detailDescription',organizer:'detailOrganizer',ticket:'detailTicket',registration:'detailRegistration'};
-function openArchiveDetail(id){
-  const data=archiveDetails[id];if(!data)return;
-  document.getElementById('detailImage').src=data.image;
-  document.getElementById('detailImage').alt='Dokumentasi '+data.title;
-  Object.entries(detailFields).forEach(([key,fieldId])=>{document.getElementById(fieldId).textContent=data[key]||'Belum tersedia pada data statis.';});
-  document.querySelector('.detail-status').textContent=data.status;
-  const map=document.getElementById('detailMapLink');
-  if(data.location){map.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([data.address,data.location].filter(Boolean).join(', '));map.hidden=false;}else{map.hidden=true;}
-  detailDialog.showModal();
-  detailDialog.scrollTop=0;
-}
-document.querySelectorAll('.archive-card[data-event-id]').forEach(card=>{
-  card.addEventListener('click',()=>openArchiveDetail(card.dataset.eventId));
-  card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openArchiveDetail(card.dataset.eventId);}});
-});
-function closeArchiveDetail(){detailDialog.close();}
-document.getElementById('detailClose').addEventListener('click',closeArchiveDetail);
-document.getElementById('detailBack').addEventListener('click',()=>{closeArchiveDetail();document.getElementById('arsip').scrollIntoView({behavior:'smooth'});});
-detailDialog.addEventListener('click',event=>{if(event.target===detailDialog)closeArchiveDetail();});
 </script>
 </body></html>
