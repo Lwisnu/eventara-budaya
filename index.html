@@ -99,7 +99,7 @@ function organizerApi(path,options={}){
   if(organizerIdToken)headers.Authorization='Bearer '+organizerIdToken;
   return fetch(eventaraApiBase+path,{...options,headers}).then(async response=>{
     const result=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error(result.error||'Permintaan ke layanan Eventara gagal ('+response.status+').');
+    if(!response.ok){if(response.status===401){organizerIdToken='';throw new Error('Sesi login tidak berlaku atau telah berakhir. Masuk kembali menggunakan Google.');}throw new Error(result.error||'Permintaan ke layanan Eventara gagal ('+response.status+').');}
     return result;
   });
 }
@@ -132,7 +132,7 @@ async function handleGoogleCredential(response){
 }
 function organizerOpen(){
   if(!organizerDialog.open)organizerDialog.showModal();
-  if(organizerIdToken){loadOrganizerWorkspace().catch(error=>organizerSetMessage('organizerAuthMessage',error.message,'error'));}
+  if(organizerIdToken){loadOrganizerWorkspace().catch(error=>{organizerIdToken='';organizerShowView('organizerAuthView');organizerSetMessage('organizerAuthMessage',error.message,'error');});}
   else{organizerShowView('organizerAuthView');loadGoogleIdentityLibrary();initializeGoogleSignIn();}
 }
 document.getElementById('openOrganizer').addEventListener('click',organizerOpen);
@@ -415,7 +415,7 @@ document.getElementById('organizerEventForm').addEventListener('submit',async ev
       <section id="organizerEventFormView" class="organizer-view" hidden>
         <div class="organizer-form-heading"><div><p class="eyebrow">PENGAJUAN ACARA</p><h2>Ajukan acara baru</h2><p class="organizer-lead">Lengkapi empat tahap berikut. Data dikirim ke admin untuk verifikasi.</p></div><span id="organizerStepLabel">Langkah 1 dari 4</span></div>
         <div class="organizer-stepper" id="organizerStepper"><span class="active">1 Informasi</span><span>2 Waktu &amp; lokasi</span><span>3 Tiket</span><span>4 Pratinjau</span></div>
-        <form id="organizerEventForm" class="organizer-form">
+        <form id="organizerEventForm" class="organizer-form" novalidate>
           <div class="organizer-step" data-organizer-step="1">
             <h3>Informasi acara</h3>
             <label>Nama acara *<input id="eventTitle" required maxlength="200" placeholder="Nama acara yang akan ditampilkan"></label>
