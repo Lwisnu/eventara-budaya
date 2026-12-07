@@ -24,6 +24,11 @@
 .about-section{padding:76px 36px;background:#071d1a;border-top:1px solid #ffffff20}.about{max-width:1248px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}.about-art{min-height:330px;background:linear-gradient(135deg,#254c3d,#142f28);display:grid;place-items:center;border:1px solid #c8a45d55;position:relative}.about-art:after{content:'';position:absolute;inset:18px;border:1px solid #c8a45d55}.about-art strong{font:500 clamp(42px,6vw,76px)/.95 Oswald,sans-serif;text-align:center;color:var(--gold);z-index:1}.about-copy .eyebrow{color:#9b7838}.about-copy h2{font-size:46px;line-height:1.05;margin:10px 0 20px;color:#f8f5ed}.about-copy p:not(.eyebrow){font-size:13px;line-height:1.9;color:#b8c0b9}
 footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:11px}.foot strong{font:500 20px Georgia,serif;color:var(--cream)}.foot strong span{color:var(--gold)}
 
+/* Organizer portal: standalone GitHub Pages frontend */
+.organizer-dialog{width:min(760px,calc(100% - 36px));max-width:none;max-height:90vh;padding:0;border:1px solid #d9b87966;border-radius:12px;background:#f7f5ed;color:#19372e;overflow:auto;box-shadow:0 28px 90px #000b}
+.organizer-dialog::backdrop{background:rgba(0,8,7,.82);backdrop-filter:blur(5px)}
+.organizer-dialog-shell{min-height:400px}.organizer-dialog-header{position:sticky;top:0;z-index:4;min-height:68px;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#092b24;color:#f8f5ed;border-bottom:1px solid #ffffff26}.organizer-dialog-header .brand{font-size:18px}.organizer-dialog-header .brand-logo{width:40px;height:40px}.organizer-dialog-actions{display:flex;align-items:center;gap:10px}.organizer-dialog-actions>span{font-size:11px;color:#d4ded5;max-width:180px;overflow:hidden;text-overflow:ellipsis}.organizer-dialog-actions>button:not(.organizer-dialog-close){border:1px solid #ffffff45;background:transparent;color:white;border-radius:4px;padding:8px 10px;font-size:11px}.organizer-dialog-close{border:0;background:transparent;color:#fff;font-size:30px;line-height:1;width:36px;height:36px}.organizer-dialog-body{padding:34px clamp(20px,5vw,42px) 40px}.organizer-view[hidden],.organizer-step[hidden]{display:none!important}.organizer-view>.eyebrow{color:#9a7839}.organizer-view h2{font:600 clamp(30px,5vw,42px)/1.08 Oswald,sans-serif;text-transform:uppercase;color:#17382e;margin:0 0 12px}.organizer-lead{color:#65746b;font-size:13px;line-height:1.7;margin:0 0 22px}.organizer-auth-card{background:#fff;border:1px solid #e1e4dc;border-radius:8px;padding:25px;display:grid;justify-items:center;gap:16px}.organizer-feedback{font-size:12px;line-height:1.6;color:#6b776e;margin:8px 0}.organizer-feedback.error{color:#a13c32}.organizer-feedback.success{color:#28613d}.organizer-fineprint{font-size:11px;color:#79847d;line-height:1.6;margin-top:18px}.organizer-form{display:grid;gap:15px}.organizer-form label{display:grid;gap:7px;font-size:12px;color:#344c40;font-weight:700}.organizer-form input:not([type=file]):not([type=checkbox]),.organizer-form textarea,.organizer-form select{width:100%;min-width:0;border:1px solid #d4dbd1;background:#fff;color:#19382f;border-radius:5px;padding:12px;font:400 13px 'DM Sans',sans-serif;outline:none}.organizer-form textarea{resize:vertical;line-height:1.6}.organizer-form input:focus,.organizer-form textarea:focus,.organizer-form select:focus{border-color:#b9964c;box-shadow:0 0 0 3px #c9aa5b25}.organizer-two-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.organizer-primary,.organizer-secondary{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:43px;padding:11px 17px;border-radius:5px;font-size:12px;font-weight:700;border:1px solid transparent}.organizer-primary{background:#c9a45f;color:#142b21}.organizer-primary:disabled{opacity:.6;cursor:wait}.organizer-secondary{background:transparent;border-color:#cbd3c9;color:#27453b}.organizer-form-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px}.organizer-form-heading>span{font-size:11px;color:#896b35;white-space:nowrap;padding:8px 10px;background:#eee6d4;border-radius:4px}.organizer-stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:18px 0 23px}.organizer-stepper span{padding:10px 7px;background:#e8ebe3;color:#778178;font-size:10px;text-align:center;border-radius:4px}.organizer-stepper span.active{background:#1b4939;color:#fff}.organizer-stepper span.done{background:#e8eedf;color:#386044}.organizer-step h3{font:500 23px Oswald,sans-serif;color:#1b3a30;margin:0 0 7px}.organizer-form-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}.organizer-form-actions>div{display:flex;gap:8px}.organizer-upload{border:1px dashed #c5cdbf;background:#fff;padding:15px;border-radius:6px}.organizer-upload span{font-size:11px;font-weight:400;color:#7a857c}.organizer-upload input[type=file]{font-size:11px;max-width:100%}.organizer-consent{display:flex!important;flex-direction:row;align-items:flex-start;gap:9px;line-height:1.6;font-weight:500!important}.organizer-consent input{margin-top:3px;accent-color:#1c493a}.organizer-note{padding:13px 15px;border-left:3px solid #c9a45f;background:#e9eee6;color:#586a5b;font-size:11px;line-height:1.65}.organizer-preview{padding:18px;background:#fff;border:1px solid #e0e5dc;border-radius:6px}.organizer-preview .eyebrow{margin:0 0 8px}.organizer-preview h3{font:500 26px Oswald,sans-serif;margin:0 0 8px}.organizer-preview p:not(.eyebrow){font-size:12px;color:#68766c;line-height:1.6;margin:5px 0}.organizer-submission-heading{display:flex;justify-content:space-between;align-items:center;margin:26px 0 12px}.organizer-submission-heading h3{font:500 22px Oswald,sans-serif;margin:0}.organizer-submission-heading button{border:0;background:transparent;color:#8a6c35;font-size:11px}.organizer-submission-list{display:grid;gap:9px}.organizer-submission{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:1px solid #e1e5dc;padding:13px;border-radius:6px}.organizer-submission h4{margin:0 0 5px;font-size:13px;color:#1c3c30}.organizer-submission p{margin:0;color:#778178;font-size:10px}.organizer-status{font-size:9px;font-weight:700;letter-spacing:.3px;padding:6px 8px;border-radius:4px;white-space:nowrap;background:#eee8d8;color:#856626}
+@media(max-width:600px){.organizer-dialog{width:calc(100% - 20px);max-height:92dvh;border-radius:10px}.organizer-dialog-header{padding:9px 12px;min-height:60px}.organizer-dialog-header .brand{font-size:16px;gap:5px}.organizer-dialog-header .brand-logo{width:36px;height:36px}.organizer-dialog-actions{gap:5px}.organizer-dialog-actions>span{max-width:90px;font-size:9px}.organizer-dialog-body{padding:27px 18px 28px}.organizer-two-fields{grid-template-columns:1fr}.organizer-stepper span{font-size:9px;padding:9px 3px}.organizer-form-heading{flex-direction:column}.organizer-form-heading>span{align-self:flex-start}.organizer-form-actions{align-items:stretch;flex-direction:column-reverse}.organizer-form-actions>div{justify-content:flex-end}.organizer-form-actions>.organizer-secondary{align-self:flex-start}.organizer-primary,.organizer-secondary{min-height:42px}.organizer-submission{align-items:flex-start;flex-direction:column}.organizer-auth-card{padding:18px}}
 /* Organizer call-to-action and footer: aligned with the primary Eventara site */
 .organizer-section{min-height:340px;position:relative;isolation:isolate;display:flex;align-items:center;padding:50px max(7%,calc((100vw - 1248px)/2));background:#0a1714;overflow:hidden}
 .organizer-photo,.organizer-shade{position:absolute;inset:0;z-index:-1}
@@ -65,6 +70,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 @media(max-width:390px){.navbar{padding:0 14px}.brand{font-size:17px}.brand-logo{width:44px;height:44px}.hero-content{padding-left:20px;padding-right:20px}.hero-controls{margin-left:20px;margin-right:20px}.nearby-card{gap:6px;padding-left:9px}.nearby-pin{width:38px;height:38px}.nearby-card h2{font-size:16px}.nearby-button{padding:8px 9px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 </style>
+<script src="./config.js"></script>
 </head>
 <body><div class="site-shell" id="top">
 <header class="navbar">
@@ -113,9 +119,9 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
     <p class="eyebrow">PUNYA ACARA BUDAYA?</p>
     <h2>Bagikan<br><span>ke publik.</span></h2>
     <p>Ajukan informasi acara untuk ditinjau dan diterbitkan di Eventara Budaya.</p>
-    <a class="organizer-button" href="https://eventara-budaya-pw896v.v2.appdeploy.ai/#ajukan">Ajukan acara
+    <button class="organizer-button" type="button" id="openOrganizer">Ajukan acara
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-    </a>
+    </button>
   </div>
 </section>
 
@@ -150,6 +156,86 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   </div>
 </dialog>
 </div>
+
+<dialog class="organizer-dialog" id="organizerDialog" aria-labelledby="organizerDialogTitle">
+  <div class="organizer-dialog-shell">
+    <header class="organizer-dialog-header">
+      <a class="brand" href="#top" aria-label="Eventara Budaya"><img class="brand-logo" src="https://raw.githubusercontent.com/Lwisnu/eventara-budaya/main/public/resources/eventara-logo.png" alt=""><span>Eventara <b>Budaya</b></span></a>
+      <div class="organizer-dialog-actions"><span id="organizerSignedEmail"></span><button type="button" id="organizerSignOut" hidden>Keluar</button><button type="button" class="organizer-dialog-close" id="organizerClose" aria-label="Tutup">×</button></div>
+    </header>
+    <div class="organizer-dialog-body">
+      <section id="organizerAuthView" class="organizer-view">
+        <p class="eyebrow">RUANG PENYELENGGARA</p><h2 id="organizerDialogTitle">Acara budaya layak ditemukan.</h2>
+        <p class="organizer-lead">Masuk menggunakan akun Google untuk membuat profil penyelenggara, mengajukan acara, dan memantau status verifikasi.</p>
+        <div class="organizer-auth-card"><div id="googleSignInButton"></div><p id="organizerAuthMessage" class="organizer-feedback" role="status">Login Google akan aktif setelah konfigurasi Google OAuth dan Cloudflare Worker selesai.</p></div>
+        <p class="organizer-fineprint">Akun digunakan untuk mengelola pengajuan acara. Acara baru ditampilkan di katalog setelah disetujui admin Eventara.</p>
+      </section>
+      <section id="organizerProfileView" class="organizer-view" hidden>
+        <p class="eyebrow">IDENTITAS PENYELENGGARA</p><h2>Buat profil penyelenggara</h2>
+        <p class="organizer-lead">Satu akun menggunakan satu identitas penyelenggara. Individu maupun komunitas, sanggar, dan organisasi dapat mengajukan acara.</p>
+        <form id="organizerProfileForm" class="organizer-form">
+          <label>Jenis penyelenggara<select id="profileType"><option value="individual">Individu</option><option value="organization">Organisasi / komunitas / sanggar</option></select></label>
+          <label>Nama tampilan penyelenggara *<input id="profileDisplayName" required maxlength="120" placeholder="Nama pribadi atau nama komunitas"></label>
+          <label>Deskripsi singkat<textarea id="profileDescription" rows="3" maxlength="1200" placeholder="Ceritakan kegiatan dan fokus budaya penyelenggara."></textarea></label>
+          <label>Kota / wilayah<input id="profileCity" value="Yogyakarta" maxlength="120"></label>
+          <div class="organizer-two-fields"><label>Situs web (opsional)<input id="profileWebsite" type="url" placeholder="https://"></label><label>Media sosial (opsional)<input id="profileSocial" type="url" placeholder="https://instagram.com/..."></label></div>
+          <p class="organizer-feedback" id="profileMessage" role="status"></p>
+          <button class="organizer-primary" type="submit" id="saveProfileButton">Simpan profil</button>
+        </form>
+      </section>
+      <section id="organizerDashboardView" class="organizer-view" hidden>
+        <p class="eyebrow">DASHBOARD PENYELENGGARA</p><h2 id="organizerWelcome">Pengajuan acara</h2>
+        <p class="organizer-lead" id="organizerProfileSummary"></p>
+        <button type="button" class="organizer-primary" id="newEventButton">+ Ajukan acara baru</button>
+        <div class="organizer-submission-heading"><h3>Acara saya</h3><button type="button" id="refreshOrganizerEvents">Muat ulang</button></div>
+        <div id="organizerEventList" class="organizer-submission-list"></div>
+        <p id="organizerDashboardMessage" class="organizer-feedback" role="status"></p>
+      </section>
+      <section id="organizerEventFormView" class="organizer-view" hidden>
+        <div class="organizer-form-heading"><div><p class="eyebrow">PENGAJUAN ACARA</p><h2>Ajukan acara baru</h2><p class="organizer-lead">Lengkapi empat tahap berikut. Data dikirim ke admin untuk verifikasi.</p></div><span id="organizerStepLabel">Langkah 1 dari 4</span></div>
+        <div class="organizer-stepper" id="organizerStepper"><span class="active">1 Informasi</span><span>2 Waktu &amp; lokasi</span><span>3 Tiket</span><span>4 Pratinjau</span></div>
+        <form id="organizerEventForm" class="organizer-form">
+          <div class="organizer-step" data-organizer-step="1">
+            <h3>Informasi acara</h3>
+            <label>Nama acara *<input id="eventTitle" required maxlength="200" placeholder="Nama acara yang akan ditampilkan"></label>
+            <label>Kategori *<select id="eventCategory" required><option>Seni pertunjukan</option><option>Musik tradisional</option><option>Pameran &amp; seni rupa</option><option>Tradisi &amp; upacara</option><option>Festival &amp; kirab</option><option>Workshop budaya</option><option>Sastra &amp; diskusi</option><option>Kuliner &amp; kriya</option><option>Film &amp; audiovisual</option><option>Lainnya</option></select></label>
+            <label>Deskripsi acara *<textarea id="eventDescription" rows="4" required maxlength="10000" placeholder="Jelaskan kegiatan dan rangkaian acara."></textarea></label>
+            <label>Relevansi budaya *<textarea id="eventCulturalRelevance" rows="3" required maxlength="3000" placeholder="Jelaskan kaitan acara dengan seni, tradisi, kriya, sejarah, sastra, atau budaya lokal."></textarea></label>
+            <label>Tautan informasi / pengumuman resmi<textarea id="eventSupportingLinks" rows="2" placeholder="Satu tautan per baris (opsional)."></textarea></label>
+          </div>
+          <div class="organizer-step" data-organizer-step="2" hidden>
+            <h3>Waktu dan lokasi</h3>
+            <label>Format acara *<select id="eventFormat"><option>Luring</option><option>Daring</option><option>Hibrida</option></select></label>
+            <div class="organizer-two-fields"><label>Tanggal mulai *<input id="eventStartDate" type="date" required></label><label>Tanggal selesai *<input id="eventEndDate" type="date" required></label><label>Jam mulai<input id="eventStartTime" type="time"></label><label>Jam selesai<input id="eventEndTime" type="time"></label></div>
+            <label>Nama tempat / platform *<input id="eventVenue" required maxlength="250" placeholder="Nama tempat atau platform daring"></label>
+            <label>Alamat lengkap<textarea id="eventAddress" rows="2" maxlength="500" placeholder="Alamat acara"></textarea></label>
+            <label>Kota / kabupaten *<select id="eventDistrict"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option><option>Luar DIY</option></select></label>
+            <label>Tautan Google Maps<input id="eventMapLink" type="url" placeholder="https://maps.google.com/..."></label>
+            <div class="organizer-two-fields"><label>Latitude (opsional)<input id="eventLatitude" type="number" step="any" placeholder="-7.8014"></label><label>Longitude (opsional)<input id="eventLongitude" type="number" step="any" placeholder="110.3642"></label></div>
+          </div>
+          <div class="organizer-step" data-organizer-step="3" hidden>
+            <h3>Tiket dan pendaftaran</h3>
+            <label>Jenis tiket *<select id="eventTicketType"><option>Gratis</option><option>Berbayar</option></select></label>
+            <label id="eventTicketPriceWrap" hidden>Rentang / harga tiket<input id="eventTicketPrice" maxlength="100" placeholder="Contoh: Rp25.000–Rp50.000"></label>
+            <label>Tautan pembelian tiket<input id="eventTicketLink" type="url" placeholder="https://"></label>
+            <label>Syarat pendaftaran (opsional)<textarea id="eventRegistrationInfo" rows="3" maxlength="2000" placeholder="Misalnya pendaftaran daring atau batas usia."></textarea></label>
+            <div class="organizer-note" id="organizerProfileNote"></div>
+          </div>
+          <div class="organizer-step" data-organizer-step="4" hidden>
+            <h3>Pratinjau dan kelengkapan</h3>
+            <div class="organizer-preview"><p class="eyebrow" id="previewCategory"></p><h3 id="previewTitle">Nama acara</h3><p id="previewDate"></p><p id="previewLocation"></p><p id="previewDescription"></p></div>
+            <label class="organizer-upload">Poster acara *<span>JPG, PNG, atau PDF. Maksimal 8 MB.</span><input id="eventPoster" type="file" accept=".jpg,.jpeg,.png,.pdf" required></label>
+            <label class="organizer-upload">Surat pernyataan tanggung jawab (opsional)<span>PDF/JPG/PNG, maksimal 8 MB.</span><input id="eventLetter" type="file" accept=".pdf,.jpg,.jpeg,.png"></label>
+            <label class="organizer-consent"><input type="checkbox" id="eventConsent"> Saya menyatakan informasi yang diberikan benar dan memiliki hak menggunakan poster serta materi yang diunggah.</label>
+            <div class="organizer-note">Pengajuan pertama diperiksa admin sebelum diterbitkan. Bukti tambahan dapat diminta sesuai kebutuhan, tanpa menjadikan dokumen izin sebagai persyaratan umum.</div>
+          </div>
+          <p id="organizerFormMessage" class="organizer-feedback" role="status"></p>
+          <div class="organizer-form-actions"><button type="button" class="organizer-secondary" id="organizerFormBack">Kembali</button><div><button type="button" class="organizer-secondary" id="organizerStepPrevious" hidden>Sebelumnya</button><button type="button" class="organizer-primary" id="organizerStepNext">Lanjut</button><button type="submit" class="organizer-primary" id="organizerSubmit" hidden>Kirim untuk verifikasi</button></div></div>
+        </form>
+      </section>
+    </div>
+  </div>
+</dialog>
 <script>
 const menuButton=document.getElementById('menuButton'),navLinks=document.getElementById('navLinks');menuButton.addEventListener('click',()=>{const open=navLinks.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open));});navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{navLinks.classList.remove('open');menuButton.setAttribute('aria-expanded','false');}));
 document.getElementById('navSearch').addEventListener('click',()=>{document.getElementById('eventSearch').focus();document.getElementById('agenda').scrollIntoView({behavior:'smooth'});});
