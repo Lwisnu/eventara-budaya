@@ -437,7 +437,7 @@ async function route(request: Request, env: Env): Promise<Response> {
       (row.owner_id === id || row.legacy_owner_id === id) && row.status === "published"
     );
     if (!events.length) return failure("Profil publik tersedia setelah acara pertama disetujui.", 404);
-    return response({ profile: toProfile(profile), events: events.map(row => toEvent(row, url.origin)) });
+    return response({ profile: toProfile(profile), events: await Promise.all(events.map(row => toEvent(row, url.origin, env))) });
   }
 
   if (method === "GET" && path === "/api/access/me") {
@@ -669,7 +669,7 @@ async function route(request: Request, env: Env): Promise<Response> {
       user: { userId: user.subject, email: user.email, name: user.name },
       role: await roleFor(user, env),
       profile: profile ? toProfile(profile) : null,
-      events: rows.map(row => toEvent(row, url.origin)),
+      events: await Promise.all(rows.map(row => toEvent(row, url.origin, env))),
     });
   }
 
