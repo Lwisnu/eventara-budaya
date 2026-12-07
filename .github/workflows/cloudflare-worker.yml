@@ -1,0 +1,37 @@
+name: Cloudflare Worker checks
+
+on:
+  push:
+    branches:
+      - cloudflare-migration
+    paths:
+      - "cloudflare/worker/**"
+      - "cloudflare/migrations/**"
+      - ".github/workflows/cloudflare-worker.yml"
+  pull_request:
+    paths:
+      - "cloudflare/worker/**"
+      - "cloudflare/migrations/**"
+  workflow_dispatch:
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloudflare/worker
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cloudflare/worker/package-lock.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Generate Cloudflare binding types
+        run: npm run cf-types
+      - name: TypeScript check
+        run: npm run typecheck
