@@ -161,14 +161,23 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   <div class="organizer-dialog-shell">
     <header class="organizer-dialog-header">
       <a class="brand" href="#top" aria-label="Eventara Budaya"><img class="brand-logo" src="https://raw.githubusercontent.com/Lwisnu/eventara-budaya/main/public/resources/eventara-logo.png" alt=""><span>Eventara <b>Budaya</b></span></a>
-      <div class="organizer-dialog-actions"><span id="organizerSignedEmail"></span><button type="button" id="organizerSignOut" hidden>Keluar</button><button type="button" class="organizer-dialog-close" id="organizerClose" aria-label="Tutup">×</button></div>
+      <div class="organizer-dialog-actions"><span id="organizerSignedEmail"></span><button type="button" id="organizerSignOut" hidden>Keluar</button><button type="button" class="organizer-dialog-close" id="organizerClose" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     </header>
     <div class="organizer-dialog-body">
-      <section id="organizerAuthView" class="organizer-view">
-        <p class="eyebrow">RUANG PENYELENGGARA</p><h2 id="organizerDialogTitle">Acara budaya layak ditemukan.</h2>
-        <p class="organizer-lead">Masuk menggunakan akun Google untuk membuat profil penyelenggara, mengajukan acara, dan memantau status verifikasi.</p>
-        <div class="organizer-auth-card"><div id="googleSignInButton"></div><p id="organizerAuthMessage" class="organizer-feedback" role="status">Login Google akan aktif setelah konfigurasi Google OAuth dan Cloudflare Worker selesai.</p></div>
-        <p class="organizer-fineprint">Akun digunakan untuk mengelola pengajuan acara. Acara baru ditampilkan di katalog setelah disetujui admin Eventara.</p>
+      <section id="organizerAuthView" class="organizer-view organizer-auth-view">
+        <div class="organizer-auth-content">
+          <div class="organizer-auth-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="7" width="18" height="34" rx="2"/><path d="M20 14h8M20 21h8M20 28h8M9 18h5v23H9zM34 24h5v17h-5zM21 35h6"/></svg></div>
+          <p class="eyebrow">RUANG PENYELENGGARA</p>
+          <h2 id="organizerDialogTitle">Acara budaya layak ditemukan.</h2>
+          <p class="organizer-lead">Masuk atau buat akun untuk mengajukan acara, mengelola banyak kegiatan, dan memantau proses verifikasi.</p>
+          <div class="organizer-auth-card">
+            <div id="googleSignInButton"></div>
+            <p id="organizerAuthMessage" class="organizer-feedback" role="status">Login Google akan aktif setelah konfigurasi Google OAuth dan Cloudflare Worker selesai.</p>
+          </div>
+          <p class="organizer-fineprint">Autentikasi aman menggunakan akun Google. Email digunakan untuk masuk; nomor WhatsApp tidak wajib saat registrasi.</p>
+          <div class="organizer-auth-notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><span>Acara baru ditinjau admin sebelum diterbitkan.</span></div>
+        </div>
+        <footer class="organizer-auth-footer"><span>EVENTARA BUDAYA</span><span>Ruang untuk merayakan budaya.</span></footer>
       </section>
       <section id="organizerProfileView" class="organizer-view" hidden>
         <p class="eyebrow">IDENTITAS PENYELENGGARA</p><h2>Buat profil penyelenggara</h2>
@@ -284,6 +293,51 @@ function closeArchiveDetail(){detailDialog.close();}
 document.getElementById('detailClose').addEventListener('click',closeArchiveDetail);
 document.getElementById('detailBack').addEventListener('click',()=>{closeArchiveDetail();document.getElementById('arsip').scrollIntoView({behavior:'smooth'});});
 detailDialog.addEventListener('click',event=>{if(event.target===detailDialog)closeArchiveDetail();});
+
+/* Organizer login screen based on the primary Eventara mobile design */
+.organizer-dialog{width:min(760px,calc(100% - 36px));max-height:90vh;background:#f8f6ed}
+.organizer-dialog-header{min-height:78px;padding:10px 34px}
+.organizer-dialog-header .brand{font-size:27px;gap:12px}
+.organizer-dialog-header .brand-logo{width:48px;height:48px}
+.organizer-dialog-close{width:72px;height:72px;border:1px solid #ffffff45;border-radius:10px;display:grid;place-items:center}
+.organizer-dialog-close svg{width:34px;height:34px}
+.organizer-dialog-body{padding:0;min-height:520px}
+.organizer-auth-view{min-height:calc(90vh - 78px);display:flex;flex-direction:column;justify-content:space-between}
+.organizer-auth-content{width:min(620px,100%);margin:auto;padding:52px 38px 42px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.organizer-auth-mark{width:112px;height:112px;border:1px solid #c3a45e;border-radius:50%;display:grid;place-items:center;color:#ad8a3b;margin:0 0 42px}
+.organizer-auth-mark svg{width:55px;height:55px}
+.organizer-auth-view>.organizer-auth-content>.eyebrow{font-size:14px;letter-spacing:3px;margin:0 0 24px;color:#9b7939}
+.organizer-auth-view h2{font:600 clamp(38px,5vw,54px)/1.12 Oswald,'Arial Narrow',sans-serif;text-transform:none;letter-spacing:-.6px;color:#173d32;margin:0 0 25px;max-width:560px}
+.organizer-auth-view .organizer-lead{font-size:17px;line-height:1.7;color:#737a70;margin:0 0 34px;max-width:560px}
+.organizer-auth-card{width:100%;background:transparent;border:0;border-radius:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:14px}
+#googleSignInButton{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center}
+#googleSignInButton iframe{max-width:100%}
+.organizer-auth-card .organizer-feedback{margin:0;color:#747c72;font-size:12px}
+.organizer-fineprint{font-size:14px;line-height:1.7;color:#747b72;margin:26px 0 34px;max-width:580px}
+.organizer-auth-notice{width:100%;display:flex;align-items:center;justify-content:center;gap:13px;padding:19px 16px;background:#f4f0dc;border:1px solid #e2d9b4;border-radius:10px;color:#68634d;font-size:13px;line-height:1.5}
+.organizer-auth-notice svg{width:23px;height:23px;flex:0 0 auto}
+.organizer-auth-footer{width:100%;padding:26px 30px 30px;border-top:1px solid #e5e1d5;background:#f1f0e8;display:flex;flex-direction:column;gap:14px;color:#92968d;font-size:12px}
+.organizer-auth-footer span:first-child{letter-spacing:.5px}
+@media(max-width:600px){
+ .organizer-dialog{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}
+ .organizer-dialog-shell{min-height:100dvh;display:flex;flex-direction:column}
+ .organizer-dialog-header{flex:0 0 auto;min-height:78px;padding:9px 32px}
+ .organizer-dialog-header .brand{font-size:27px;gap:12px}
+ .organizer-dialog-header .brand-logo{width:48px;height:48px}
+ .organizer-dialog-close{width:72px;height:72px;border-radius:10px}
+ .organizer-dialog-body{min-height:0;flex:1;display:flex;flex-direction:column}
+ .organizer-auth-view{min-height:calc(100dvh - 78px);flex:1}
+ .organizer-auth-content{width:100%;padding:clamp(55px,9vh,100px) 38px 48px}
+ .organizer-auth-mark{width:112px;height:112px;margin-bottom:42px}
+ .organizer-auth-view>.organizer-auth-content>.eyebrow{font-size:14px;letter-spacing:3px;margin-bottom:24px}
+ .organizer-auth-view h2{font-size:clamp(38px,10vw,54px);line-height:1.12;margin-bottom:25px}
+ .organizer-auth-view .organizer-lead{font-size:17px;line-height:1.7;margin-bottom:34px}
+ #googleSignInButton{min-height:58px}
+ .organizer-fineprint{font-size:14px;margin:26px 0 34px;line-height:1.7}
+ .organizer-auth-notice{padding:19px 16px;font-size:13px}
+ .organizer-auth-footer{padding:26px 28px 30px;gap:14px;font-size:12px}
+ .organizer-dialog-body:has(#organizerProfileView:not([hidden])),.organizer-dialog-body:has(#organizerDashboardView:not([hidden])),.organizer-dialog-body:has(#organizerEventFormView:not([hidden])){overflow-y:auto}
+}
 /* Organizer portal client: Google ID token is verified again by the Cloudflare Worker. */
 const eventaraConfig=window.EVENTARA_CONFIG||{};
 const eventaraApiBase=String(eventaraConfig.API_BASE_URL||'').replace(/\/$/,'');
