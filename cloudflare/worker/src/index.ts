@@ -6,6 +6,7 @@ interface Env {
   OIDC_ISSUER: string;
   OIDC_AUDIENCE: string;
   OIDC_JWKS_URL: string;
+  MEDIA_SIGNING_SECRET?: string;
   ALLOWED_ORIGINS?: string;
   EVENTARA_ADMIN_EMAILS?: string;
   EVENTARA_SUPERADMIN_EMAILS?: string;
@@ -16,6 +17,7 @@ type AuthUser = {
   issuer: string;
   email: string;
   name: string;
+  emailVerified: boolean;
 };
 
 type Role = "superadmin" | "admin" | "organizer" | "visitor";
@@ -76,7 +78,24 @@ function cors(request: Request, env: Env) {
   return headers;
 }
 
-function toEvent(row: EventRow, origin: string) {
+async function signedMediaUrl(row: EventRow, origin: string, env: Env) {
+  if (!row.poster_path) return "";
+  const base = `${origin}/api/media?key=${encodeURIComponent(row.poster_path)}`;
+  if (row.status === "published") return base;
+  if (!env.MEDIA_SIGNING_SECRET) return "";
+  const expires = Math.floor(Date.now() / 1000) + 3600;
+  const message = row.poster_path + "\\n" + expires;
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(env.MEDIA_SIGNING_SECRET),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+  );
+  const signature = await crypto.subtle.sign("HMAC", cryptoKey, new TextEncoder().encode(message));
+  const encoded = btoa(String.fromCharCode(...new Uint8Array(signature)))
+    .replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+  return base + "&expires=" + expires + "&sig=" + encoded;
+}
+
+async function toEvent(row: EventRow, origin: string, env: Env) {
   return {
     id: row.id,
     eventId: row.legacy_event_id || row.id,
@@ -118,7 +137,7 @@ function toEvent(row: EventRow, origin: string) {
     cancellationAdminNote: row.cancellation_admin_note,
     cancelledAt: row.cancelled_at,
     history: parseJson<Array<{ at: string; action: string; note?: string }>>(row.history_json, []),
-    posterUrl: row.poster_path ? `${origin}/api/media?key=${encodeURIComponent(row.poster_path)}` : "",
+    posterUrl: await signedMediaUrl(row, origin, env),
   };
 }
 
@@ -158,6 +177,7 @@ async function authenticate(request: Request, env: Env): Promise<AuthUser | null
       issuer: String(claims.iss || env.OIDC_ISSUER),
       email: normalizeEmail(claims.email),
       name: typeof claims.name === "string" ? claims.name : "",
+      emailVerified: claims.email_verified === true,
     };
   } catch {
     return null;
@@ -176,6 +196,7 @@ function emailList(value?: string) {
 }
 
 async function roleFor(user: AuthUser, env: Env): Promise<Role> {
+  if (!user.emailVerified) return "organizer";
   if (emailList(env.EVENTARA_SUPERADMIN_EMAILS).includes(user.email)) return "superadmin";
   const admin = await env.DB.prepare(
     "SELECT active FROM admins WHERE email = ? LIMIT 1"
@@ -344,11 +365,26 @@ async function handleMedia(request: Request, env: Env, user: AuthUser | null, or
     : await env.DB.prepare("SELECT * FROM events WHERE poster_path = ? LIMIT 1").bind(key).first<EventRow>();
   if (!event) return failure("Media tidak ditemukan.", 404);
 
-  if (isEvidence || event.status !== "published") {
+  if (isEvidence) {
     if (!user) return failure("Akses media ditolak.", 401);
     const owner = await isOwner(user, env, event);
     const role = await roleFor(user, env);
     if (!owner && role !== "admin" && role !== "superadmin") return failure("Akses media ditolak.", 403);
+  } else if (event.status !== "published") {
+    const expires = Number(new URL(request.url).searchParams.get("expires"));
+    const signature = new URL(request.url).searchParams.get("sig") || "";
+    if (!env.MEDIA_SIGNING_SECRET || !Number.isInteger(expires) || expires < Math.floor(Date.now() / 1000) || expires > Math.floor(Date.now() / 1000) + 3600) {
+      return failure("Tautan media kedaluwarsa.", 403);
+    }
+    const cryptoKey = await crypto.subtle.importKey(
+      "raw", new TextEncoder().encode(env.MEDIA_SIGNING_SECRET),
+      { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+    );
+    const message = key + "\\n" + expires;
+    const expected = await crypto.subtle.sign("HMAC", cryptoKey, new TextEncoder().encode(message));
+    const expectedText = btoa(String.fromCharCode(...new Uint8Array(expected)))
+      .replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+    if (signature !== expectedText) return failure("Tautan media tidak valid.", 403);
   }
 
   const object = await env.MEDIA.get(key);
@@ -379,7 +415,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     const rows = (await allEvents(env)).filter(row =>
       row.status === "published" && (!row.end_date || row.end_date >= today)
     );
-    return response({ events: rows.map(row => toEvent(row, url.origin)) });
+    return response({ events: await Promise.all(rows.map(row => toEvent(row, url.origin, env))) });
   }
 
   if (method === "GET" && path === "/api/public/events/archive") {
@@ -387,7 +423,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     const rows = (await allEvents(env)).filter(row =>
       row.status === "cancelled" || (row.status === "published" && !!row.end_date && row.end_date < today)
     ).sort((a, b) => String(b.end_date || "").localeCompare(String(a.end_date || "")));
-    return response({ events: rows.map(row => toEvent(row, url.origin)) });
+    return response({ events: await Promise.all(rows.map(row => toEvent(row, url.origin, env))) });
   }
 
   const organizerMatch = path.match(/^\/api\/public\/organizers\/([^/]+)$/);
