@@ -70,6 +70,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 @media(max-width:390px){.navbar{padding:0 14px}.brand{font-size:17px}.brand-logo{width:44px;height:44px}.hero-content{padding-left:20px;padding-right:20px}.hero-controls{margin-left:20px;margin-right:20px}.nearby-card{gap:6px;padding-left:9px}.nearby-pin{width:38px;height:38px}.nearby-card h2{font-size:16px}.nearby-button{padding:8px 9px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 /* Organizer login screen based on the primary Eventara mobile design */
+.organizer-google-placeholder{width:min(100%,420px);min-height:58px;display:flex;align-items:center;justify-content:center;gap:13px;border:0;border-radius:9px;background:#164335;color:#fff;font-size:15px;font-weight:700;opacity:1}.organizer-google-placeholder:disabled{cursor:not-allowed}.google-mark{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#4285f4;font:700 18px Arial,sans-serif;box-shadow:0 0 0 1px #ffffff50}
 .organizer-dialog{width:min(760px,calc(100% - 36px));max-height:90vh;background:#f8f6ed}
 .organizer-dialog-header{min-height:78px;padding:10px 34px}
 .organizer-dialog-header .brand{font-size:27px;gap:12px}
@@ -216,7 +217,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
           <h2 id="organizerDialogTitle">Acara budaya layak ditemukan.</h2>
           <p class="organizer-lead">Masuk atau buat akun untuk mengajukan acara, mengelola banyak kegiatan, dan memantau proses verifikasi.</p>
           <div class="organizer-auth-card">
-            <div id="googleSignInButton"></div>
+            <div id="googleSignInButton"><button type="button" class="organizer-google-placeholder" disabled><span class="google-mark">G</span>Masuk / Daftar dengan Google</button></div>
             <p id="organizerAuthMessage" class="organizer-feedback" role="status">Login Google akan aktif setelah konfigurasi Google OAuth dan Cloudflare Worker selesai.</p>
           </div>
           <p class="organizer-fineprint">Autentikasi aman menggunakan akun Google. Email digunakan untuk masuk; nomor WhatsApp tidak wajib saat registrasi.</p>
