@@ -7,7 +7,7 @@ compatibility_date = "2026-12-07"
 [[d1_databases]]
 binding = "DB"
 database_name = "eventara-budaya"
-database_id = "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID"
+database_id = "00000000-0000-0000-0000-000000000001"
 migrations_dir = "../migrations"
 
 [[r2_buckets]]
@@ -27,7 +27,7 @@ name = "eventara-budaya-api-staging"
 [[env.staging.d1_databases]]
 binding = "DB"
 database_name = "eventara-budaya-staging"
-database_id = "REPLACE_WITH_STAGING_D1_DATABASE_ID"
+database_id = "00000000-0000-0000-0000-000000000002"
 migrations_dir = "../migrations"
 
 [[env.staging.r2_buckets]]
