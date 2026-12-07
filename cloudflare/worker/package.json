@@ -5,13 +5,13 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy:staging": "wrangler deploy --env staging",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "cf-types": "wrangler types"
   },
   "dependencies": {
     "jose": "^6.1.0"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20261207.0",
     "typescript": "^5.7.0",
     "wrangler": "^4.0.0"
   }
