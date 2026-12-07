@@ -214,8 +214,19 @@ async function requireRole(user: AuthUser, env: Env, minimum: "admin" | "superad
 }
 
 async function allEvents(env: Env) {
-  const result = await env.DB.prepare("SELECT * FROM events ORDER BY created_at DESC").all<EventRow>();
-  return result.results || [];
+  const collected: EventRow[] = [];
+  const pageSize = 500;
+  let offset = 0;
+  while (true) {
+    const result = await env.DB.prepare(
+      "SELECT * FROM events ORDER BY created_at DESC, id ASC LIMIT ? OFFSET ?"
+    ).bind(pageSize, offset).all<EventRow>();
+    const page = result.results || [];
+    collected.push(...page);
+    if (page.length < pageSize) break;
+    offset += pageSize;
+  }
+  return collected;
 }
 
 async function allProfilesFor(user: AuthUser, env: Env) {
@@ -230,10 +241,19 @@ async function allProfilesFor(user: AuthUser, env: Env) {
 async function eventsForOwner(user: AuthUser, env: Env) {
   const ids = await legacyOwnerIds(user, env);
   const marks = ids.map(() => "?").join(",");
-  const result = await env.DB.prepare(
-    `SELECT * FROM events WHERE owner_id IN (${marks}) OR legacy_owner_id IN (${marks}) ORDER BY created_at DESC`
-  ).bind(...ids, ...ids).all<EventRow>();
-  return result.results || [];
+  const collected: EventRow[] = [];
+  const pageSize = 500;
+  let offset = 0;
+  while (true) {
+    const result = await env.DB.prepare(
+      `SELECT * FROM events WHERE owner_id IN (${marks}) OR legacy_owner_id IN (${marks}) ORDER BY created_at DESC, id ASC LIMIT ? OFFSET ?`
+    ).bind(...ids, ...ids, pageSize, offset).all<EventRow>();
+    const page = result.results || [];
+    collected.push(...page);
+    if (page.length < pageSize) break;
+    offset += pageSize;
+  }
+  return collected;
 }
 
 async function audit(env: Env, user: AuthUser, action: string, target = "", details = "") {
