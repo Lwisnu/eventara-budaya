@@ -17,7 +17,7 @@ bucket_name = "eventara-budaya-media"
 [vars]
 # Set the values for the chosen OIDC provider before deploying.
 OIDC_ISSUER = "https://accounts.google.com"
-OIDC_AUDIENCE = "YOUR_GOOGLE_WEB_CLIENT_ID.apps.googleusercontent.com"
+OIDC_AUDIENCE = "12757501972-ap2cgo82r4013i9a7fgikiikd8evi5ni.apps.googleusercontent.com"
 OIDC_JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs"
 ALLOWED_ORIGINS = "https://lwisnu.github.io,http://localhost:5173"
 
@@ -36,6 +36,6 @@ bucket_name = "eventara-budaya-media-staging"
 
 [env.staging.vars]
 OIDC_ISSUER = "https://accounts.google.com"
-OIDC_AUDIENCE = "YOUR_GOOGLE_WEB_CLIENT_ID.apps.googleusercontent.com"
+OIDC_AUDIENCE = "12757501972-ap2cgo82r4013i9a7fgikiikd8evi5ni.apps.googleusercontent.com"
 OIDC_JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs"
 ALLOWED_ORIGINS = "https://lwisnu.github.io,http://localhost:5173"
