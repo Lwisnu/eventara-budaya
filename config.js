@@ -4,5 +4,5 @@
  */
 window.EVENTARA_CONFIG = {
   API_BASE_URL: "https://YOUR-WORKER-SUBDOMAIN.workers.dev",
-  GOOGLE_CLIENT_ID: "YOUR_GOOGLE_WEB_CLIENT_ID.apps.googleusercontent.com"
+  GOOGLE_CLIENT_ID: "12757501972-ap2cgo82r4013i9a7fgikiikd8evi5ni.apps.googleusercontent.com"
 };
