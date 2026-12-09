@@ -1398,9 +1398,9 @@ function renderAdminDesktopDashboard(){
   const roleLabel=document.getElementById('adminSidebarRole');if(roleLabel)roleLabel.textContent=isSuper?'SUPERADMIN':'ADMINISTRATOR';
   ['adminSideEvents','adminSideUsers','adminSideAudit'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=!isSuper;});
   ['adminQuickEvents','adminQuickUsers','adminQuickAudit'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=!isSuper;});
-  const pending=count('pending');
+  const pendingCount=count('pending');
   ['adminDesktopNotificationCount','adminSidePendingCount','adminQuickPending'].forEach(id=>{
-    const node=document.getElementById(id);if(!node)return;node.textContent=String(pending);node.hidden=pending===0;
+    const node=document.getElementById(id);if(!node)return;node.textContent=String(pendingCount);node.hidden=pendingCount===0;
   });
   const moderationText=document.getElementById('adminDesktopSubtitle');
   if(moderationText)moderationText.textContent=isSuper?'Kelola konten, verifikasi pengajuan, dan pantau aktivitas Eventara Budaya.':'Ruang kerja untuk memverifikasi pengajuan dan memantau penerbitan acara.';
