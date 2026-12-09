@@ -94,6 +94,10 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 .organizer-auth-notice svg{width:23px;height:23px;flex:0 0 auto}
 .organizer-auth-footer{width:100%;padding:26px 30px 30px;border-top:1px solid #e5e1d5;background:#f1f0e8;display:flex;flex-direction:column;gap:14px;color:#92968d;font-size:12px}
 .organizer-auth-footer span:first-child{letter-spacing:.5px}
+ .organizer-submission-actions{display:flex;flex-direction:column;align-items:flex-end;gap:7px;min-width:150px}
+ .organizer-revision-note{font-size:11px;line-height:1.5;color:#8a642b;max-width:300px;text-align:right}
+ .organizer-submission-actions button{min-height:36px;padding:8px 12px}
+ @media(max-width:600px){.organizer-submission-actions{width:100%;align-items:flex-start}.organizer-revision-note{text-align:left}}
  .admin-review-item{background:#fff;border:1px solid #e3e0d6;border-radius:10px;padding:20px;margin:16px 0;display:flex;flex-direction:column;gap:12px}
  .admin-review-item h3{margin:0;color:#173d32;font:600 24px Oswald,'Arial Narrow',sans-serif}
  .admin-review-meta,.admin-review-facts,.admin-review-description{margin:5px 0;color:#66746b;font-size:13px;line-height:1.6}
@@ -265,7 +269,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
         <button type="button" class="organizer-secondary" id="adminBackToDashboard">Kembali ke dashboard penyelenggara</button>
       </section>
       <section id="organizerEventFormView" class="organizer-view" hidden>
-        <div class="organizer-form-heading"><div><p class="eyebrow">PENGAJUAN ACARA</p><h2>Ajukan acara baru</h2><p class="organizer-lead">Lengkapi empat tahap berikut. Data dikirim ke admin untuk verifikasi.</p></div><span id="organizerStepLabel">Langkah 1 dari 4</span></div>
+        <div class="organizer-form-heading"><div><p class="eyebrow">PENGAJUAN ACARA</p><h2 id="organizerEventFormTitle">Ajukan acara baru</h2><p class="organizer-lead">Lengkapi empat tahap berikut. Data dikirim ke admin untuk verifikasi.</p></div><span id="organizerStepLabel">Langkah 1 dari 4</span></div>
         <div class="organizer-stepper" id="organizerStepper"><span class="active">1 Informasi</span><span>2 Waktu &amp; lokasi</span><span>3 Tiket</span><span>4 Pratinjau</span></div>
         <form id="organizerEventForm" class="organizer-form" novalidate>
           <div class="organizer-step" data-organizer-step="1">
@@ -464,7 +468,14 @@ function renderOrganizerDashboard(){
     const row=document.createElement('article');row.className='organizer-submission';
     const left=document.createElement('div');const title=document.createElement('h4');title.textContent=item.title||'Tanpa nama';const meta=document.createElement('p');meta.textContent=(item.category||'Kategori belum diisi')+' · '+(item.startDate||'Tanggal belum diatur');left.append(title,meta);
     const status=document.createElement('span');status.className='organizer-status';status.textContent=organizerStatusLabels[item.status]||String(item.status||'STATUS');
-    row.append(left,status);list.appendChild(row);
+    const statusWrap=document.createElement('div');statusWrap.className='organizer-submission-actions';statusWrap.appendChild(status);
+    if(item.status==='revision'){
+      const note=document.createElement('p');note.className='organizer-revision-note';note.textContent=item.adminNote?'Catatan admin: '+item.adminNote:'Admin meminta perbaikan informasi acara.';
+      const edit=document.createElement('button');edit.type='button';edit.className='organizer-secondary';edit.textContent='Perbaiki & kirim ulang';
+      edit.addEventListener('click',()=>openOrganizerEventForEdit(item));
+      statusWrap.append(note,edit);
+    }
+    row.append(left,statusWrap);list.appendChild(row);
   });
 }
 document.getElementById('refreshOrganizerEvents').addEventListener('click',async()=>{
@@ -534,8 +545,47 @@ function resetOrganizerEventForm(){
   document.getElementById('eventPosterUrl').value='';
   organizerStep=1;renderOrganizerStep();updateOrganizerPreview();organizerSetMessage('organizerFormMessage','');
 }
+function setEventField(id,value){
+  const field=document.getElementById(id);if(field)field.value=value==null?'':String(value);
+}
+function openOrganizerEventForEdit(item){
+  resetOrganizerEventForm();
+  editingEventId=item.id;
+  existingPosterUrl=item.posterPath||item.posterUrl||'';
+  setEventField('eventTitle',item.title);
+  setEventField('eventCategory',item.category);
+  setEventField('eventDescription',item.description);
+  setEventField('eventCulturalRelevance',item.culturalRelevance);
+  setEventField('eventSupportingLinks',Array.isArray(item.supportingLinks)?item.supportingLinks.join('\n'):'');
+  setEventField('eventFormat',item.format||'Luring');
+  setEventField('eventStartDate',item.startDate);
+  setEventField('eventEndDate',item.endDate);
+  setEventField('eventStartTime',item.startTime);
+  setEventField('eventEndTime',item.endTime);
+  setEventField('eventVenue',item.venue);
+  setEventField('eventAddress',item.address);
+  setEventField('eventDistrict',item.district);
+  setEventField('eventMapLink',item.mapLink);
+  setEventField('eventLatitude',item.latitude);
+  setEventField('eventLongitude',item.longitude);
+  setEventField('eventTicketType',item.ticketType||'Gratis');
+  setEventField('eventTicketPrice',item.ticketPrice);
+  setEventField('eventTicketLink',item.ticketLink);
+  setEventField('eventRegistrationInfo',item.registrationInfo);
+  setEventField('eventPosterUrl',existingPosterUrl);
+  document.getElementById('eventTicketPriceWrap').hidden=document.getElementById('eventTicketType').value!=='Berbayar';
+  document.getElementById('eventConsent').checked=true;
+  document.getElementById('organizerProfileNote').textContent='Perbaiki pengajuan acara ini sesuai catatan admin. Setelah dikirim ulang, status kembali menjadi menunggu verifikasi.';
+  organizerStep=1;renderOrganizerStep();updateOrganizerPreview();
+  document.getElementById('organizerEventFormTitle').textContent='PERBAIKI PENGAJUAN ACARA';
+  document.getElementById('organizerSubmit').textContent='Kirim ulang untuk verifikasi';
+  organizerSetMessage('organizerFormMessage',item.adminNote?'Catatan admin: '+item.adminNote:'Perbaiki informasi acara yang diperlukan.','');
+  organizerShowView('organizerEventFormView');
+}
 document.getElementById('newEventButton').addEventListener('click',()=>{
   resetOrganizerEventForm();document.getElementById('organizerProfileNote').textContent='Profil penyelenggara: '+(organizerProfile?.displayName||'')+'. Pengajuan akan tercatat atas nama profil ini.';
+  document.getElementById('organizerEventFormTitle').textContent='Ajukan acara baru';
+  document.getElementById('organizerSubmit').textContent='Kirim untuk verifikasi';
   organizerShowView('organizerEventFormView');
 });
 function renderOrganizerStep(){
@@ -622,9 +672,16 @@ document.getElementById('organizerEventForm').addEventListener('submit',async ev
       posterName:'Poster Google Drive',
       status:'pending'
     };
-    await organizerApi('/api/organizer/events',{method:'POST',body:JSON.stringify(payload)});
-    await loadOrganizerWorkspace();organizerShowView('organizerDashboardView');
-    organizerSetMessage('organizerDashboardMessage','Pengajuan berhasil dikirim dan menunggu verifikasi admin. Acara belum tampil di katalog sebelum disetujui.','success');
+    if(editingEventId){
+      await organizerApi('/api/organizer/events/'+encodeURIComponent(editingEventId),{method:'PUT',body:JSON.stringify(payload)});
+      editingEventId='';existingPosterUrl='';
+      await loadOrganizerWorkspace();organizerShowView('organizerDashboardView');
+      organizerSetMessage('organizerDashboardMessage','Perbaikan berhasil dikirim ulang dan menunggu verifikasi admin.','success');
+    }else{
+      await organizerApi('/api/organizer/events',{method:'POST',body:JSON.stringify(payload)});
+      await loadOrganizerWorkspace();organizerShowView('organizerDashboardView');
+      organizerSetMessage('organizerDashboardMessage','Pengajuan berhasil dikirim dan menunggu verifikasi admin. Acara belum tampil di katalog sebelum disetujui.','success');
+    }
   }catch(error){organizerSetMessage('organizerFormMessage',error.message||'Pengajuan gagal dikirim.','error');}
   finally{button.disabled=false;button.textContent='Kirim untuk verifikasi';}
 });
