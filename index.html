@@ -2964,6 +2964,214 @@ body{background:var(--ivory);color:var(--forest)}
 .organizer-avatar-upload-button:disabled{opacity:.6;cursor:wait}
 @media(max-width:600px){.organizer-avatar-upload-button{right:-4px;bottom:-1px;width:26px;height:26px}.organizer-avatar-upload-button svg{width:13px;height:13px}}
 
+
+/* Event submission Stage 1: cultural editorial form layout. Stage 2–4 structure is unchanged. */
+.organizer-dialog:has(#organizerEventFormView:not([hidden])){
+  width:min(1228px,calc(100% - 36px));max-width:1228px;max-height:94vh;
+  border:1px solid #D8CBB3;border-radius:16px;background:#F5F0E5;overflow:hidden;
+  box-shadow:0 28px 90px rgba(0,0,0,.48);
+}
+.organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-dialog-shell{
+  display:flex;flex-direction:column;min-height:0;max-height:94vh;
+}
+.organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-dialog-header{
+  position:relative;top:auto;z-index:12;flex:0 0 auto;min-height:72px;
+  padding:9px 28px;background:#0B3028;border-bottom:1px solid #31564B;
+}
+.organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-dialog-body{
+  flex:1 1 auto;min-height:0;max-height:calc(94vh - 72px);
+  padding:0!important;overflow-x:hidden;overflow-y:auto;background:#F5F0E5;
+}
+.organizer-dialog:has(#organizerEventFormView:not([hidden])) #organizerEventFormView{
+  display:block;width:100%;max-width:none;min-width:0;margin:0;padding:0!important;
+  background:#F5F0E5;color:#173F35;
+}
+.organizer-form-hero{
+  position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;
+  min-height:164px;padding:24px 42px;overflow:hidden;
+  border-bottom:1px solid #E2D7C4;
+  background:linear-gradient(105deg,#F5F0E5 0%,#F7F2E7 48%,#E8EBDD 100%);
+}
+.organizer-form-hero:after{
+  content:"";position:absolute;z-index:-1;inset:0 0 0 auto;width:54%;
+  background:linear-gradient(90deg,#F5F0E5 0%,rgba(245,240,229,.65) 22%,rgba(245,240,229,.02) 100%);
+  pointer-events:none;
+}
+.organizer-form-hero-copy{position:relative;z-index:2;max-width:680px}
+.organizer-form-hero .eyebrow{margin:0 0 9px;color:#8B672F;font-size:10px;font-weight:800;letter-spacing:2.6px}
+.organizer-form-hero h2{margin:0 0 7px;color:#0B3028;font:600 clamp(33px,4vw,46px)/1.05 Georgia,'Times New Roman',serif;letter-spacing:-.7px;text-transform:none}
+.organizer-form-hero .organizer-lead{max-width:650px;margin:0;color:#48584F;font-size:13px;line-height:1.7}
+.organizer-form-hero-art{position:absolute;z-index:1;right:15px;bottom:0;width:min(43%,455px);height:100%;display:flex;align-items:flex-end;justify-content:flex-end;pointer-events:none}
+.organizer-form-hero-art svg{display:block;width:100%;height:100%;max-height:185px;overflow:visible}
+.organizer-stepper-wrap{
+  position:relative;display:flex;align-items:center;gap:22px;
+  padding:19px 42px 17px;background:#F8F4EC;border-bottom:1px solid #E8DFD1;
+}
+.organizer-stepper{
+  position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  flex:1;gap:0;margin:0;padding:0;counter-reset:none;
+}
+.organizer-stepper:before{
+  content:"";position:absolute;z-index:-1;left:12.5%;right:12.5%;top:17px;height:2px;
+  background:#D8CBB3;
+}
+.organizer-stepper span{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  gap:6px;min-width:0;padding:0;background:transparent;color:#5F675F;
+  font-size:11px;line-height:1.35;text-align:center;border-radius:0;
+}
+.organizer-stepper span i{
+  display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px;
+  border:2px solid #D8CBB3;border-radius:50%;background:#F8F4EC;color:#59635C;
+  font:500 14px/1 'DM Sans',sans-serif;font-style:normal;transition:all .18s ease;
+}
+.organizer-stepper span b{display:block;color:inherit;font-size:11px;font-weight:500;line-height:1.35}
+.organizer-stepper span.active{background:transparent;color:#0B3028;font-weight:700}
+.organizer-stepper span.active i{border-color:#0B3028;background:#0B3028;color:#F5F0E5;box-shadow:0 3px 7px rgba(11,48,40,.18)}
+.organizer-stepper span.active b{color:#0B3028;font-weight:800}
+.organizer-stepper span.done{background:transparent;color:#41634E}
+.organizer-stepper span.done i{border-color:#6F9570;background:#E5EBDD;color:#315D4C}
+.organizer-stepper span.done b{color:#315D4C}
+.organizer-stepper-count{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:36px;
+  padding:8px 14px;border:1px solid #E2D3B2;border-radius:7px;background:#F0E6D1;
+  color:#745629;font-size:11px;font-weight:700;white-space:nowrap;
+}
+.organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-form{
+  display:flex;flex-direction:column;gap:0;padding:0;margin:0;background:#F5F0E5;
+}
+.organizer-step-one{
+  display:grid;grid-template-columns:minmax(0,1fr) 285px;align-items:stretch;gap:17px;
+  padding:20px 26px 22px;
+}
+.organizer-step-one-card{
+  min-width:0;padding:17px 21px 18px;border:1px solid #E3D8C7;border-radius:13px;
+  background:#FFFCF6;box-shadow:0 3px 10px rgba(49,55,39,.045);
+}
+.organizer-step-one-card-heading{display:flex;align-items:center;gap:10px;margin:0 0 16px}
+.organizer-step-one-title-icon{
+  display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;
+  border-radius:7px;background:#F0E7D4;color:#94713A;
+}
+.organizer-step-one-title-icon svg{width:19px;height:19px}
+.organizer-step-one-card-heading h3{
+  margin:0;color:#0B3028;font:600 22px/1.1 Georgia,'Times New Roman',serif;white-space:nowrap;
+}
+.organizer-step-one-heading-rule{height:1px;flex:1;min-width:12px;margin-left:7px;background:#D8CBB3}
+.organizer-step-one-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 17px}
+.organizer-step-one-fields>label{
+  display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;
+  color:#253D32;font-size:12px;font-weight:700;line-height:1.4;
+}
+.organizer-step-one-fields>label em{display:inline;color:#B34B3D;font-style:normal;font-weight:800}
+.organizer-step-one-fields input,.organizer-step-one-fields select,.organizer-step-one-fields textarea{
+  display:block;width:100%;min-width:0;min-height:41px;box-sizing:border-box;
+  padding:10px 12px;border:1px solid #D8CBB3;border-radius:7px;
+  background:#FFFEFB;color:#243B32;font:400 12px/1.45 'DM Sans',sans-serif;outline:none;
+  transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.organizer-step-one-fields textarea{min-height:67px;resize:vertical;line-height:1.55}
+.organizer-step-one-fields input::placeholder,.organizer-step-one-fields textarea::placeholder{color:#8D9289}
+.organizer-step-one-fields input:focus,.organizer-step-one-fields select:focus,.organizer-step-one-fields textarea:focus{
+  border-color:#B58D4B;background:#fff;box-shadow:0 0 0 3px rgba(216,182,111,.18);
+}
+.organizer-step-one-fields>label small{display:block;color:#747D72;font-size:10px;font-weight:400;line-height:1.45}
+.organizer-step-one-field-wide{grid-column:1/-1}
+.organizer-field-optional{
+  align-self:flex-start;margin-top:-1px;padding:3px 6px;border:1px solid #D8CBB3;border-radius:4px;
+  color:#7C806F;font-size:8px;font-weight:800;letter-spacing:.5px;
+}
+.organizer-step-one-input-with-icon{position:relative;display:block}
+.organizer-step-one-input-with-icon svg{position:absolute;z-index:1;left:12px;top:12px;width:16px;height:16px;color:#8C8E81;pointer-events:none}
+.organizer-step-one-input-with-icon textarea{padding-left:36px}
+.organizer-step-one-guide{
+  position:relative;isolation:isolate;display:flex;flex-direction:column;min-width:0;min-height:100%;
+  padding:18px 17px 14px;overflow:hidden;border:1px solid #D5DDCD;border-radius:13px;
+  background:linear-gradient(160deg,#E8EEDF 0%,#E2E9DA 100%);color:#173F35;
+}
+.organizer-step-one-guide:after{
+  content:"";position:absolute;z-index:-1;inset:42% 0 0;
+  background:url('./public/resources/eventara-batik-ornament.svg') center bottom/100% auto no-repeat;
+  opacity:.24;pointer-events:none;
+}
+.organizer-step-one-guide-heading{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+.organizer-step-one-guide-heading>svg{width:23px;height:23px;flex:0 0 23px;color:#0B3028}
+.organizer-step-one-guide-heading h3{margin:0;color:#0B3028;font:600 18px/1.15 Georgia,'Times New Roman',serif}
+.organizer-step-one-guide ul{display:grid;gap:13px;margin:0;padding:0;list-style:none}
+.organizer-step-one-guide li{display:grid;grid-template-columns:17px minmax(0,1fr);align-items:start;gap:9px}
+.organizer-step-one-guide li>span{
+  display:grid;place-items:center;width:16px;height:16px;border-radius:50%;
+  background:#6E9565;color:#fff;font:700 10px/1 'DM Sans',sans-serif;
+}
+.organizer-step-one-guide li p{margin:0;color:#364C3E;font-size:11px;line-height:1.55}
+.organizer-step-one-guide-art{display:flex;align-items:flex-end;justify-content:center;flex:1;min-height:125px;margin:5px -10px -9px;pointer-events:none}
+.organizer-step-one-guide-art svg{display:block;width:100%;height:100%;max-height:210px}
+.organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-form-actions{
+  position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;
+  margin:0;padding:15px 26px 17px;border-top:1px solid #E2D8C8;background:#F8F4EC;
+}
+.organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-form-actions .organizer-primary{
+  min-width:144px;min-height:43px;padding:11px 20px;border:1px solid #D8B66F;border-radius:8px;
+  background:#D8B66F;color:#0B3028;font-size:13px;font-weight:800;box-shadow:0 3px 9px rgba(82,59,18,.12);
+}
+.organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-form-actions .organizer-primary:hover{background:#E5C98E;border-color:#E5C98E}
+.organizer-dialog:has(#organizerEventFormView:not([hidden])) #organizerFormBack{min-height:42px}
+.organizerEventFormView[data-active-step="1"] #organizerFormBack{display:none!important}
+@media(max-width:900px){
+  .organizer-dialog:has(#organizerEventFormView:not([hidden])){width:min(900px,calc(100% - 22px));max-height:96dvh}
+  .organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-dialog-shell{max-height:96dvh}
+  .organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-dialog-body{max-height:calc(96dvh - 66px)}
+  .organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-dialog-header{min-height:66px;padding:8px 17px}
+  .organizer-form-hero{min-height:145px;padding:22px 25px}
+  .organizer-form-hero-art{width:47%;right:4px;opacity:.72}
+  .organizer-stepper-wrap{padding:16px 24px;gap:13px}
+  .organizer-step-one{grid-template-columns:minmax(0,1fr) 240px;padding:16px}
+  .organizer-step-one-card{padding:15px}
+  .organizer-step-one-fields{gap:11px}
+}
+@media(max-width:680px){
+  .organizer-dialog:has(#organizerEventFormView:not([hidden])){width:calc(100% - 12px);max-height:97dvh;border-radius:12px}
+  .organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-dialog-shell{max-height:97dvh}
+  .organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-dialog-body{max-height:calc(97dvh - 60px)}
+  .organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-dialog-header{min-height:60px;padding:7px 11px}
+  .organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-dialog-header .brand{font-size:16px}
+  .organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-dialog-header .brand-logo{width:36px;height:36px}
+  .organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-dialog-actions>span{max-width:105px;font-size:9px}
+  .organizer-form-hero{min-height:0;padding:22px 18px 23px}
+  .organizer-form-hero-copy{max-width:100%}
+  .organizer-form-hero h2{max-width:80%;font-size:31px;line-height:1.08}
+  .organizer-form-hero .organizer-lead{max-width:100%;font-size:11px;line-height:1.6}
+  .organizer-form-hero-art{right:-32px;width:58%;height:100%;opacity:.22}
+  .organizer-form-hero:after{width:74%;background:linear-gradient(90deg,#F5F0E5 0%,rgba(245,240,229,.72) 44%,rgba(245,240,229,.05) 100%)}
+  .organizer-stepper-wrap{display:block;padding:14px 12px 12px}
+  .organizer-stepper{gap:3px}
+  .organizer-stepper:before{left:12%;right:12%;top:14px}
+  .organizer-stepper span{gap:5px}
+  .organizer-stepper span i{width:29px;height:29px;flex-basis:29px;font-size:12px}
+  .organizer-stepper span b{max-width:78px;font-size:9px;line-height:1.3}
+  .organizer-stepper-count{display:flex;width:max-content;min-height:0;margin:10px auto 0;padding:5px 10px;font-size:9px}
+  .organizer-step-one{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}
+  .organizer-step-one-card{padding:14px 13px}
+  .organizer-step-one-card-heading{gap:8px;margin-bottom:13px}
+  .organizer-step-one-card-heading h3{font-size:19px}
+  .organizer-step-one-fields{grid-template-columns:minmax(0,1fr);gap:12px}
+  .organizer-step-one-field-wide{grid-column:auto}
+  .organizer-step-one-fields>label{font-size:11px}
+  .organizer-step-one-fields input,.organizer-step-one-fields select,.organizer-step-one-fields textarea{font-size:12px}
+  .organizer-step-one-guide{min-height:220px;padding:15px}
+  .organizer-step-one-guide ul{gap:10px}
+  .organizer-step-one-guide-art{min-height:95px}
+  .organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-form-actions{padding:12px 13px calc(12px + env(safe-area-inset-bottom))}
+  .organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-form-actions .organizer-primary{width:100%;justify-content:center}
+  .organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-form-actions>div{display:flex;justify-content:flex-end}
+  .organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-form-actions #organizerStepPrevious{min-height:40px}
+}
+@media(max-width:360px){
+  .organizer-form-hero h2{font-size:27px}
+  .organizer-stepper span b{font-size:8px}
+  .organizer-step-one-guide-heading h3{font-size:16px}
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -3602,16 +3810,121 @@ body{background:var(--ivory);color:var(--forest)}
         <button type="button" class="organizer-secondary" id="adminAuditBack">Kembali ke dashboard</button>
       </section>
       <section id="organizerEventFormView" class="organizer-view" hidden>
-        <div class="organizer-form-heading"><div><p class="eyebrow">PENGAJUAN ACARA</p><h2 id="organizerEventFormTitle">Ajukan acara baru</h2><p class="organizer-lead">Lengkapi empat tahap berikut. Data dikirim ke admin untuk verifikasi.</p></div><span id="organizerStepLabel">Langkah 1 dari 4</span></div>
-        <div class="organizer-stepper" id="organizerStepper"><span class="active">1 Informasi</span><span>2 Waktu &amp; lokasi</span><span>3 Tiket</span><span>4 Pratinjau</span></div>
+        <header class="organizer-form-hero">
+          <div class="organizer-form-hero-copy">
+            <p class="eyebrow">PENGAJUAN ACARA</p>
+            <h2 id="organizerEventFormTitle">Ajukan Acara Baru</h2>
+            <p class="organizer-lead">Lengkapi empat tahap berikut. Data yang Anda kirim akan diverifikasi oleh admin sebelum dipublikasikan di katalog Eventara Budaya.</p>
+          </div>
+          <div class="organizer-form-hero-art" aria-hidden="true">
+            <svg viewBox="0 0 440 190" role="presentation">
+              <defs>
+                <linearGradient id="eventHeroTemple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B58D4B" stop-opacity=".88"/><stop offset="1" stop-color="#31564B" stop-opacity=".75"/></linearGradient>
+                <linearGradient id="eventHeroHill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A8B99D" stop-opacity=".18"/><stop offset="1" stop-color="#829A82" stop-opacity=".62"/></linearGradient>
+              </defs>
+              <g fill="none" stroke="#B58D4B" stroke-width="2" stroke-linecap="round" opacity=".52">
+                <path d="M12 62c24-25 47-25 68 0 20-25 43-25 65 0M39 78c18-17 35-17 52 0 17-17 34-17 51 0"/>
+                <path d="M212 40c18-19 36-19 54 0 18-19 36-19 54 0M232 57c15-13 29-13 44 0 14-13 28-13 43 0"/>
+              </g>
+              <path d="M0 155c54-27 106-23 152-5 48 19 89 13 136-8 56-25 102-15 152 6v42H0Z" fill="url(#eventHeroHill)"/>
+              <g fill="#81977D" opacity=".58">
+                <path d="M12 172c5-30 19-47 39-52 16 18 17 35 8 52Z"/><path d="M30 172c0-23 9-40 27-51 11 19 9 36-3 51Z"/>
+                <path d="M365 172c4-33 20-52 43-57 17 18 19 39 8 57Z"/><path d="M390 172c0-25 10-42 29-53 10 20 8 38-3 53Z"/>
+              </g>
+              <g fill="url(#eventHeroTemple)" stroke="#92733F" stroke-width="1.1" stroke-linejoin="round">
+                <path d="M202 159h146v10H202z"/>
+                <path d="M217 159v-18h116v18Z"/>
+                <path d="M224 141 275 122l51 19Z"/>
+                <path d="M235 121 275 105l40 16Z"/>
+                <path d="M246 105 275 91l29 14Z"/>
+                <path d="M258 91 275 76l17 15Z"/>
+                <path d="M268 76 275 55l7 21Z"/>
+                <path d="M264 159V130h22v29Z"/>
+                <path d="M291 159v-25h19v25Z"/>
+                <path d="M222 159v-17h13v17Z"/>
+                <path d="M315 159v-17h13v17Z"/>
+              </g>
+              <g fill="#E8DEC8" opacity=".78">
+                <path d="M270 159v-18h10v18Z"/><path d="M295 159v-16h10v16Z"/>
+              </g>
+              <g fill="none" stroke="#6F8973" stroke-width="2" opacity=".55">
+                <path d="M196 171c-5-30-2-46 10-59m-10 29-12-9m13 22 13-12M345 172c3-29 12-43 28-53m-18 21 14-8m-20 26-12-10"/>
+              </g>
+            </svg>
+          </div>
+        </header>
+        <div class="organizer-stepper-wrap">
+          <div class="organizer-stepper" id="organizerStepper" aria-label="Progres pengajuan acara">
+            <span class="active"><i>1</i><b>Informasi<br>Acara</b></span>
+            <span><i>2</i><b>Waktu &amp;<br>Lokasi</b></span>
+            <span><i>3</i><b>Tiket &amp;<br>Pendaftaran</b></span>
+            <span><i>4</i><b>Pratinjau</b></span>
+          </div>
+          <span class="organizer-stepper-count" id="organizerStepLabel">Langkah 1 dari 4</span>
+        </div>
         <form id="organizerEventForm" class="organizer-form" novalidate>
-          <div class="organizer-step" data-organizer-step="1">
-            <h3>Informasi acara</h3>
-            <label>Nama acara *<input id="eventTitle" required maxlength="200" placeholder="Nama acara yang akan ditampilkan"></label>
-            <label>Kategori *<select id="eventCategory" required><option>Seni pertunjukan</option><option>Musik tradisional</option><option>Pameran &amp; seni rupa</option><option>Tradisi &amp; upacara</option><option>Festival &amp; kirab</option><option>Workshop budaya</option><option>Sastra &amp; diskusi</option><option>Kuliner &amp; kriya</option><option>Film &amp; audiovisual</option><option>Lainnya</option></select></label>
-            <label>Deskripsi acara *<textarea id="eventDescription" rows="4" required maxlength="10000" placeholder="Jelaskan kegiatan dan rangkaian acara."></textarea></label>
-            <label>Relevansi budaya *<textarea id="eventCulturalRelevance" rows="3" required maxlength="3000" placeholder="Jelaskan kaitan acara dengan seni, tradisi, kriya, sejarah, sastra, atau budaya lokal."></textarea></label>
-            <label>Tautan informasi / pengumuman resmi<textarea id="eventSupportingLinks" rows="2" placeholder="Satu tautan per baris (opsional)."></textarea></label>
+          <div class="organizer-step organizer-step-one" data-organizer-step="1">
+            <section class="organizer-step-one-card">
+              <div class="organizer-step-one-card-heading">
+                <span class="organizer-step-one-title-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18"/></svg>
+                </span>
+                <h3>Informasi Acara</h3>
+                <span class="organizer-step-one-heading-rule" aria-hidden="true"></span>
+              </div>
+              <div class="organizer-step-one-fields">
+                <label>Nama acara <em>*</em>
+                  <input id="eventTitle" required maxlength="200" placeholder="Contoh: Festival Gamelan Yogyakarta">
+                  <small>Gunakan nama resmi acara yang akan ditampilkan di katalog.</small>
+                </label>
+                <label>Kategori <em>*</em>
+                  <select id="eventCategory" required><option>Seni pertunjukan</option><option>Musik tradisional</option><option>Pameran &amp; seni rupa</option><option>Tradisi &amp; upacara</option><option>Festival &amp; kirab</option><option>Workshop budaya</option><option>Sastra &amp; diskusi</option><option>Kuliner &amp; kriya</option><option>Film &amp; audiovisual</option><option>Lainnya</option></select>
+                </label>
+                <label class="organizer-step-one-field-wide">Deskripsi acara <em>*</em>
+                  <textarea id="eventDescription" rows="3" required maxlength="10000" placeholder="Jelaskan kegiatan dan rangkaian acara."></textarea>
+                  <small>Ceritakan secara ringkas tentang kegiatan, tujuan, dan rangkaian acara.</small>
+                </label>
+                <label class="organizer-step-one-field-wide">Relevansi budaya <em>*</em>
+                  <textarea id="eventCulturalRelevance" rows="3" required maxlength="3000" placeholder="Jelaskan kaitan acara dengan seni, tradisi, kriya, sejarah, sastra, atau budaya lokal."></textarea>
+                  <small>Terangkan nilai budaya yang diangkat atau dilestarikan melalui acara ini.</small>
+                </label>
+                <label class="organizer-step-one-field-wide">Tautan informasi / pengumuman resmi <span class="organizer-field-optional">OPSIONAL</span>
+                  <span class="organizer-step-one-input-with-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/></svg><textarea id="eventSupportingLinks" rows="2" placeholder="Satu tautan per baris (opsional)."></textarea></span>
+                  <small>Gunakan tautan resmi seperti website atau media sosial acara.</small>
+                </label>
+              </div>
+            </section>
+            <aside class="organizer-step-one-guide">
+              <div class="organizer-step-one-guide-heading">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+                <h3>Panduan Pengisian</h3>
+              </div>
+              <ul>
+                <li><span aria-hidden="true">✓</span><p>Pastikan nama acara, deskripsi, dan relevansi budaya ditulis dengan jelas.</p></li>
+                <li><span aria-hidden="true">✓</span><p>Pilih kategori yang paling sesuai dengan bentuk kegiatan.</p></li>
+                <li><span aria-hidden="true">✓</span><p>Tautan informasi bersifat opsional, namun dapat membantu proses verifikasi.</p></li>
+              </ul>
+              <div class="organizer-step-one-guide-art" aria-hidden="true">
+                <svg viewBox="0 0 280 220" role="presentation">
+                  <g fill="none" stroke="#B58D4B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55">
+                    <path d="M15 190c18-31 36-31 54 0m-38-19c13-20 26-20 39 0m132 17c18-31 36-31 54 0m-41-20c13-20 26-20 39 0"/>
+                    <path d="M36 159c-11-10-8-22 5-26 6-14 26-11 28 3 13 5 12 22-2 26m132-19c-11-10-8-22 5-26 6-14 26-11 28 3 13 5 12 22-2 26"/>
+                  </g>
+                  <g transform="translate(70 16)" fill="#B58D4B" opacity=".38" stroke="#94713A" stroke-width="1.4" stroke-linejoin="round">
+                    <path d="M32 186h108l-8-19H40Z"/><path d="M43 167V99l43-29 43 29v68Z"/>
+                    <path d="m48 99 38-34 38 34-8 8-30-25-30 25Z"/>
+                    <path d="M57 105h80l-7-13H64Z"/><path d="M65 105v62h64v-62Z"/>
+                    <path d="M78 166v-38q19-29 38 0v38Z" fill="#E5EBDD"/>
+                    <path d="M72 119h50M71 143h52" fill="none"/>
+                    <path d="M86 68V43l10-15 11 15v25Z"/><path d="m80 44 16-25 17 25Z"/>
+                    <path d="M92 18h8v-8h-8z"/>
+                  </g>
+                  <g fill="none" stroke="#829A82" stroke-width="2.4" opacity=".48">
+                    <path d="M18 203c-2-36 7-61 29-75m-27 49 17-12m-16-6-13-11M260 207c0-34-9-57-28-71m26 47-17-12m14-7 13-11"/>
+                  </g>
+                </svg>
+              </div>
+            </aside>
           </div>
           <div class="organizer-step" data-organizer-step="2" hidden>
             <h3>Waktu dan lokasi</h3>
@@ -5383,6 +5696,7 @@ document.getElementById('newEventButton').addEventListener('click',()=>{
   organizerShowView('organizerEventFormView');
 });
 function renderOrganizerStep(){
+  document.getElementById('organizerEventFormView').dataset.activeStep=String(organizerStep);
   document.querySelectorAll('.organizer-step').forEach(step=>step.hidden=Number(step.dataset.organizerStep)!==organizerStep);
   document.querySelectorAll('#organizerStepper span').forEach((node,index)=>{node.className=index+1===organizerStep?'active':index+1<organizerStep?'done':'';});
   document.getElementById('organizerStepLabel').textContent='Langkah '+organizerStep+' dari 4';
