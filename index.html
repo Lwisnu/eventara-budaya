@@ -2132,6 +2132,181 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 .detail-icon svg{display:block;width:19px;height:19px;stroke-width:1.8;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 .detail-map-link>span{display:inline-flex;align-items:center;justify-content:center}
 .detail-map-link>span svg{width:19px;height:19px;display:block}
+
+/* Eventara homepage palette refresh 2026-12
+   Visual-only overrides: preserve section order, geometry, assets and interactions. */
+:root{
+  --forest:#0B3028;
+  --ivory:#F5F0E5;
+  --sage:#E5EBDD;
+  --gold:#D8B66F;
+  --sand:#D8CBB3;
+  --green:var(--forest);
+  --green2:#17483B;
+  --cream:var(--ivory);
+  --muted:#68766D;
+  color:var(--forest);
+  background:var(--ivory);
+}
+body{background:var(--ivory);color:var(--forest)}
+.site-shell{background:var(--ivory);color:var(--forest)}
+
+/* Navigation: retain the existing logo, links and button geometry. */
+.site-shell>.navbar{
+  background:var(--forest);
+  box-shadow:0 0 0 100vmax var(--forest);
+  clip-path:inset(0 -100vmax);
+  border-bottom-color:rgba(216,203,179,.28);
+}
+.site-shell>.navbar .brand{color:var(--ivory)}
+.site-shell>.navbar .brand b,
+.site-shell>.navbar .nav-links a:hover,
+.site-shell>.navbar .nav-links a.active{color:var(--gold)}
+.site-shell>.navbar .nav-links a{color:var(--ivory)}
+.site-shell>.navbar .nav-search,
+.site-shell>.navbar .mobile-menu-button,
+.site-shell>.navbar .nav-profile{color:var(--ivory)}
+.site-shell>.navbar .nav-links a.active:after{background:var(--gold)}
+
+/* Hero: image remains unchanged; only the green-toned overlay and controls are adjusted. */
+.site-shell>.hero{background-color:var(--forest)}
+.site-shell>.hero .hero-shade{
+  background:
+    linear-gradient(90deg,rgba(11,48,40,.94) 0%,rgba(11,48,40,.76) 39%,rgba(11,48,40,.16) 100%),
+    linear-gradient(0deg,rgba(11,48,40,.72) 0%,transparent 42%,rgba(11,48,40,.12) 100%);
+}
+.site-shell>.hero .eyebrow,
+.site-shell>.hero .hero-bottom-note span{color:var(--gold)}
+.site-shell>.hero .hero-description,
+.site-shell>.hero .hero-bottom-note{color:var(--ivory)}
+.site-shell>.hero .hero h1{color:var(--ivory)}
+.site-shell>.hero .hero h1 span{color:var(--gold)}
+.site-shell>.hero .hero-search{
+  border-color:var(--gold);
+  background:rgba(11,48,40,.88);
+  color:var(--ivory);
+}
+.site-shell>.hero .hero-search input{color:var(--ivory)}
+.site-shell>.hero .hero-search input::placeholder{color:rgba(245,240,229,.76)}
+.site-shell>.hero .search-submit,
+.site-shell>.hero .nearby-button{background:var(--gold);color:var(--forest)}
+.site-shell>.hero .nearby-card{background:rgba(11,48,40,.94);border-color:var(--sand);color:var(--ivory)}
+.site-shell>.hero .nearby-pin{border-color:var(--gold);color:var(--gold)}
+.site-shell>.hero .nearby-kicker{color:var(--gold)}
+.site-shell>.hero .filter-trigger{color:var(--ivory)}
+.site-shell>.hero .filter-trigger svg{color:var(--gold)}
+.site-shell>.hero .hero-index i{background:rgba(245,240,229,.72)}
+.site-shell>.hero .hero-index i:first-child{background:var(--gold)}
+
+/* Upcoming agenda: warm ivory surface with forest text and sand borders. */
+.site-shell>.upcoming-agenda-section{
+  background:var(--ivory);
+  color:var(--forest);
+  border-bottom-color:var(--sand);
+}
+.upcoming-agenda-title-wrap h2{color:var(--forest)}
+.upcoming-agenda-title-wrap h2 svg{color:var(--forest)}
+.upcoming-agenda-rule{background:linear-gradient(90deg,transparent,var(--gold))}
+.upcoming-agenda-rule:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
+.upcoming-agenda-see-all{color:var(--forest)}
+.upcoming-agenda-see-all:hover{color:#98763B}
+.upcoming-agenda-subtitle{color:#68766D}
+.upcoming-agenda-card{border-color:var(--sand);background:var(--ivory);color:var(--forest)}
+.upcoming-agenda-card:hover{border-color:var(--gold)}
+.upcoming-agenda-info h3{color:var(--forest)}
+.upcoming-agenda-location{color:#68766D}
+.upcoming-agenda-location svg{color:var(--forest)}
+.upcoming-agenda-date{background:var(--gold);color:var(--forest);border-color:var(--sand)}
+.upcoming-agenda-ticket{background:var(--sage);color:var(--forest)}
+.upcoming-agenda-ticket.paid{background:#F0E0BC;color:#684D1D}
+.upcoming-agenda-state{border-color:var(--sand);color:#68766D}
+.upcoming-agenda-next{border-color:var(--sand);background:var(--ivory);color:var(--forest)}
+.upcoming-agenda-next:hover{background:var(--sage)}
+
+/* Category strip: full-width sage field; inner content keeps its existing max-width. */
+.site-shell>.category-strip{
+  width:100%;
+  max-width:none;
+  padding-left:max(4.5%,calc((100vw - 1320px)/2 + 36px));
+  padding-right:max(4.5%,calc((100vw - 1320px)/2 + 36px));
+  background:var(--sage);
+  border-bottom:1px solid var(--sand);
+}
+.category-heading{color:var(--forest);border-right-color:var(--sand)}
+.category-item{color:var(--forest)}
+.category-item span{color:var(--forest)}
+.category-item svg{color:var(--forest)}
+.category-item.chosen,.category-item:hover{background:rgba(11,48,40,.07)}
+
+/* Recommendation cards retain their forest-green and gold identity. */
+.recommendation-section{background:var(--ivory);color:var(--forest)}
+.recommendation-heading h2{color:var(--forest)}
+.recommendation-heading h2 svg{color:var(--gold)}
+.recommendation-heading-rule{background:linear-gradient(90deg,transparent,var(--gold))}
+.recommendation-heading-rule:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
+.recommendation-subtitle{color:#68766D}
+.recommendation-card{border-color:var(--sand);background:var(--forest);color:var(--ivory)}
+.recommendation-card:hover{border-color:var(--gold)}
+.recommendation-card-copy{background:
+  radial-gradient(ellipse at 100% 0%,rgba(216,182,111,.15),transparent 43%),
+  var(--forest)}
+.recommendation-card-copy h3,
+.recommendation-card-copy-title{color:var(--ivory)}
+.recommendation-card-meta{color:#E8E4D8}
+.recommendation-card-meta svg{color:var(--gold)}
+.recommendation-card-cta{border-color:var(--gold);color:var(--gold)}
+.recommendation-card:hover .recommendation-card-cta{background:var(--gold);color:var(--forest)}
+.recommendation-state{border-color:var(--sand);color:#68766D}
+
+/* Jelajah Event: ivory content, sand dividers and accessible forest controls. */
+.iven-explore-section{background:var(--ivory);color:var(--forest);border-bottom-color:var(--sand)}
+.iven-explore-heading h2{color:var(--forest)}
+.iven-explore-heading h2 svg{color:var(--forest)}
+.iven-explore-rule{background:linear-gradient(90deg,transparent,var(--gold))}
+.iven-explore-rule:nth-of-type(2){background:linear-gradient(90deg,var(--gold),transparent)}
+.iven-explore-all{color:var(--forest)}
+.iven-explore-subtitle{color:#68766D}
+.iven-explore-section .filter-panel{border-color:var(--sand);background:#EEE7D8}
+.iven-explore-section .filter-panel label{color:#59695F}
+.iven-explore-section .filter-panel select,
+.iven-explore-section .filter-panel option{border-color:var(--sand);background:#FBF8F0;color:var(--forest)}
+.iven-explore-section .reset-filter{border-color:var(--sand);background:transparent;color:var(--forest)}
+.iven-explore-section .reset-filter:hover{background:var(--sage)}
+.iven-explore-page-button{border-color:var(--sand);background:#FBF8F0;color:var(--forest)}
+.iven-explore-page-button:hover:not(:disabled){border-color:var(--gold);background:var(--sage)}
+.iven-explore-page-button[aria-current="page"]{border-color:var(--forest);background:var(--forest);color:var(--ivory)}
+.iven-explore-page-ellipsis,.iven-explore-page-status{color:#68766D}
+.iven-explore-card{border-color:var(--sand);background:#FBF8F0;color:var(--forest)}
+.iven-explore-card:hover{border-color:var(--gold)}
+.iven-explore-image{background:var(--forest)}
+.iven-explore-copy strong{color:var(--forest)}
+.iven-explore-category{color:#8D6D35}
+.iven-explore-meta{color:#59695F}
+.iven-explore-meta svg{color:var(--forest)}
+.iven-explore-state{border-color:var(--sand);color:#68766D}
+
+/* Organizer CTA and footer: retain their imagery, ornament and existing structure. */
+.organizer-section{background:var(--forest)}
+.organizer-shade{background:linear-gradient(90deg,rgba(11,48,40,.96) 0%,rgba(11,48,40,.86) 27%,rgba(11,48,40,.62) 44%,rgba(11,48,40,.18) 68%,rgba(11,48,40,.03) 100%)}
+.organizer-copy .eyebrow,.organizer-copy h2 span{color:var(--gold)}
+.organizer-copy h2{color:var(--ivory)}
+.organizer-copy>p:not(.eyebrow){color:var(--ivory)}
+.organizer-button{background:var(--gold);color:var(--forest)}
+.footer{background:var(--forest);border-top-color:var(--gold)}
+.footer .brand{color:var(--ivory)}
+.footer .brand b{color:var(--gold)}
+.footer-intro{border-left-color:rgba(216,182,111,.72)}
+.footer-intro p{color:#D8DCCF}
+.footer-nav span{color:var(--ivory)}
+.footer-nav span+span{border-left-color:rgba(216,182,111,.6)}
+.footer-social span{color:var(--ivory)}
+
+/* Keep the existing mobile composition and spacing unchanged. */
+@media(max-width:760px){
+  .site-shell>.category-strip{padding:30px 18px 26px}
+  .site-shell>.navbar .nav-links{background:var(--forest);border-bottom-color:var(--sand)}
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
