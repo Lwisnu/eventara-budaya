@@ -2490,6 +2490,128 @@ body{background:var(--ivory);color:var(--forest)}
 @media(max-width:900px){.completed-events-section{padding-right:28px;padding-left:28px}.completed-events-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
 @media(max-width:600px){.completed-events-section{padding:30px 18px 34px}.completed-events-heading{align-items:center;gap:10px}.completed-events-heading h2{font-size:27px}.completed-events-heading>div>p:last-child{font-size:11px}.completed-events-count{padding:7px 8px;font-size:9px}.completed-events-grid{grid-template-columns:minmax(0,1fr);gap:11px}.completed-event-card{display:grid;grid-template-columns:38% minmax(0,1fr);min-height:112px}.completed-event-image{height:100%;min-height:112px}.completed-event-copy{justify-content:center;gap:5px;padding:10px 11px}.completed-event-copy strong{font-size:13px}.completed-event-meta{font-size:9px}.completed-events-pagination{align-items:flex-start;flex-direction:column}}
 
+
+/* Event detail modal refresh: editorial hierarchy, intact poster and responsive facts. */
+.detail-dialog{
+  width:min(940px,calc(100% - 32px));max-width:940px;max-height:90vh;
+  padding:0;border:1px solid #31564B;border-radius:16px;
+  background:#0B3028;color:#F5F0E5;overflow:auto;overscroll-behavior:contain;
+  box-shadow:0 30px 100px rgba(0,0,0,.48);scrollbar-color:#527367 #0B3028;
+}
+.detail-dialog::backdrop{background:rgba(3,14,11,.74);backdrop-filter:blur(5px)}
+.detail-panel{position:relative;min-width:0;background:#0B3028}
+.detail-close-rail{position:sticky;top:0;z-index:20;height:0;pointer-events:none}
+.detail-close{
+  position:absolute;top:14px;right:16px;pointer-events:auto;
+  display:grid;place-items:center;width:44px;height:44px;padding:0;
+  border:1px solid rgba(245,240,229,.25);border-radius:50%;
+  background:rgba(11,48,40,.94);color:#F5F0E5;font-size:30px;line-height:1;
+  box-shadow:0 5px 18px rgba(0,0,0,.22);cursor:pointer;
+}
+.detail-close:hover{background:#17483D;border-color:#D8B66F}
+.detail-hero{
+  display:grid;grid-template-columns:minmax(235px,.78fr) minmax(0,1.22fr);
+  align-items:center;gap:34px;padding:30px 38px 28px;
+  background:linear-gradient(135deg,#103D32 0%,#0B3028 72%);
+  border-bottom:1px solid #31564B;
+}
+.detail-image-wrap{
+  position:relative;width:100%;aspect-ratio:4/5;max-height:405px;min-width:0;
+  overflow:hidden;border:1px solid #31564B;border-radius:10px;
+  background:#17483D;box-shadow:0 12px 28px rgba(0,0,0,.22);
+}
+.detail-image-wrap:after{content:none}
+.detail-image-wrap>img{
+  display:block;width:100%;height:100%;min-height:0;object-fit:contain;
+  object-position:center;background:#17483D;
+}
+.detail-status{
+  position:absolute;z-index:3;left:12px;right:auto;top:12px;
+  max-width:calc(100% - 24px);padding:7px 10px;border:1px solid rgba(216,182,111,.55);
+  border-radius:5px;background:rgba(11,48,40,.94);color:#F5F0E5;
+  font-size:9px;font-weight:800;letter-spacing:.8px;text-align:center;
+}
+.detail-hero-copy{min-width:0;padding:22px 24px 18px 0}
+.detail-category{margin:0 0 12px;color:#D8B66F;font-size:10px;line-height:1.4;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.detail-hero-copy h2{
+  margin:0 0 19px;color:#F5F0E5;
+  font:600 clamp(34px,4.1vw,56px)/1.04 Oswald,'Arial Narrow',sans-serif;
+  letter-spacing:.1px;text-transform:uppercase;overflow-wrap:anywhere;
+}
+.detail-ticket-badge{
+  display:inline-flex;align-items:center;min-height:30px;padding:7px 11px;
+  border:1px solid rgba(216,182,111,.62);border-radius:5px;
+  background:#17483D;color:#D8B66F;font-size:10px;font-weight:800;letter-spacing:.8px;
+}
+.detail-organizer-byline{display:flex;flex-direction:column;gap:5px;margin:20px 0 0;padding-top:17px;border-top:1px solid #31564B}
+.detail-organizer-byline span,.detail-organizer-card small{color:#C6D3C9;font-size:11px;line-height:1.5}
+.detail-organizer-byline strong{color:#F5F0E5;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.detail-content{padding:26px 38px 34px}
+.detail-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 30px}
+.detail-fact-card{
+  display:flex;align-items:flex-start;gap:13px;min-width:0;min-height:91px;
+  padding:16px;border:1px solid #31564B;border-radius:9px;background:#17483D;
+}
+.detail-icon{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;color:#D8B66F}
+.detail-icon svg{display:block;width:23px;height:23px}
+.detail-fact-copy{display:flex;flex-direction:column;gap:6px;min-width:0}
+.detail-fact-copy small{color:#C6D3C9;font-size:10px;line-height:1.35;letter-spacing:.5px}
+.detail-fact-copy strong{color:#F5F0E5;font-size:13px;line-height:1.45;font-weight:600;overflow-wrap:anywhere}
+.detail-block{padding:0 0 22px;margin:0 0 22px;border-bottom:1px solid #31564B}
+.detail-block h3{margin:0 0 12px;color:#D8B66F;font:600 22px/1.15 Oswald,'Arial Narrow',sans-serif;letter-spacing:.45px;text-transform:uppercase}
+.detail-block p{margin:0 0 10px;color:#C6D3C9;font-size:14px;line-height:1.8;white-space:pre-line;overflow-wrap:anywhere}
+.detail-format-line{color:#D8B66F!important;font-size:12px!important;font-weight:600}
+.detail-map-link,.detail-registration-link{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;
+  padding:11px 15px;border:1px solid #557365;border-radius:7px;
+  background:#17483D;color:#D8B66F;font-size:12px;font-weight:700;text-decoration:none;
+  transition:background .16s ease,border-color .16s ease;
+}
+.detail-map-link{margin:5px 0 0}
+.detail-map-link svg{display:block;width:19px;height:19px}
+.detail-map-link b{margin-left:7px;font-size:18px}
+.detail-map-link:hover,.detail-registration-link:hover{border-color:#D8B66F;background:#205747}
+.detail-organizer-card{
+  display:flex;align-items:center;gap:13px;padding:15px 16px;
+  border:1px solid #31564B;border-radius:9px;background:#17483D;
+}
+.detail-organizer-avatar{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid #557365;border-radius:50%;color:#D8B66F}
+.detail-organizer-avatar svg{width:23px;height:23px}
+.detail-organizer-card>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.detail-organizer-card strong{color:#F5F0E5;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.detail-registration-link{margin-top:5px}
+.detail-registration-link[hidden]{display:none!important}
+.detail-notice{
+  margin:0 0 22px;padding:15px 17px;border:1px solid rgba(49,86,75,.7);
+  border-left:3px solid #D8B66F;border-radius:0 7px 7px 0;
+  background:#17483D;color:#C6D3C9;font-size:12px;line-height:1.75;
+}
+.detail-back{min-height:44px;padding:12px 19px;border:1px solid #D8B66F;border-radius:6px;background:#D8B66F;color:#0B3028;font-size:12px;font-weight:800;cursor:pointer}
+.detail-back:hover{background:#E5C98E;border-color:#E5C98E}
+@media(max-width:760px){
+  .detail-dialog{width:calc(100% - 24px);max-height:90dvh;border-radius:13px}
+  .detail-hero{grid-template-columns:minmax(0,1fr);gap:20px;padding:20px 18px 22px}
+  .detail-image-wrap{width:min(100%,340px);justify-self:center;aspect-ratio:4/5;max-height:410px}
+  .detail-hero-copy{padding:0 2px}
+  .detail-hero-copy h2{font-size:clamp(31px,8vw,42px);margin-bottom:14px}
+  .detail-organizer-byline{margin-top:14px;padding-top:13px}
+  .detail-content{padding:20px 18px 25px}
+  .detail-facts{grid-template-columns:minmax(0,1fr);gap:9px;margin-bottom:24px}
+  .detail-fact-card{min-height:76px;padding:13px}
+  .detail-block h3{font-size:21px}
+  .detail-block p{font-size:13px;line-height:1.75}
+  .detail-map-link,.detail-registration-link{width:100%;justify-content:flex-start;min-height:46px}
+  .detail-close{top:10px;right:10px;width:40px;height:40px;font-size:27px}
+  .detail-status{top:10px;left:10px}
+}
+@media(max-width:390px){
+  .detail-dialog{width:calc(100% - 16px)}
+  .detail-hero{padding:16px 14px 19px}
+  .detail-content{padding:18px 14px 22px}
+  .detail-category{font-size:9px}
+  .detail-ticket-badge{font-size:9px}
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -2635,22 +2757,73 @@ body{background:var(--ivory);color:var(--forest)}
 </footer>
 <dialog class="detail-dialog" id="eventDetailDialog" aria-labelledby="detailTitle">
   <div class="detail-panel">
-    <div class="detail-image-wrap"><img id="detailImage" src="" alt=""><span class="detail-status">SELESAI</span><button class="detail-close" id="detailClose" aria-label="Tutup detail acara">×</button></div>
-    <div class="detail-content">
-      <p class="eyebrow" id="detailCategory"></p>
-      <h2 id="detailTitle"></h2>
-      <div class="detail-facts">
-        <p><span class="detail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span id="detailDate"></span></p>
-        <p><span class="detail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span id="detailLocation"></span></p>
-        <p><span class="detail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span id="detailTime"></span></p>
-        <p><span class="detail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span><span id="detailFormat"></span></p>
+    <div class="detail-close-rail">
+      <button class="detail-close" id="detailClose" type="button" aria-label="Tutup detail acara">×</button>
+    </div>
+    <header class="detail-hero">
+      <div class="detail-image-wrap">
+        <img id="detailImage" src="" alt="">
+        <span class="detail-status">AKAN DATANG</span>
       </div>
-      <a class="detail-map-link" id="detailMapLink" href="#" target="_blank" rel="noopener noreferrer"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span> Lihat lokasi di Google Maps <b>→</b></a>
-      <section class="detail-block"><h3>Alamat lengkap</h3><p id="detailAddress"></p></section>
-      <section class="detail-block"><h3>TENTANG ACARA</h3><p id="detailDescription"></p><h4>Penyelenggara</h4><p id="detailOrganizer"></p></section>
-      <section class="detail-block"><h3>TIKET &amp; PENDAFTARAN</h3><p id="detailTicket"></p><p id="detailRegistration"></p></section>
+      <div class="detail-hero-copy">
+        <p class="detail-category" id="detailCategory"></p>
+        <h2 id="detailTitle"></h2>
+        <span class="detail-ticket-badge" id="detailTicketBadge"></span>
+        <p class="detail-organizer-byline"><span>Diselenggarakan oleh</span><strong id="detailOrganizerHeader"></strong></p>
+      </div>
+    </header>
+    <div class="detail-content">
+      <div class="detail-facts" aria-label="Informasi utama acara">
+        <div class="detail-fact-card">
+          <span class="detail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
+          <span class="detail-fact-copy"><small>Tanggal acara</small><strong id="detailDate"></strong></span>
+        </div>
+        <div class="detail-fact-card">
+          <span class="detail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <span class="detail-fact-copy"><small>Waktu acara</small><strong id="detailTime"></strong></span>
+        </div>
+        <div class="detail-fact-card">
+          <span class="detail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+          <span class="detail-fact-copy"><small>Lokasi acara</small><strong id="detailLocation"></strong></span>
+        </div>
+        <div class="detail-fact-card">
+          <span class="detail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 0 4v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4a2 2 0 0 1 0-4V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2Z"/><path d="M13 5v2m0 3v2m0 3v2"/></svg></span>
+          <span class="detail-fact-copy"><small>Tiket / biaya masuk</small><strong id="detailTicketFact"></strong></span>
+        </div>
+      </div>
+
+      <section class="detail-block">
+        <h3>Tentang Acara</h3>
+        <p id="detailDescription"></p>
+      </section>
+
+      <section class="detail-block">
+        <h3>Lokasi Acara</h3>
+        <p id="detailAddress"></p>
+        <p class="detail-format-line" id="detailFormat"></p>
+        <a class="detail-map-link" id="detailMapLink" href="#" target="_blank" rel="noopener noreferrer">
+          <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+          Lihat lokasi di Google Maps <b aria-hidden="true">→</b>
+        </a>
+      </section>
+
+      <section class="detail-block">
+        <h3>Penyelenggara</h3>
+        <div class="detail-organizer-card">
+          <span class="detail-organizer-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span>
+          <div><small>Diselenggarakan oleh</small><strong id="detailOrganizer"></strong></div>
+        </div>
+      </section>
+
+      <section class="detail-block">
+        <h3>Tiket &amp; Pendaftaran</h3>
+        <p id="detailTicket"></p>
+        <p id="detailRegistration"></p>
+        <a class="detail-registration-link" id="detailRegistrationLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Buka tautan pendaftaran <span aria-hidden="true">↗</span></a>
+      </section>
+
       <div class="detail-notice">Informasi acara ditampilkan berdasarkan data katalog Eventara. Konfirmasi detail kepada penyelenggara apabila terdapat perubahan.</div>
-      <button class="detail-back" id="detailBack">Kembali ke agenda</button>
+      <button class="detail-back" id="detailBack" type="button">Kembali ke agenda</button>
     </div>
   </div>
 </dialog>
@@ -3006,14 +3179,37 @@ const archiveDetails={
 };
 const detailDialog=document.getElementById('eventDetailDialog');
 const detailFields={category:'detailCategory',title:'detailTitle',date:'detailDate',location:'detailLocation',time:'detailTime',format:'detailFormat',address:'detailAddress',description:'detailDescription',organizer:'detailOrganizer',ticket:'detailTicket',registration:'detailRegistration'};
+function setDetailTicketBadge(ticketText){
+  const badge=document.getElementById('detailTicketBadge');
+  const value=String(ticketText||'').trim();
+  badge.textContent=/^berbayar/i.test(value)?'BERBAYAR':/^gratis/i.test(value)?'GRATIS':'INFO TIKET';
+}
+function getDetailEventStatus(item){
+  if(isCatalogEventCompleted(item))return 'SELESAI';
+  const date=String(item&&item.startDate||'').trim();
+  const time=String(item&&item.startTime||'').trim();
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return 'DITERBITKAN';
+  const match=time.match(/^([01]\\d|2[0-3]):([0-5]\\d)(?::([0-5]\\d))?$/);
+  const startAt=new Date(date+'T'+(match?match[1]+':'+match[2]+':'+(match[3]||'00'):'00:00:00')+'+07:00');
+  if(Number.isNaN(startAt.getTime()))return 'DITERBITKAN';
+  const difference=startAt.getTime()-Date.now();
+  if(difference<=0)return 'BERLANGSUNG';
+  if(difference<=24*60*60*1000)return 'SEGERA BERLANGSUNG';
+  return 'AKAN DATANG';
+}
 function openArchiveDetail(id){
   const data=archiveDetails[id];if(!data)return;
   document.getElementById('detailImage').src=data.image;
   document.getElementById('detailImage').alt='Dokumentasi '+data.title;
   Object.entries(detailFields).forEach(([key,fieldId])=>{document.getElementById(fieldId).textContent=data[key]||'Belum tersedia pada data statis.';});
-  document.querySelector('.detail-status').textContent=data.status;
+  document.querySelector('.detail-status').textContent=data.status||'ARSIP';
+  document.getElementById('detailOrganizerHeader').textContent=data.organizer||'Informasi penyelenggara belum tersedia.';
+  document.getElementById('detailTicketFact').textContent=data.ticket||'Informasi tiket belum tersedia.';
+  setDetailTicketBadge(data.ticket);
   const map=document.getElementById('detailMapLink');
   if(data.location){map.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([data.address,data.location].filter(Boolean).join(', '));map.hidden=false;}else{map.hidden=true;}
+  const registrationLink=document.getElementById('detailRegistrationLink');
+  registrationLink.hidden=true;registrationLink.removeAttribute('href');
   detailDialog.showModal();
   detailDialog.scrollTop=0;
 }
@@ -3041,14 +3237,24 @@ function openPublicEventDetail(item){
     address:item.address||location,
     description:item.description||'Deskripsi belum tersedia.',
     organizer:item.organizerName||'Informasi penyelenggara belum tersedia.',
-    ticket:(item.ticketType||'Gratis')==='Berbayar'?'Berbayar · '+(item.ticketPrice||'Harga belum tersedia'):'Gratis',
-    registration:item.registrationInfo||item.ticketLink||'Informasi pendaftaran belum tersedia.'
+    ticket:(item.ticketType||'Gratis')==='Berbayar'?'Berbayar'+(item.ticketPrice?' · '+item.ticketPrice:''):'Gratis',
+    ticketFact:(item.ticketType||'Gratis')==='Berbayar'?'Berbayar'+(item.ticketPrice?' · '+item.ticketPrice:''):'Gratis',
+    registration:item.registrationInfo||(item.ticketLink?'Pendaftaran tersedia melalui tautan berikut.':'Informasi pendaftaran belum tersedia.')
   };
   Object.entries(detailFields).forEach(([key,fieldId])=>{document.getElementById(fieldId).textContent=values[key]||'Belum tersedia.';});
-  document.querySelector('.detail-status').textContent=isCatalogEventCompleted(item)?'SELESAI':'DITERBITKAN';
+  document.getElementById('detailOrganizerHeader').textContent=values.organizer;
+  document.getElementById('detailTicketFact').textContent=values.ticketFact||'Informasi tiket belum tersedia.';
+  setDetailTicketBadge(values.ticketFact);
+  document.querySelector('.detail-status').textContent=getDetailEventStatus(item);
   const map=document.getElementById('detailMapLink');
-  const mapUrl=typeof item.mapLink==='string'&&/^https:\/\//i.test(item.mapLink)?item.mapLink:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([item.address,location].filter(Boolean).join(', '));
-  if(item.mapLink||location){map.href=mapUrl;map.hidden=false;}else map.hidden=true;
+  const hasCustomMap=typeof item.mapLink==='string'&&/^https:\/\//i.test(item.mapLink);
+  const hasLocation=!!(item.address||item.venue);
+  const mapUrl=hasCustomMap?item.mapLink:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([item.address,location].filter(Boolean).join(', '));
+  if(hasCustomMap||hasLocation){map.href=mapUrl;map.hidden=false;}else{map.hidden=true;map.removeAttribute('href');}
+  const registrationLink=document.getElementById('detailRegistrationLink');
+  const hasRegistrationUrl=typeof item.ticketLink==='string'&&/^https:\/\//i.test(item.ticketLink);
+  if(hasRegistrationUrl){registrationLink.href=item.ticketLink;registrationLink.hidden=false;}
+  else{registrationLink.hidden=true;registrationLink.removeAttribute('href');}
   detailDialog.showModal();detailDialog.scrollTop=0;
 }
 document.getElementById('detailClose').addEventListener('click',closeArchiveDetail);
