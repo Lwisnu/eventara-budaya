@@ -2308,31 +2308,123 @@ body{background:var(--ivory);color:var(--forest)}
 }
 
 
-/* Agenda empty-state banner: visual matches the approved Eventara illustration. */
+/* Agenda empty state: real HTML copy/button with independent decorative vector artwork. */
 .upcoming-agenda-empty{
- position:relative;flex:0 0 100%;width:100%;max-width:1320px;aspect-ratio:1000 / 147;min-width:0;
- overflow:hidden;border:1px solid var(--sand);border-radius:14px;background:var(--ivory);
- box-shadow:0 2px 7px rgba(43,33,17,.07);scroll-snap-align:start;
+  position:relative;
+  isolation:isolate;
+  flex:0 0 100%;
+  display:grid;
+  grid-template-columns:minmax(190px,27%) minmax(0,1fr) minmax(170px,23%);
+  align-items:center;
+  width:100%;
+  max-width:1320px;
+  min-width:0;
+  min-height:174px;
+  height:clamp(174px,14.7vw,204px);
+  padding:14px 22px;
+  overflow:hidden;
+  border:1px solid var(--sand);
+  border-radius:14px;
+  background:var(--ivory);
+  box-shadow:0 2px 7px rgba(43,33,17,.07);
+  scroll-snap-align:start;
 }
-.upcoming-agenda-empty>img{display:block;width:100%;height:100%;object-fit:fill}
-.upcoming-agenda-empty-link{
- position:absolute;z-index:2;left:32.5%;top:63%;width:22%;height:25%;
- display:block;border-radius:999px;opacity:0;cursor:pointer;
+.upcoming-agenda-empty-art{
+  position:relative;
+  z-index:0;
+  align-self:stretch;
+  min-width:0;
+  display:flex;
+  align-items:end;
+  pointer-events:none;
 }
-.upcoming-agenda-empty-link:focus-visible{
- opacity:1;outline:3px solid var(--forest);outline-offset:3px;background:rgba(216,182,111,.14);
+.upcoming-agenda-empty-art svg{
+  display:block;
+  width:100%;
+  height:100%;
+  max-height:180px;
+  overflow:visible;
 }
-.upcoming-agenda-empty-mobile{display:none}
+.upcoming-agenda-empty-art-left{margin-left:-20px;margin-right:-8px}
+.upcoming-agenda-empty-art-right{margin-left:-4px;margin-right:-20px;opacity:.85}
+.upcoming-agenda-empty-copy{
+  position:relative;
+  z-index:1;
+  min-width:0;
+  max-width:620px;
+  padding:8px 5px;
+}
+.upcoming-agenda-empty-copy h3{
+  margin:0 0 7px;
+  color:var(--forest);
+  font:700 clamp(19px,1.65vw,25px)/1.15 Georgia,"Times New Roman",serif;
+  letter-spacing:-.25px;
+}
+.upcoming-agenda-empty-copy p{
+  max-width:610px;
+  margin:0 0 13px;
+  color:#59665E;
+  font:400 clamp(12px,.94vw,14px)/1.5 'DM Sans',sans-serif;
+}
+.upcoming-agenda-empty-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-height:36px;
+  padding:8px 16px;
+  border:1px solid rgba(11,48,40,.08);
+  border-radius:999px;
+  background:var(--gold);
+  color:var(--forest);
+  font:700 12px/1.2 'DM Sans',sans-serif;
+  text-decoration:none;
+  box-shadow:0 1px 2px rgba(43,33,17,.08);
+  transition:background .16s ease,transform .16s ease,box-shadow .16s ease;
+}
+.upcoming-agenda-empty-button span{font-size:17px;line-height:.8}
+.upcoming-agenda-empty-button:hover{
+  background:#E2C27E;
+  transform:translateY(-1px);
+  box-shadow:0 3px 7px rgba(43,33,17,.12);
+}
+.upcoming-agenda-empty-button:focus-visible{
+  outline:3px solid var(--forest);
+  outline-offset:3px;
+}
+@media(min-width:761px) and (max-width:980px){
+  .upcoming-agenda-empty{
+    grid-template-columns:minmax(150px,24%) minmax(0,1fr) minmax(125px,19%);
+    padding:12px 16px;
+  }
+  .upcoming-agenda-empty-art-left{margin-left:-14px}
+  .upcoming-agenda-empty-art-right{margin-right:-16px}
+}
 @media(max-width:760px){
- .upcoming-agenda-empty{aspect-ratio:auto;padding:22px 18px;border-radius:12px}
- .upcoming-agenda-empty>img,.upcoming-agenda-empty-link{display:none}
- .upcoming-agenda-empty-mobile{display:block}
- .upcoming-agenda-empty-mobile h3{margin:0 0 8px;color:var(--forest);font:700 19px/1.2 Georgia,"Times New Roman",serif}
- .upcoming-agenda-empty-mobile p{margin:0 0 16px;color:#68766D;font-size:13px;line-height:1.55}
- .upcoming-agenda-empty-mobile a{
-  display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;
-  background:var(--gold);color:var(--forest);font-size:12px;font-weight:700;text-decoration:none;
- }
+  .upcoming-agenda-empty{
+    display:block;
+    height:auto;
+    min-height:0;
+    padding:25px 20px;
+    border-radius:12px;
+  }
+  .upcoming-agenda-empty-art{
+    position:absolute;
+    top:0;
+    bottom:0;
+    width:42%;
+    opacity:.23;
+  }
+  .upcoming-agenda-empty-art-left{left:-18%;margin:0}
+  .upcoming-agenda-empty-art-right{right:-18%;margin:0}
+  .upcoming-agenda-empty-art svg{max-height:none}
+  .upcoming-agenda-empty-copy{
+    max-width:430px;
+    padding:0;
+  }
+  .upcoming-agenda-empty-copy h3{font-size:19px;margin-bottom:8px}
+  .upcoming-agenda-empty-copy p{font-size:13px;line-height:1.55;margin-bottom:15px}
+  .upcoming-agenda-empty-button{min-height:40px;padding:10px 15px;font-size:12px}
 }
 
 </style>
@@ -3267,27 +3359,86 @@ function renderUpcomingAgenda(){
   if(!events.length){
     const empty=document.createElement('div');
     empty.className='upcoming-agenda-empty';
-    const image=document.createElement('img');
-    image.src='./public/resources/agenda-empty-state-banner.webp';
-    image.alt='Belum ada agenda terdekat. Saat ini belum ada acara yang telah diterbitkan. Agenda baru akan tampil di sini setelah disetujui admin.';
-    image.loading='lazy';
-    image.decoding='async';
-    const link=document.createElement('a');
-    link.className='upcoming-agenda-empty-link';
-    link.href='#jelajah-iven';
-    link.setAttribute('aria-label','Jelajahi Semua Agenda');
-    link.title='Jelajahi Semua Agenda';
-    const mobile=document.createElement('div');
-    mobile.className='upcoming-agenda-empty-mobile';
-    const title=document.createElement('h3');
-    title.textContent='Belum ada agenda terdekat.';
-    const description=document.createElement('p');
-    description.textContent='Saat ini belum ada acara yang telah diterbitkan. Agenda baru akan tampil di sini setelah disetujui admin.';
-    const mobileLink=document.createElement('a');
-    mobileLink.href='#jelajah-iven';
-    mobileLink.textContent='Jelajahi Semua Agenda →';
-    mobile.append(title,description,mobileLink);
-    empty.append(image,link,mobile);
+    empty.innerHTML=`
+      <div class="upcoming-agenda-empty-art upcoming-agenda-empty-art-left" aria-hidden="true">
+        <svg viewBox="0 0 360 190" role="presentation">
+          <defs>
+            <linearGradient id="agendaLeftHill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#C6D2B9" stop-opacity=".18"/>
+              <stop offset="1" stop-color="#AEBE9D" stop-opacity=".62"/>
+            </linearGradient>
+            <linearGradient id="agendaCalendar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FFFCF4"/>
+              <stop offset="1" stop-color="#E9E4D5"/>
+            </linearGradient>
+          </defs>
+          <path d="M0 151C48 116 87 112 129 128c44 17 66 8 103-2 44-11 83 1 128 32v32H0Z" fill="url(#agendaLeftHill)"/>
+          <path d="M65 151 84 74l10-11 9-27 9 27 11 11 18 77Z" fill="#A6B69B" opacity=".62"/>
+          <path d="M80 151 91 91l8-8 4-19 5 19 8 8 12 60Z" fill="#829A82" opacity=".38"/>
+          <g fill="#9CAE91" opacity=".78">
+            <path d="M92 148V104h8V92h7v-9h8v9h7v12h8v44Z"/>
+            <path d="M87 112h48v5H87zm4 14h40v4H91zm4 13h32v4H95z"/>
+          </g>
+          <g transform="translate(145 27) rotate(-5 76 72)">
+            <rect x="2" y="11" width="147" height="143" rx="13" fill="#9A9B7B" opacity=".18"/>
+            <rect x="0" y="0" width="145" height="145" rx="12" fill="url(#agendaCalendar)" stroke="#D8CBB3" stroke-width="2"/>
+            <path d="M0 12Q0 0 12 0h121q12 0 12 12v22H0Z" fill="#668568"/>
+            <path d="M0 23h145v11H0Z" fill="#0B3028" opacity=".12"/>
+            <g fill="none" stroke="#758D69" stroke-width="5" stroke-linecap="round">
+              <path d="M30 5v19m42-19v19m42-19v19"/>
+            </g>
+            <g fill="#CAD2BC" opacity=".82">
+              <rect x="17" y="49" width="20" height="15" rx="4"/><rect x="48" y="49" width="20" height="15" rx="4"/><rect x="79" y="49" width="20" height="15" rx="4"/><rect x="110" y="49" width="20" height="15" rx="4"/>
+              <rect x="17" y="75" width="20" height="15" rx="4"/><rect x="48" y="75" width="20" height="15" rx="4"/><rect x="79" y="75" width="20" height="15" rx="4"/><rect x="110" y="75" width="20" height="15" rx="4"/>
+              <rect x="17" y="101" width="20" height="15" rx="4"/><rect x="48" y="101" width="20" height="15" rx="4"/><rect x="79" y="101" width="20" height="15" rx="4"/>
+            </g>
+          </g>
+          <g fill="#73966D" stroke="#557B59" stroke-width="1.3">
+            <path d="M20 183c13-37 16-57 10-76 25 17 35 42 28 75Z"/>
+            <path d="M35 184c-2-39 9-64 31-82 7 30-2 59-22 83Z"/>
+            <path d="M54 185c6-34 23-52 49-57-3 28-19 47-42 61Z"/>
+            <path d="M8 184c2-25 14-43 34-53 2 23-9 42-29 57Z"/>
+          </g>
+          <g fill="none" stroke="#4F7652" stroke-width="1.5" opacity=".8">
+            <path d="M24 179 32 125m-6 36-13-15m16 1 11-14M48 180 59 116m-8 41-15-15m18-3 13-17M67 181l27-43m-19 30-2-18m12-1 17-5"/>
+          </g>
+          <g fill="none" stroke="#D8B66F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".9">
+            <path d="M4 43c-12-1-15-14-5-20 7-4 14 0 17 6 4-12 20-12 24-1 12-1 17 13 8 20H4"/>
+            <path d="M278 70c-10-1-13-12-5-18 7-4 13-1 16 5 4-10 18-10 22-1 10 0 14 12 6 18h-39"/>
+          </g>
+        </svg>
+      </div>
+      <div class="upcoming-agenda-empty-copy">
+        <h3>Belum ada agenda terdekat.</h3>
+        <p>Saat ini belum ada acara yang telah diterbitkan. Agenda baru akan tampil di sini setelah disetujui admin.</p>
+        <a class="upcoming-agenda-empty-button" href="#jelajah-iven">Jelajahi Semua Agenda <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="upcoming-agenda-empty-art upcoming-agenda-empty-art-right" aria-hidden="true">
+        <svg viewBox="0 0 330 190" role="presentation">
+          <defs>
+            <linearGradient id="agendaRightHill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#CBD6BE" stop-opacity=".10"/>
+              <stop offset="1" stop-color="#A9B99B" stop-opacity=".58"/>
+            </linearGradient>
+          </defs>
+          <path d="M0 160c43-24 70-22 106-7 34 14 60 4 89-10 41-20 83-16 135 13v34H0Z" fill="url(#agendaRightHill)"/>
+          <path d="m104 151 20-74 11-13 8-34 9 34 12 13 20 74Z" fill="#A7B89D" opacity=".46"/>
+          <path d="m126 151 15-63 10-14 10 14 16 63Z" fill="#8DA58C" opacity=".28"/>
+          <g fill="#A6B69B" opacity=".53">
+            <path d="M186 151c1-29 13-44 28-44s27 15 28 44Z"/>
+            <circle cx="214" cy="91" r="19"/><circle cx="199" cy="105" r="14"/><circle cx="229" cy="105" r="14"/>
+            <path d="M210 118h8v33h-8z"/>
+            <path d="M252 151c1-22 10-34 22-34s21 12 22 34Z"/>
+            <circle cx="274" cy="106" r="15"/><circle cx="261" cy="116" r="11"/><circle cx="286" cy="116" r="11"/>
+            <path d="M271 127h6v24h-6z"/>
+          </g>
+          <g fill="none" stroke="#D8B66F" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" opacity=".78">
+            <path d="M8 74c-10-1-12-12-4-17 6-4 12-1 15 5 4-10 17-10 21-1 10-1 14 11 6 17H8"/>
+            <path d="M230 39c-9-1-11-11-4-16 6-4 11-1 14 4 4-9 16-9 19-1 9 0 13 10 6 16h-35"/>
+            <path d="M293 100c-7-1-9-9-3-13 5-3 9-1 12 4 3-7 13-7 16-1 7 0 10 9 5 13h-30"/>
+          </g>
+        </svg>
+      </div>`;
     list.appendChild(empty);
     next.hidden=true;
     return;
