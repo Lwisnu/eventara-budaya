@@ -915,6 +915,344 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   }
 }
 
+
+/* Desktop homepage hero: compact editorial header and unified discovery controls. */
+@media (min-width: 1100px) {
+  .navbar {
+    width: 100%;
+    max-width: none;
+    height: 46px;
+    margin: 0;
+    padding: 0 max(16px, calc((100vw - 1368px) / 2 + 16px));
+    gap: 18px;
+    border-bottom: 1px solid rgba(255,255,255,.18);
+  }
+  .navbar .brand {
+    flex: 0 0 auto;
+    gap: 7px;
+    font-size: 22px;
+  }
+  .navbar .brand-logo {
+    width: 34px;
+    height: 38px;
+  }
+  .navbar .nav-links {
+    margin-left: auto;
+    gap: clamp(22px, 3vw, 42px);
+  }
+  .navbar .nav-links a {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .navbar .nav-links a[href="#ajukan"] {
+    height: 33px;
+    padding: 0 23px;
+    border-radius: 7px;
+    background: var(--gold);
+    color: #13251e !important;
+    font-weight: 700;
+    transition: background .18s ease, transform .18s ease;
+  }
+  .navbar .nav-links a[href="#ajukan"]:hover {
+    background: #e8c982;
+    transform: translateY(-1px);
+  }
+  .navbar .nav-links a[href="#ajukan"]:after {
+    display: none;
+  }
+  .navbar .nav-search {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    margin-left: 10px;
+  }
+  .navbar .nav-search svg {
+    width: 23px;
+    height: 23px;
+  }
+  .navbar .nav-profile {
+    flex: 0 0 31px;
+    width: 31px;
+    height: 31px;
+    display: grid;
+    place-items: center;
+    margin-left: 2px;
+    padding: 0;
+    border: 1.4px solid #f8f5ed;
+    border-radius: 50%;
+    background: transparent;
+    color: #f8f5ed;
+    transition: background .18s ease, color .18s ease;
+  }
+  .navbar .nav-profile svg {
+    width: 20px;
+    height: 20px;
+  }
+  .navbar .nav-profile:hover {
+    background: #f8f5ed;
+    color: #092622;
+  }
+
+  .hero {
+    height: 207px;
+    min-height: 207px;
+    max-height: 207px;
+    background: #071d1a;
+  }
+  .hero:before {
+    background-size: 120% auto;
+    background-position: left 53%;
+    filter: saturate(.94);
+  }
+  .hero-shade {
+    background:
+      linear-gradient(90deg, rgba(2,19,16,.64) 0%, rgba(3,22,19,.30) 37%, rgba(3,20,17,.02) 74%, rgba(3,20,17,.10) 100%),
+      linear-gradient(0deg, rgba(3,18,16,.30), transparent 52%);
+  }
+  .hero-content {
+    width: 100%;
+    max-width: 1400px;
+    padding: 8px max(5.7%, calc((100vw - 1240px) / 2)) 0;
+  }
+  .hero-content .eyebrow {
+    margin: 0 0 3px;
+    font-size: 10px;
+    line-height: 1.25;
+    letter-spacing: 1.8px;
+  }
+  .hero h1 {
+    max-width: 570px;
+    margin: 0;
+    color: #fbf9f2;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(31px, 2.8vw, 39px);
+    font-weight: 700;
+    line-height: .94;
+    letter-spacing: -.9px;
+    text-transform: none;
+  }
+  .hero h1 span {
+    color: #e5b94f;
+  }
+  .hero-description {
+    max-width: 465px;
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.25;
+    color: #f1f0e9;
+  }
+  .hero-controls {
+    position: absolute;
+    left: max(5.6%, calc((100vw - 1240px) / 2));
+    right: max(4.5%, calc((100vw - 1240px) / 2));
+    bottom: 19px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 164px;
+    align-items: center;
+    gap: 30px;
+    z-index: 3;
+  }
+  .hero-search-column {
+    min-width: 0;
+    height: 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, .92fr);
+    align-items: center;
+    border: 1px solid rgba(236,235,220,.64);
+    border-radius: 9px;
+    background: rgba(3,25,22,.77);
+    box-shadow: 0 5px 18px rgba(0,0,0,.14);
+    backdrop-filter: blur(12px);
+    overflow: hidden;
+  }
+  .hero-search {
+    width: 100%;
+    height: 38px;
+    gap: 12px;
+    padding: 0 15px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .hero-search>svg {
+    width: 20px;
+    height: 20px;
+  }
+  .hero-search input {
+    font-size: 12px;
+  }
+  .hero-search input::placeholder {
+    color: rgba(243,244,238,.88);
+  }
+  .search-submit {
+    min-width: 96px;
+    height: 31px;
+    padding: 0 22px;
+    border-radius: 7px;
+    font-size: 12px;
+  }
+  .nearby-card {
+    min-width: 0;
+    width: 100%;
+    height: 38px;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 10px 0 14px;
+    border: 0;
+    border-left: 1px solid rgba(236,235,220,.65);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .nearby-card-heading {
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 9px;
+  }
+  .nearby-pin {
+    width: 25px;
+    height: 30px;
+    flex: 0 0 25px;
+    border: 0;
+    border-radius: 0;
+  }
+  .nearby-pin svg {
+    width: 22px;
+    height: 22px;
+  }
+  .nearby-kicker {
+    display: none;
+  }
+  .nearby-card h2 {
+    color: #f8f5ed;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    line-height: 1.15;
+    font-weight: 700;
+    text-transform: none;
+    white-space: nowrap;
+  }
+  .nearby-description {
+    display: block;
+    margin: 2px 0 0;
+    color: #d8dfd8;
+    font-size: 9px;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .nearby-button {
+    flex: 0 0 25px;
+    width: 25px;
+    min-height: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #f6f4ec;
+  }
+  .nearby-button span {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    clip: rect(0,0,0,0) !important;
+    white-space: nowrap !important;
+  }
+  .nearby-button svg {
+    width: 17px;
+    height: 17px;
+  }
+  .nearby-button:hover {
+    color: var(--gold);
+    background: transparent;
+  }
+  .nearby-status {
+    position: absolute;
+    top: calc(100% + 7px);
+    left: 0;
+    right: 0;
+    z-index: 5;
+    padding: 8px 12px;
+    border: 1px solid rgba(217,184,121,.55);
+    border-radius: 7px;
+    background: #092922;
+  }
+  .filter-trigger {
+    width: 164px;
+    height: 40px;
+    min-height: 40px;
+    margin: 0;
+    padding: 0 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border: 1.5px solid var(--gold);
+    border-radius: 8px;
+    background: rgba(4,23,20,.75);
+    color: #f8f5ed;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background .18s ease, color .18s ease;
+  }
+  .filter-trigger svg {
+    width: 18px;
+    height: 18px;
+  }
+  .filter-trigger:hover,
+  .filter-trigger[aria-expanded="true"] {
+    background: var(--gold);
+    color: #15231c;
+  }
+  .hero-index {
+    bottom: 3px;
+    gap: 9px;
+  }
+  .hero-index i {
+    width: 7px;
+    height: 7px;
+  }
+  .hero-index i:first-child {
+    width: 16px;
+  }
+  .hero-bottom-note {
+    display: none;
+  }
+}
+
+/* Preserve the existing stacked search layout on phones and small tablets. */
+@media (max-width: 1099px) {
+  .navbar .nav-profile {
+    display: none;
+  }
+  .hero-search-column {
+    display: contents;
+  }
+  .hero-controls {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "search" "filter" "nearby";
+  }
+  .hero-search {
+    grid-area: search;
+  }
+  .filter-trigger {
+    grid-area: filter;
+    margin-top: 0;
+  }
+  .nearby-card {
+    grid-area: nearby;
+  }
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -922,12 +1260,18 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 <header class="navbar">
 <a class="brand" href="#top" aria-label="Eventara Budaya beranda"><img class="brand-logo" src="https://raw.githubusercontent.com/Lwisnu/eventara-budaya/main/public/resources/eventara-logo.png" alt=""><span>Eventara <b>Budaya</b></span></a>
 <button class="mobile-menu-button" id="menuButton" aria-label="Buka navigasi" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-<nav class="nav-links" id="navLinks"><a class="active" href="#top">Beranda</a><a href="#agenda">Agenda</a><a href="#arsip">Arsip acara</a><a href="#ajukan">Ajukan Acara</a></nav>
+<nav class="nav-links" id="navLinks"><a class="active" href="#top">Beranda</a><a href="#agenda">Agenda</a><a href="#arsip">Arsip Acara</a><a href="#ajukan">Ajukan Acara</a></nav>
 <button class="nav-search" id="navSearch" aria-label="Fokus pencarian"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.2 16.2 5 5"/></svg></button>
+<button class="nav-profile" id="navProfile" type="button" aria-label="Masuk ke akun Eventara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></button>
 </header>
-<section class="hero" aria-label="Agenda budaya Yogyakarta"><div class="hero-shade"></div><div class="hero-content"><p class="eyebrow">AGENDA BUDAYA YOGYAKARTA</p><h1>Temukan<br><span>budaya,</span><br>temukan<br>pengalaman.</h1><p class="hero-description">Jelajahi berbagai acara budaya di seluruh Yogyakarta, dalam satu tempat.</p></div>
-<div class="hero-controls"><div class="hero-search-column"><form class="hero-search" id="searchForm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.2 16.2 5 5"/></svg><input id="eventSearch" type="search" placeholder="Cari acara budaya..." aria-label="Cari acara budaya"><button class="search-submit" type="submit">Cari</button></form><button class="filter-trigger" id="filterButton" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Semua filter</span></button></div>
-<aside class="nearby-card" aria-label="Cari acara terdekat"><div class="nearby-card-heading"><span class="nearby-pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><p class="nearby-kicker">JELAJAHI SEKITARMU</p><h2>Cari acara terdekat</h2></div></div><button class="nearby-button" id="nearbyButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Gunakan lokasi saya</span></button><div class="nearby-status" id="nearbyStatus" role="status" hidden></div></aside></div>
+<section class="hero" aria-label="Agenda budaya Yogyakarta"><div class="hero-shade"></div><div class="hero-content"><p class="eyebrow">AGENDA BUDAYA YOGYAKARTA</p><h1>Temukan Budaya,<br>Temukan <span>Pengalaman.</span></h1><p class="hero-description">Jelajahi berbagai acara budaya di seluruh Yogyakarta, dalam satu tempat.</p></div>
+<div class="hero-controls">
+<div class="hero-search-column">
+<form class="hero-search" id="searchForm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.2 16.2 5 5"/></svg><input id="eventSearch" type="search" placeholder="Cari acara budaya, pertunjukan, atau tempat..." aria-label="Cari acara budaya"><button class="search-submit" type="submit">Cari</button></form>
+<aside class="nearby-card" aria-label="Cari acara terdekat"><div class="nearby-card-heading"><span class="nearby-pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><p class="nearby-kicker">JELAJAHI SEKITARMU</p><h2>Cari acara terdekat</h2><p class="nearby-description">Berdasarkan lokasimu</p></div></div><button class="nearby-button" id="nearbyButton" aria-label="Gunakan lokasi saya"><span>Berdasarkan lokasimu</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="nearby-status" id="nearbyStatus" role="status" hidden></div></aside>
+</div>
+<button class="filter-trigger" id="filterButton" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Semua Filter</span></button>
+</div>
 <div class="hero-index" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="hero-bottom-note">BUDAYA HIDUP DI SINI <span>•</span> DAERAH ISTIMEWA YOGYAKARTA</div></section>
 
 <section class="category-strip" aria-label="Kategori acara">
@@ -1616,6 +1960,7 @@ function organizerOpen(){
   else{organizerShowView('organizerAuthView');loadGoogleIdentityLibrary();initializeGoogleSignIn();}
 }
 document.getElementById('openOrganizer').addEventListener('click',organizerOpen);
+document.getElementById('navProfile').addEventListener('click',organizerOpen);
 document.getElementById('organizerClose').addEventListener('click',()=>{if(eventaraAdminEntry){window.location.href='./';return;}organizerDialog.close();});
 organizerDialog.addEventListener('click',event=>{if(event.target===organizerDialog)organizerDialog.close();});
 document.getElementById('organizerSignOut').addEventListener('click',()=>{
