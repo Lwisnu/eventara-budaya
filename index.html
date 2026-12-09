@@ -1369,7 +1369,7 @@ function renderAdminDesktopRecentEvents(){
       row.appendChild(img);
     }else row.appendChild(adminText('div','admin-recent-thumb admin-recent-placeholder','EB'));
     const details=adminText('div','admin-recent-info','');
-    details.append(adminText('b','',item.title||'Tanpa nama'),adminText('small','',[item.venue||item.address||item.district||'Lokasi belum diisi',item.startDate||'Tanggal belum diatur].filter(Boolean).join(' · ')));
+    details.append(adminText('b','',item.title||'Tanpa nama'),adminText('small','',[item.venue||item.address||item.district||'Lokasi belum diisi',item.startDate||'Tanggal belum diatur'].filter(Boolean).join(' · ')));
     const status=adminText('span','admin-recent-status status-'+(item.status||'unknown'),adminStatusLabel(item.status));
     row.append(details,status);list.appendChild(row);
   });
