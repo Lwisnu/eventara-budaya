@@ -137,7 +137,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
  .admin-audit-card strong{display:block;font-size:13px}
  .admin-audit-card p{font-size:11px;color:#68756c;line-height:1.6;margin:5px 0}
  .admin-empty{padding:22px;border:1px dashed #d5d7ce;border-radius:8px;color:#68756c;text-align:center;font-size:13px}
- @media(max-width:700px){.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-nav-grid{grid-template-columns:1fr}.admin-user-card{align-items:flex-start;flex-direction:column}.admin-manage-head{flex-direction:column}}
+ @media(max-width:900px){.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-nav-grid{grid-template-columns:1fr}.admin-user-card{align-items:flex-start;flex-direction:column}.admin-manage-head{flex-direction:column}}
 
  .organizer-secondary[hidden]{display:none!important}
 @media(max-width:600px){
@@ -408,7 +408,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 .admin-mobile-controls,.admin-mobile-menu-button,.admin-mobile-bottom-nav,
 .admin-mobile-drawer,.admin-mobile-drawer-backdrop,.admin-mobile-more-sheet,
 .admin-mobile-searchbar,.admin-mobile-profile-popover{display:none}
-@media(max-width:700px){
+@media(max-width:900px){
   body.admin-entry-mode.admin-authenticated{background:#f7f5ed!important;overflow:hidden!important}
   body.admin-entry-mode.admin-authenticated .organizer-dialog{
     position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
@@ -571,6 +571,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
     border-top:1px solid #e5dfd3;background:#fffdf9f2;backdrop-filter:blur(14px);
     box-shadow:0 -5px 20px #1b2c2010;
   }
+  .admin-mobile-nav-link[hidden]{display:none!important}
   .admin-mobile-nav-link{
     position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
     border:0;border-radius:10px;background:transparent;color:#66736a;padding:5px 2px;
@@ -613,11 +614,15 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   .admin-mobile-more-sheet .mobile-superadmin-only[hidden]{display:none!important}
   .admin-mobile-more-sheet .admin-mobile-drawer-heading button{color:#17382e}
 }
-@media(min-width:420px) and (max-width:700px){
+@media(min-width:420px) and (max-width:900px){
   body.admin-entry-mode.admin-authenticated #organizerAdminHomeView{padding-left:18px!important;padding-right:18px!important}
   body.admin-entry-mode.admin-authenticated .admin-desktop-stat{padding:15px!important}
   body.admin-entry-mode.admin-authenticated .admin-quick-card{padding:12px!important}
   body.admin-entry-mode.admin-authenticated .admin-quick-card>b{font-size:12px!important}
+}
+@media(max-width:520px){
+  body.admin-entry-mode.admin-authenticated .admin-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.admin-entry-mode.admin-authenticated .admin-quick-card{min-height:100px!important}
 }
 @media(max-width:390px){
   body.admin-entry-mode.admin-authenticated .admin-desktop-stat{gap:6px!important;padding:10px 8px!important}
@@ -1268,7 +1273,7 @@ function organizerShowView(id){
   organizerViews.forEach(viewId=>{document.getElementById(viewId).hidden=viewId!==id;});
   if(eventaraAdminEntry&&organizerIdToken)document.body.classList.add('admin-authenticated');
   const adminBody=document.querySelector('.organizer-dialog-body');
-  if(adminBody&&window.matchMedia('(max-width:700px)').matches)adminBody.scrollTo({top:0,behavior:'auto'});
+  if(adminBody&&window.matchMedia('(max-width:900px)').matches)adminBody.scrollTo({top:0,behavior:'auto'});
   const activeMap={organizerAdminHomeView:'dashboard',organizerAdminView:'moderation',organizerAdminManageEventsView:'events',organizerAdminUsersView:'users',organizerAdminAuditView:'audit'};
   const active=activeMap[id]||'';
   document.querySelectorAll('.admin-sidebar-link').forEach(button=>button.classList.toggle('active',button.dataset.adminView===active));
