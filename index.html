@@ -1799,6 +1799,25 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 }
 
 
+/* Filter controls now live inside Jelajah Iven. */
+.iven-explore-section .filter-panel {
+  border-color: #E5DCCC;
+  background: #F1EBDD;
+}
+.iven-explore-section .filter-panel label { color: #58665D; }
+.iven-explore-section .filter-panel select {
+  border-color: #DDD2BE;
+  background: #FFFCF6;
+  color: #173F35;
+}
+.iven-explore-section .filter-panel option {
+  background: #FFFCF6;
+  color: #173F35;
+}
+.iven-explore-section .reset-filter {
+  border-color: #D1C2A6;
+  color: #173F35;
+}
 /* Jelajah Iven: newest published Eventara submissions. */
 .iven-explore-section {
   width: 100%;
@@ -2069,7 +2088,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 <header class="navbar">
 <a class="brand" href="#top" aria-label="Eventara Budaya beranda"><img class="brand-logo" src="https://raw.githubusercontent.com/Lwisnu/eventara-budaya/main/public/resources/eventara-logo.png" alt=""><span>Eventara <b>Budaya</b></span></a>
 <button class="mobile-menu-button" id="menuButton" aria-label="Buka navigasi" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-<nav class="nav-links" id="navLinks"><a class="active" href="#top">Beranda</a><a href="#agenda">Agenda</a><a href="#ajukan">Ajukan Acara</a></nav>
+<nav class="nav-links" id="navLinks"><a class="active" href="#top">Beranda</a><a href="#jelajah-iven">Agenda</a><a href="#ajukan">Ajukan Acara</a></nav>
 <button class="nav-search" id="navSearch" aria-label="Fokus pencarian"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.2 16.2 5 5"/></svg></button>
 <button class="nav-profile" id="navProfile" type="button" aria-label="Masuk ke akun Eventara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></button>
 </header>
@@ -2093,7 +2112,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
       </h2>
       <span class="upcoming-agenda-rule" aria-hidden="true"></span>
     </div>
-    <a class="upcoming-agenda-see-all" href="#agenda">Lihat Semua <span aria-hidden="true">→</span></a>
+    <a class="upcoming-agenda-see-all" href="#jelajah-iven">Lihat Semua <span aria-hidden="true">→</span></a>
   </div>
   <p class="upcoming-agenda-subtitle">Temukan acara budaya yang berlangsung dalam waktu dekat.</p>
   <div class="upcoming-agenda-carousel">
@@ -2140,9 +2159,10 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
       Jelajah Iven
     </h2>
     <span class="iven-explore-rule" aria-hidden="true"></span>
-    <a class="iven-explore-all" href="#agenda">Lihat Semua Iven <span aria-hidden="true">→</span></a>
+    <a class="iven-explore-all" href="#jelajah-iven">Lihat Semua Iven <span aria-hidden="true">→</span></a>
   </div>
   <p class="iven-explore-subtitle">Temukan acara budaya yang telah diunggah dan diterbitkan di Eventara.</p>
+  <div class="filter-panel" id="filterPanel"><label>Kategori<select id="categoryFilter"><option value="">Semua</option><option>Seni pertunjukan</option><option>Musik tradisional</option><option>Pameran &amp; seni rupa</option><option>Tradisi &amp; upacara</option><option>Festival &amp; kirab</option><option>Workshop budaya</option><option>Sastra &amp; diskusi</option></select></label><label>Waktu acara<select id="dateFilter"><option>Semua waktu</option><option>Hari ini</option><option>Minggu ini</option><option>Bulan ini</option></select></label><label>Wilayah<select id="regionFilter"><option>Semua wilayah</option><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label><label>Jenis tiket<select id="ticketFilter"><option>Semua jenis</option><option>Gratis</option><option>Berbayar</option></select></label><button class="reset-filter" id="resetFilters">Reset filter</button></div>
   <div class="iven-explore-grid" id="ivenExploreGrid" aria-live="polite">
     <p class="iven-explore-state">Memuat acara Eventara…</p>
   </div>
@@ -2152,13 +2172,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   </nav>
 </section>
 <main>
-<section class="events-section" id="agenda">
-<div class="filter-panel" id="filterPanel"><label>Kategori<select id="categoryFilter"><option value="">Semua</option><option>Seni pertunjukan</option><option>Musik tradisional</option><option>Pameran &amp; seni rupa</option><option>Tradisi &amp; upacara</option><option>Festival &amp; kirab</option><option>Workshop budaya</option><option>Sastra &amp; diskusi</option></select></label><label>Waktu acara<select id="dateFilter"><option>Semua waktu</option><option>Hari ini</option><option>Minggu ini</option><option>Bulan ini</option></select></label><label>Wilayah<select id="regionFilter"><option>Semua wilayah</option><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label><label>Jenis tiket<select id="ticketFilter"><option>Semua jenis</option><option>Gratis</option><option>Berbayar</option></select></label><button class="reset-filter" id="resetFilters">Reset filter</button></div>
-<div class="event-results-note"><span id="eventCount">Memuat acara…</span><span>•</span><span id="catalogSource">Menghubungkan ke katalog publik Eventara</span></div>
-<div class="event-grid" id="publicEventGrid" aria-live="polite"></div>
-<div class="empty-state" id="emptyState" style="display:none"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="17" cy="17" r="12"/><path d="m26 26 9 9"/></svg><h3>Belum ada acara yang cocok</h3><p>Coba kata kunci atau filter yang berbeda.</p><button id="clearFilters">Hapus filter</button></div>
-</section>
-<section class="archive-section"<section class="organizer-section" id="ajukan">
+<section class="organizer-section" id="ajukan">
   <div class="organizer-photo"></div>
   <div class="organizer-shade"></div>
   <div class="organizer-copy">
@@ -2526,12 +2540,12 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 </dialog>
 <script>
 const menuButton=document.getElementById('menuButton'),navLinks=document.getElementById('navLinks');menuButton.addEventListener('click',()=>{const open=navLinks.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open));});navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{navLinks.classList.remove('open');menuButton.setAttribute('aria-expanded','false');}));
-document.getElementById('navSearch').addEventListener('click',()=>{document.getElementById('eventSearch').focus();document.getElementById('agenda').scrollIntoView({behavior:'smooth'});});
-document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('agenda').scrollIntoView({behavior:'smooth'});});
-const panel=document.getElementById('filterPanel'),filterButton=document.getElementById('filterButton');filterButton.addEventListener('click',()=>{const open=panel.classList.toggle('open');filterButton.setAttribute('aria-expanded',String(open));filterButton.querySelector('span').textContent=open?'Tutup filter':'Semua filter';document.getElementById('agenda').scrollIntoView({behavior:'smooth'});});
-function clearFilters(){document.getElementById('eventSearch').value='';document.getElementById('categoryFilter').value='';document.querySelectorAll('#filterPanel select').forEach(s=>s.selectedIndex=0);document.querySelectorAll('.category-item').forEach(b=>b.classList.remove('chosen'));if(typeof catalogState!=='undefined'&&catalogState.error){loadPublicCatalog();}else if(typeof renderPublicCatalog==='function'){renderPublicCatalog();}}
-document.getElementById('resetFilters').addEventListener('click',clearFilters);document.getElementById('clearFilters').addEventListener('click',clearFilters);
-document.querySelectorAll('.category-item').forEach(button=>button.addEventListener('click',()=>{const selected=button.classList.contains('chosen');document.querySelectorAll('.category-item').forEach(b=>b.classList.remove('chosen'));if(!selected){button.classList.add('chosen');document.getElementById('categoryFilter').value=button.dataset.category;}else{document.getElementById('categoryFilter').value='';}renderPublicCatalog();document.getElementById('agenda').scrollIntoView({behavior:'smooth'});}));
+document.getElementById('navSearch').addEventListener('click',()=>{document.getElementById('eventSearch').focus();document.getElementById('jelajah-iven').scrollIntoView({behavior:'smooth'});});
+document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('jelajah-iven').scrollIntoView({behavior:'smooth'});});
+const panel=document.getElementById('filterPanel'),filterButton=document.getElementById('filterButton');filterButton.addEventListener('click',()=>{const open=panel.classList.toggle('open');filterButton.setAttribute('aria-expanded',String(open));filterButton.querySelector('span').textContent=open?'Tutup filter':'Semua filter';document.getElementById('jelajah-iven').scrollIntoView({behavior:'smooth'});});
+function clearFilters(){document.getElementById('eventSearch').value='';document.getElementById('categoryFilter').value='';document.querySelectorAll('#filterPanel select').forEach(s=>s.selectedIndex=0);document.querySelectorAll('.category-item').forEach(b=>b.classList.remove('chosen'));ivenExplorePage=1;if(typeof catalogState!=='undefined'&&catalogState.error){loadPublicCatalog();}else if(typeof renderPublicCatalog==='function'){renderPublicCatalog();}}
+document.getElementById('resetFilters').addEventListener('click',clearFilters);
+document.querySelectorAll('.category-item').forEach(button=>button.addEventListener('click',()=>{const selected=button.classList.contains('chosen');document.querySelectorAll('.category-item').forEach(b=>b.classList.remove('chosen'));if(!selected){button.classList.add('chosen');document.getElementById('categoryFilter').value=button.dataset.category;}else{document.getElementById('categoryFilter').value='';}ivenExplorePage=1;renderPublicCatalog();document.getElementById('jelajah-iven').scrollIntoView({behavior:'smooth'});}));
 document.getElementById('nearbyButton').addEventListener('click',function(){const status=document.getElementById('nearbyStatus'),label=this.querySelector('span');status.hidden=false;if(!navigator.geolocation){status.textContent='Browser ini tidak mendukung akses lokasi. Gunakan filter wilayah di katalog.';return;}this.disabled=true;label.textContent='Mencari lokasi…';status.textContent='Meminta izin lokasi perangkat…';navigator.geolocation.getCurrentPosition(()=>{this.disabled=false;label.textContent='Lokasi ditemukan';status.textContent='Lokasi berhasil ditemukan. Versi statis belum terhubung ke koordinat acara, sehingga daftar terdekat belum dapat ditampilkan.';},error=>{this.disabled=false;label.textContent='Gunakan lokasi saya';status.textContent=error.code===error.PERMISSION_DENIED?'Izin lokasi tidak diberikan. Kamu tetap bisa mencari acara melalui katalog utama.':'Lokasi belum bisa didapatkan. Coba lagi atau gunakan filter wilayah.';},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});});
 
 // Static archive event details: populated only with information visible in the supplied Eventara reference.
@@ -2658,7 +2672,7 @@ const IVEN_EXPLORE_PAGE_SIZE=9;
 let ivenExplorePage=1;
 function getIvenExploreEvents(){
   if(!Array.isArray(catalogState.events))return [];
-  return catalogState.events
+  return getFilteredCatalogEvents()
     .filter(item=>item&&item.status==='published')
     .sort((a,b)=>{
       const dateA=Date.parse(a.publishedAt||a.updatedAt||a.createdAt||'')||0;
@@ -3061,8 +3075,8 @@ async function loadPublicCatalog(){
     renderPublicCatalog();
   }
 }
-document.getElementById('eventSearch').addEventListener('input',renderPublicCatalog);
-document.querySelectorAll('#filterPanel select').forEach(select=>select.addEventListener('change',renderPublicCatalog));
+document.getElementById('eventSearch').addEventListener('input',()=>{ivenExplorePage=1;renderPublicCatalog();});
+document.querySelectorAll('#filterPanel select').forEach(select=>select.addEventListener('change',()=>{ivenExplorePage=1;renderPublicCatalog();}));
 
 loadPublicCatalog();
 
