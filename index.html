@@ -2307,6 +2307,34 @@ body{background:var(--ivory);color:var(--forest)}
   .site-shell>.navbar .nav-links{background:var(--forest);border-bottom-color:var(--sand)}
 }
 
+
+/* Agenda empty-state banner: visual matches the approved Eventara illustration. */
+.upcoming-agenda-empty{
+ position:relative;flex:0 0 100%;width:100%;max-width:1320px;aspect-ratio:1000 / 147;min-width:0;
+ overflow:hidden;border:1px solid var(--sand);border-radius:14px;background:var(--ivory);
+ box-shadow:0 2px 7px rgba(43,33,17,.07);scroll-snap-align:start;
+}
+.upcoming-agenda-empty>img{display:block;width:100%;height:100%;object-fit:fill}
+.upcoming-agenda-empty-link{
+ position:absolute;z-index:2;left:32.5%;top:63%;width:22%;height:25%;
+ display:block;border-radius:999px;opacity:0;cursor:pointer;
+}
+.upcoming-agenda-empty-link:focus-visible{
+ opacity:1;outline:3px solid var(--forest);outline-offset:3px;background:rgba(216,182,111,.14);
+}
+.upcoming-agenda-empty-mobile{display:none}
+@media(max-width:760px){
+ .upcoming-agenda-empty{aspect-ratio:auto;padding:22px 18px;border-radius:12px}
+ .upcoming-agenda-empty>img,.upcoming-agenda-empty-link{display:none}
+ .upcoming-agenda-empty-mobile{display:block}
+ .upcoming-agenda-empty-mobile h3{margin:0 0 8px;color:var(--forest);font:700 19px/1.2 Georgia,"Times New Roman",serif}
+ .upcoming-agenda-empty-mobile p{margin:0 0 16px;color:#68766D;font-size:13px;line-height:1.55}
+ .upcoming-agenda-empty-mobile a{
+  display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;
+  background:var(--gold);color:var(--forest);font-size:12px;font-weight:700;text-decoration:none;
+ }
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -3237,9 +3265,32 @@ function renderUpcomingAgenda(){
   const events=getUpcomingAgendaEvents();
   list.replaceChildren();
   if(!events.length){
-    const state=document.createElement('p');state.className='upcoming-agenda-state';
-    state.textContent='Belum ada acara mendatang yang telah diterbitkan. Agenda baru akan tampil di sini setelah disetujui admin.';
-    list.appendChild(state);next.hidden=true;return;
+    const empty=document.createElement('div');
+    empty.className='upcoming-agenda-empty';
+    const image=document.createElement('img');
+    image.src='./public/resources/agenda-empty-state-banner.webp';
+    image.alt='Belum ada agenda terdekat. Saat ini belum ada acara yang telah diterbitkan. Agenda baru akan tampil di sini setelah disetujui admin.';
+    image.loading='lazy';
+    image.decoding='async';
+    const link=document.createElement('a');
+    link.className='upcoming-agenda-empty-link';
+    link.href='#jelajah-iven';
+    link.setAttribute('aria-label','Jelajahi Semua Agenda');
+    link.title='Jelajahi Semua Agenda';
+    const mobile=document.createElement('div');
+    mobile.className='upcoming-agenda-empty-mobile';
+    const title=document.createElement('h3');
+    title.textContent='Belum ada agenda terdekat.';
+    const description=document.createElement('p');
+    description.textContent='Saat ini belum ada acara yang telah diterbitkan. Agenda baru akan tampil di sini setelah disetujui admin.';
+    const mobileLink=document.createElement('a');
+    mobileLink.href='#jelajah-iven';
+    mobileLink.textContent='Jelajahi Semua Agenda →';
+    mobile.append(title,description,mobileLink);
+    empty.append(image,link,mobile);
+    list.appendChild(empty);
+    next.hidden=true;
+    return;
   }
   const fragment=document.createDocumentFragment();
   events.slice(0,8).forEach(item=>{
