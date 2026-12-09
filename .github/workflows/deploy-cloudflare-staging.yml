@@ -1,0 +1,49 @@
+name: Deploy Eventara Worker (staging)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-staging:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloudflare/worker
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: "30f8e2fd1980edd606c69c034ea6856d"
+    steps:
+      - name: Checkout staging implementation
+        uses: actions/checkout@v4
+        with:
+          ref: cloudflare-migration
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check deployment credentials
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "Missing repository secret: CLOUDFLARE_API_TOKEN"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Generate Cloudflare binding types
+        run: npm run cf-types
+
+      - name: TypeScript check
+        run: npm run typecheck
+
+      - name: Apply D1 staging migrations
+        run: npx wrangler d1 migrations apply DB --remote --env staging
+
+      - name: Deploy staging Worker
+        run: npx wrangler deploy --env staging
