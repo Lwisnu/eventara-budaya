@@ -252,10 +252,10 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
         </form>
       </section>
       <section id="organizerDashboardView" class="organizer-view" hidden>
-        <p class="eyebrow">DASHBOARD PENYELENGGARA</p><h2 id="organizerWelcome">Pengajuan acara</h2>
+        <p class="eyebrow" id="organizerDashboardEyebrow">DASHBOARD PENYELENGGARA</p><h2 id="organizerWelcome">Pengajuan acara</h2>
         <p class="organizer-lead" id="organizerProfileSummary"></p>
         <button type="button" class="organizer-primary" id="newEventButton">+ Ajukan acara baru</button>
-        <div class="organizer-submission-heading"><h3>Acara saya</h3><button type="button" id="refreshOrganizerEvents">Muat ulang</button></div>
+        <div class="organizer-submission-heading" id="organizerEventHeading"><h3>Acara saya</h3><button type="button" id="refreshOrganizerEvents">Muat ulang</button></div>
         <div id="organizerEventList" class="organizer-submission-list"></div>
         <button type="button" class="organizer-secondary" id="openAdminPanel" hidden>Panel verifikasi admin</button>
         <p id="organizerDashboardMessage" class="organizer-feedback" role="status"></p>
@@ -597,13 +597,13 @@ async function loadOrganizerWorkspace(){
   organizerUser=payload.user||null;organizerProfile=payload.profile||null;organizerEvents=Array.isArray(payload.events)?payload.events:[];organizerRole=payload.role||'organizer';
   document.getElementById('organizerSignedEmail').textContent=organizerUser?.email||'';
   document.getElementById('organizerSignOut').hidden=false;
-  if(!organizerProfile){
+  if(!organizerProfile&&organizerRole==='organizer'){
     document.getElementById('profileDisplayName').value=organizerUser?.name||'';
     organizerShowView('organizerProfileView');
-  }else{
-    renderOrganizerDashboard();
-    organizerShowView('organizerDashboardView');
+    return;
   }
+  renderOrganizerDashboard();
+  organizerShowView('organizerDashboardView');
 }
 document.getElementById('organizerProfileForm').addEventListener('submit',async event=>{
   event.preventDefault();const button=document.getElementById('saveProfileButton');button.disabled=true;button.textContent='Menyimpan…';organizerSetMessage('profileMessage','');
@@ -614,9 +614,19 @@ document.getElementById('organizerProfileForm').addEventListener('submit',async 
 });
 const organizerStatusLabels={draft:'DRAF',pending:'MENUNGGU VERIFIKASI',revision:'PERLU REVISI',published:'DITERBITKAN',rejected:'DITOLAK',cancellation_requested:'MENUNGGU PEMBATALAN',cancelled:'DIBATALKAN'};
 function renderOrganizerDashboard(){
-  document.getElementById('organizerWelcome').textContent='Halo, '+(organizerProfile?.displayName||organizerUser?.name||'Penyelenggara');
-  document.getElementById('organizerProfileSummary').textContent='Profil penyelenggara: '+(organizerProfile?.displayName||'')+' · '+(organizerProfile?.city||'Yogyakarta');
-  document.getElementById('openAdminPanel').hidden=organizerRole!=='admin'&&organizerRole!=='superadmin';
+  const elevated=organizerRole==='admin'||organizerRole==='superadmin';
+  const superadmin=organizerRole==='superadmin';
+  document.getElementById('organizerDashboardEyebrow').textContent=superadmin?'PANEL SUPERADMIN':elevated?'PANEL ADMINISTRATOR':'DASHBOARD PENYELENGGARA';
+  document.getElementById('organizerWelcome').textContent=elevated?(superadmin?'Halo, Superadmin':'Halo, Administrator'):'Halo, '+(organizerProfile?.displayName||organizerUser?.name||'Penyelenggara');
+  document.getElementById('organizerProfileSummary').textContent=elevated
+    ?(organizerProfile?'Akun dengan akses '+(superadmin?'superadmin':'administrator')+'. Profil penyelenggara bersifat opsional.':'Akun ini memiliki akses '+(superadmin?'superadmin':'administrator')+'. Profil penyelenggara tidak diperlukan.')
+    :'Profil penyelenggara: '+(organizerProfile?.displayName||'')+' · '+(organizerProfile?.city||'Yogyakarta');
+  document.getElementById('newEventButton').hidden=elevated;
+  document.getElementById('organizerEventHeading').hidden=elevated;
+  document.getElementById('organizerEventList').hidden=elevated;
+  const adminButton=document.getElementById('openAdminPanel');
+  adminButton.hidden=!elevated;
+  adminButton.textContent=superadmin?'Buka Panel Superadmin':'Panel verifikasi admin';
   const list=document.getElementById('organizerEventList');list.innerHTML='';
   if(!organizerEvents.length){const empty=document.createElement('p');empty.className='organizer-feedback';empty.textContent='Belum ada acara yang diajukan dari akun ini.';list.appendChild(empty);return;}
   organizerEvents.slice().sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).forEach(item=>{
