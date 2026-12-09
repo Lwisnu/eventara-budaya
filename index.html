@@ -2948,6 +2948,22 @@ body{background:var(--ivory);color:var(--forest)}
   .organizer-dashboard-intro-mark{width:38px;height:38px;flex-basis:38px}
 }
 
+
+/* Organizer avatar upload, persisted through the authenticated profile API. */
+.organizer-dashboard-avatar{position:relative;overflow:visible;isolation:isolate}
+.organizer-dashboard-avatar-initial{position:relative;z-index:1}
+.organizer-dashboard-avatar-image{position:absolute;z-index:2;inset:0;display:block;width:100%;height:100%;border:0;border-radius:50%;object-fit:cover;background:#E5EBDD}
+.organizer-dashboard-avatar-image[hidden],.organizer-dashboard-avatar-initial[hidden]{display:none!important}
+.organizer-avatar-upload-button{
+  position:absolute;z-index:4;right:-3px;bottom:0;display:grid;place-items:center;
+  width:29px;height:29px;padding:0;border:2px solid #FFFCF6;border-radius:50%;
+  background:#0B3028;color:#D8B66F;box-shadow:0 2px 7px rgba(0,0,0,.18);cursor:pointer;
+}
+.organizer-avatar-upload-button svg{width:15px;height:15px}
+.organizer-avatar-upload-button:hover{background:#17483D}
+.organizer-avatar-upload-button:disabled{opacity:.6;cursor:wait}
+@media(max-width:600px){.organizer-avatar-upload-button{right:-4px;bottom:-1px;width:26px;height:26px}.organizer-avatar-upload-button svg{width:13px;height:13px}}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -3334,7 +3350,14 @@ body{background:var(--ivory);color:var(--forest)}
             <div class="organizer-dashboard-profile-batik" aria-hidden="true"></div>
           </div>
           <div class="organizer-dashboard-profile-main">
-            <div class="organizer-dashboard-avatar" id="organizerDashboardAvatar" aria-hidden="true">E</div>
+            <div class="organizer-dashboard-avatar">
+              <span class="organizer-dashboard-avatar-initial" id="organizerDashboardAvatar" aria-hidden="true">E</span>
+              <img class="organizer-dashboard-avatar-image" id="organizerDashboardAvatarImage" alt="Foto profil penyelenggara" hidden>
+              <button type="button" class="organizer-avatar-upload-button" id="organizerAvatarUploadButton" aria-label="Unggah foto profil" title="Unggah foto profil">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+              </button>
+              <input type="file" id="organizerAvatarFile" accept="image/jpeg,image/png,image/webp" hidden>
+            </div>
             <div class="organizer-dashboard-profile-identity">
               <span class="organizer-dashboard-profile-kicker">PROFIL PENYELENGGARA</span>
               <h3 id="organizerDashboardProfileName"></h3>
@@ -4616,6 +4639,66 @@ async function loadOrganizerWorkspace(){
   renderOrganizerDashboard();
   organizerShowView('organizerDashboardView');
 }
+async function compressOrganizerAvatar(file){
+  if(!file)throw new Error('Pilih foto terlebih dahulu.');
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Format foto harus JPG, PNG, atau WEBP.');
+  if(file.size>5*1024*1024)throw new Error('Ukuran foto maksimal 5 MB.');
+  if(typeof createImageBitmap!=='function')throw new Error('Browser ini belum mendukung pemrosesan foto. Perbarui browser lalu coba lagi.');
+  let bitmap;
+  try{bitmap=await createImageBitmap(file);}catch{throw new Error('Foto tidak dapat dibuka. Coba pilih file gambar lain.');}
+  try{
+    const width=bitmap.width,height=bitmap.height,side=Math.min(width,height);
+    if(!width||!height||!side)throw new Error('Dimensi foto tidak valid.');
+    for(const size of [320,256]){
+      const canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;
+      const context=canvas.getContext('2d');
+      if(!context)throw new Error('Browser tidak dapat memproses foto.');
+      context.fillStyle='#F5F0E5';context.fillRect(0,0,size,size);
+      context.drawImage(bitmap,(width-side)/2,(height-side)/2,side,side,0,0,size,size);
+      for(const quality of (size===320?[0.84,0.76,0.68,0.60,0.54]:[0.74,0.64,0.56,0.50])){
+        const dataUrl=canvas.toDataURL('image/jpeg',quality);
+        if(dataUrl.length<=100000)return dataUrl;
+      }
+    }
+    throw new Error('Foto masih terlalu besar setelah diperkecil. Pilih foto lain dengan detail lebih sederhana.');
+  }finally{if(typeof bitmap.close==='function')bitmap.close();}
+}
+document.getElementById('organizerAvatarUploadButton').addEventListener('click',()=>{
+  document.getElementById('organizerAvatarFile').click();
+});
+document.getElementById('organizerAvatarFile').addEventListener('change',async event=>{
+  const file=event.target.files&&event.target.files[0];
+  if(!file)return;
+  const button=document.getElementById('organizerAvatarUploadButton');
+  button.disabled=true;
+  organizerSetMessage('organizerDashboardMessage','Memproses dan menyimpan foto profil…');
+  try{
+    const avatarDataUrl=await compressOrganizerAvatar(file);
+    const profile=organizerProfile||{};
+    const payload={
+      type:profile.type||'individual',
+      displayName:String(profile.displayName||organizerUser?.name||'Penyelenggara').trim(),
+      description:profile.description||'',
+      city:profile.city||'',
+      website:profile.website||'',
+      socialLink:profile.socialLink||'',
+      avatarDataUrl
+    };
+    const result=await organizerApi('/api/organizer/profile',{method:'POST',body:JSON.stringify(payload)});
+    if(!result.profile||result.profile.avatarDataUrl!==avatarDataUrl){
+      throw new Error('Server profil belum mendukung penyimpanan foto. Worker dan migrasi foto profil perlu diterapkan terlebih dahulu.');
+    }
+    organizerProfile={...profile,...result.profile};
+    renderOrganizerDashboard();
+    organizerSetMessage('organizerDashboardMessage','Foto profil berhasil diperbarui.','success');
+  }catch(error){
+    organizerSetMessage('organizerDashboardMessage',error.message||'Foto profil gagal disimpan.','error');
+  }finally{
+    button.disabled=false;
+    event.target.value='';
+  }
+});
+
 function openOrganizerProfileEditor(){
   if(!organizerProfile)return;
   const profile=organizerProfile;
@@ -4681,7 +4764,14 @@ function renderOrganizerDashboard(){
   if(dashboardProfileCard)dashboardProfileCard.hidden=elevated;
   if(activitySection)activitySection.hidden=elevated;
   if(helpSection)helpSection.hidden=elevated;
-  document.getElementById('organizerDashboardAvatar').textContent=initial;
+  const avatarInitial=document.getElementById('organizerDashboardAvatar');
+  const avatarImage=document.getElementById('organizerDashboardAvatarImage');
+  const avatarData=typeof profile.avatarDataUrl==='string'?profile.avatarDataUrl:'';
+  avatarInitial.textContent=initial;
+  avatarInitial.hidden=!!avatarData;
+  avatarImage.hidden=!avatarData;
+  if(avatarData&&avatarImage.src!==avatarData)avatarImage.src=avatarData;
+  avatarImage.onerror=()=>{avatarImage.hidden=true;avatarInitial.hidden=false;};
   document.getElementById('organizerDashboardProfileName').textContent=displayName;
   document.getElementById('organizerDashboardProfileType').textContent=typeLabel;
   document.getElementById('organizerDashboardProfileCity').textContent=city;
