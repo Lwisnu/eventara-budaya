@@ -1799,8 +1799,8 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 }
 
 
-/* Explore culture: editorial article cards, positioned after recommendations. */
-.culture-explore-section {
+/* Jelajah Iven: newest published Eventara submissions. */
+.iven-explore-section {
   width: 100%;
   box-sizing: border-box;
   padding: 14px max(4.5%, calc((100vw - 1320px) / 2 + 36px)) 18px;
@@ -1808,7 +1808,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   color: #173F35;
   border-bottom: 1px solid #E8DFD1;
 }
-.culture-explore-heading {
+.iven-explore-heading {
   position: relative;
   display: flex;
   align-items: center;
@@ -1816,7 +1816,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   gap: 14px;
   min-height: 28px;
 }
-.culture-explore-heading h2 {
+.iven-explore-heading h2 {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -1825,21 +1825,21 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   font: 700 23px/1.1 Georgia, "Times New Roman", serif;
   white-space: nowrap;
 }
-.culture-explore-heading h2 svg {
+.iven-explore-heading h2 svg {
   width: 26px;
   height: 26px;
   flex: 0 0 auto;
 }
-.culture-explore-rule {
+.iven-explore-rule {
   display: block;
   width: clamp(32px, 5vw, 76px);
   height: 1px;
   background: linear-gradient(90deg, transparent, #D9A33D);
 }
-.culture-explore-rule:nth-of-type(2) {
+.iven-explore-rule:nth-of-type(2) {
   background: linear-gradient(90deg, #D9A33D, transparent);
 }
-.culture-explore-all {
+.iven-explore-all {
   position: absolute;
   top: 50%;
   right: 0;
@@ -1853,63 +1853,65 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   text-decoration: none;
   white-space: nowrap;
 }
-.culture-explore-all:hover { color: #9A762F; }
-.culture-explore-all span { font-size: 18px; line-height: .8; }
-.culture-explore-subtitle {
+.iven-explore-all:hover { color: #9A762F; }
+.iven-explore-all span { font-size: 18px; line-height: .8; }
+.iven-explore-subtitle {
   margin: 3px 0 12px;
   color: #68746C;
   text-align: center;
   font-size: 11px;
   line-height: 1.3;
 }
-.culture-explore-grid {
+.iven-explore-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 22px;
   max-width: 1320px;
   margin: 0 auto;
 }
-.culture-article-card {
+.iven-explore-card {
   display: flex;
   align-items: stretch;
   min-width: 0;
-  min-height: 84px;
+  min-height: 86px;
+  padding: 0;
   overflow: hidden;
   border: 1px solid #E5DCCC;
   border-radius: 12px;
   background: #FBF7EF;
   color: #172820;
-  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
   box-shadow: 0 2px 4px rgba(43, 33, 17, .09);
   transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
-.culture-article-card:hover {
+.iven-explore-card:hover {
   transform: translateY(-2px);
   border-color: #D9B879;
   box-shadow: 0 5px 12px rgba(43, 33, 17, .13);
 }
-.culture-article-card:focus-visible {
+.iven-explore-card:focus-visible {
   outline: 3px solid #D9B879;
   outline-offset: 3px;
 }
-.culture-article-image {
+.iven-explore-image {
   position: relative;
   flex: 0 0 38%;
   min-width: 0;
-  min-height: 84px;
+  min-height: 86px;
   overflow: hidden;
   background: #173F35;
 }
-.culture-article-image img {
+.iven-explore-image img {
   display: block;
   width: 100%;
   height: 100%;
-  min-height: 84px;
+  min-height: 86px;
   object-fit: cover;
   transition: transform .25s ease;
 }
-.culture-article-card:hover .culture-article-image img { transform: scale(1.045); }
-.culture-article-copy {
+.iven-explore-card:hover .iven-explore-image img { transform: scale(1.045); }
+.iven-explore-copy {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -1917,9 +1919,9 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   align-items: flex-start;
   min-width: 0;
   gap: 4px;
-  padding: 9px 12px;
+  padding: 8px 12px;
 }
-.culture-article-copy strong {
+.iven-explore-copy strong {
   display: -webkit-box;
   width: 100%;
   overflow: hidden;
@@ -1928,62 +1930,67 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-.culture-article-copy>span:not(.culture-article-read) {
-  display: -webkit-box;
+.iven-explore-category {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: #94713A;
+  font-size: 8px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: .7px;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.iven-explore-meta {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 5px;
   width: 100%;
   overflow: hidden;
   color: #58665D;
-  font-size: 10px;
-  line-height: 1.3;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-.culture-article-read {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 1px;
-  color: #8C6A2F;
   font-size: 9px;
-  font-weight: 700;
-  opacity: 0;
-  transform: translateY(2px);
-  transition: opacity .18s ease, transform .18s ease;
-}
-.culture-article-card:hover .culture-article-read,
-.culture-article-card:focus-visible .culture-article-read {
-  opacity: 1;
-  transform: translateY(0);
-}
-.culture-explore-credits {
-  max-width: 1320px;
-  margin: 7px auto 0;
-  color: #8B918A;
-  font-size: 8px;
   line-height: 1.2;
-  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.iven-explore-meta svg {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  color: #173F35;
+}
+.iven-explore-state {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 18px 12px;
+  border: 1px dashed #D9CCB5;
+  border-radius: 9px;
+  color: #68746C;
+  text-align: center;
+  font-size: 12px;
 }
 @media (min-width: 761px) and (max-width: 1099px) {
-  .culture-explore-section { padding: 22px 28px 20px; }
-  .culture-explore-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .culture-explore-all { right: 1px; }
+  .iven-explore-section { padding: 22px 28px 20px; }
+  .iven-explore-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .iven-explore-all { right: 1px; }
 }
 @media (max-width: 760px) {
-  .culture-explore-section { padding: 22px 18px 24px; }
-  .culture-explore-heading { justify-content: flex-start; gap: 9px; }
-  .culture-explore-heading h2 { font-size: 20px; }
-  .culture-explore-heading h2 svg { width: 23px; height: 23px; }
-  .culture-explore-rule { display: none; }
-  .culture-explore-all { right: 0; font-size: 10px; }
-  .culture-explore-subtitle { margin: 5px 0 12px; text-align: left; }
-  .culture-explore-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .culture-article-card { min-height: 100px; }
-  .culture-article-image, .culture-article-image img { min-height: 100px; }
-  .culture-article-copy { padding: 10px 11px; }
-  .culture-article-copy strong { font-size: 13px; }
-  .culture-article-copy>span:not(.culture-article-read) { font-size: 10px; }
-  .culture-article-read { opacity: 1; transform: none; }
-  .culture-explore-credits { text-align: left; line-height: 1.4; }
+  .iven-explore-section { padding: 22px 18px 24px; }
+  .iven-explore-heading { justify-content: flex-start; gap: 9px; }
+  .iven-explore-heading h2 { font-size: 20px; }
+  .iven-explore-heading h2 svg { width: 23px; height: 23px; }
+  .iven-explore-rule { display: none; }
+  .iven-explore-all { right: 0; font-size: 10px; }
+  .iven-explore-subtitle { margin: 5px 0 12px; text-align: left; }
+  .iven-explore-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .iven-explore-card { min-height: 100px; }
+  .iven-explore-image, .iven-explore-image img { min-height: 100px; }
+  .iven-explore-copy { padding: 10px 11px; }
+  .iven-explore-copy strong { font-size: 13px; }
+  .iven-explore-meta { font-size: 10px; }
 }
 
 </style>
@@ -2056,44 +2063,20 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
     </div>
   </div>
 </section>
-<section class="culture-explore-section" id="jelajahi-budaya" aria-labelledby="cultureExploreTitle">
-  <div class="culture-explore-heading">
-    <span class="culture-explore-rule" aria-hidden="true"></span>
-    <h2 id="cultureExploreTitle">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H12v18H5.5A2.5 2.5 0 0 0 3 23V5.5ZM21 5.5A2.5 2.5 0 0 0 18.5 3H12v18h6.5A2.5 2.5 0 0 1 21 23V5.5Z"/></svg>
-      Jelajahi Budaya
+<section class="iven-explore-section" id="jelajah-iven" aria-labelledby="ivenExploreTitle">
+  <div class="iven-explore-heading">
+    <span class="iven-explore-rule" aria-hidden="true"></span>
+    <h2 id="ivenExploreTitle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v15H4z"/><path d="m4 16 5-5 4 4 3-3 4 4M8 9h.01"/></svg>
+      Jelajah Iven
     </h2>
-    <span class="culture-explore-rule" aria-hidden="true"></span>
-    <a class="culture-explore-all" href="https://budaya.jogjaprov.go.id/" target="_blank" rel="noopener noreferrer">Lihat Semua Artikel <span aria-hidden="true">→</span></a>
+    <span class="iven-explore-rule" aria-hidden="true"></span>
+    <a class="iven-explore-all" href="#agenda">Lihat Semua Iven <span aria-hidden="true">→</span></a>
   </div>
-  <p class="culture-explore-subtitle">Artikel, cerita, dan pengetahuan seputar budaya Yogyakarta.</p>
-  <div class="culture-explore-grid">
-    <a class="culture-article-card" href="https://whc.unesco.org/en/list/1671/" target="_blank" rel="noopener noreferrer" aria-label="Baca tentang Sumbu Kosmologis Yogyakarta di situs UNESCO">
-      <span class="culture-article-image"><img src="https://images.pexels.com/photos/36876607/pexels-photo-36876607.jpeg?cs=srgb&dl=pexels-heru-dharma-2148751843-36876607.jpg&fm=jpg" alt="Candi Prambanan di Yogyakarta" loading="lazy"></span>
-      <span class="culture-article-copy">
-        <strong>Mengapa Yogyakarta Menjadi Kota Budaya?</strong>
-        <span>Menelusuri sumbu filosofi, keraton, dan warisan sejarah yang membentuk identitas Yogyakarta.</span>
-        <span class="culture-article-read">Baca selengkapnya <span aria-hidden="true">↗</span></span>
-      </span>
-    </a>
-    <a class="culture-article-card" href="https://ich.unesco.org/en/RL/batik-indonesian-00170" target="_blank" rel="noopener noreferrer" aria-label="Baca tentang Batik Indonesia di situs UNESCO">
-      <span class="culture-article-image"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Pengrajin_Batik_Tulis.jpg/1280px-Pengrajin_Batik_Tulis.jpg" alt="Perajin batik tulis menggunakan canting di Keraton Yogyakarta" loading="lazy"></span>
-      <span class="culture-article-copy">
-        <strong>Batik, Lebih dari Sekadar Motif</strong>
-        <span>Filosofi, proses, dan makna di balik ragam batik yang diwariskan lintas generasi.</span>
-        <span class="culture-article-read">Baca selengkapnya <span aria-hidden="true">↗</span></span>
-      </span>
-    </a>
-    <a class="culture-article-card" href="https://www.kratonjogja.id/kagungan-dalem/" target="_blank" rel="noopener noreferrer" aria-label="Jelajahi warisan seni budaya Keraton Yogyakarta">
-      <span class="culture-article-image"><img src="https://www.kratonjogja.id/assets/content/ab53c212-9f70-4721-a78d-fb946e9591cb.jpg" alt="Penari tradisional dalam pertunjukan budaya Keraton Yogyakarta" loading="lazy"></span>
-      <span class="culture-article-copy">
-        <strong>Seni Tradisi di Tengah Zaman Digital</strong>
-        <span>Mengenal cara tradisi keraton merawat warisan seni, gamelan, dan pengetahuan budaya.</span>
-        <span class="culture-article-read">Baca selengkapnya <span aria-hidden="true">↗</span></span>
-      </span>
-    </a>
+  <p class="iven-explore-subtitle">Temukan acara budaya yang telah diunggah dan diterbitkan di Eventara.</p>
+  <div class="iven-explore-grid" id="ivenExploreGrid" aria-live="polite">
+    <p class="iven-explore-state">Memuat acara Eventara…</p>
   </div>
-  <p class="culture-explore-credits">Foto: Heru Dharma / Pexels · Danangfirmanto / Wikimedia Commons (CC BY-SA 4.0) · Karaton Ngayogyakarta Hadiningrat.</p>
 </section>
 <main>
 <section class="events-section" id="agenda">
@@ -2610,9 +2593,72 @@ function getFilteredCatalogEvents(){
     return true;
   }).sort((a,b)=>String(a.startDate||'').localeCompare(String(b.startDate||'')));
 }
+function getIvenExploreEvents(){
+  if(!Array.isArray(catalogState.events))return [];
+  return catalogState.events
+    .filter(item=>item&&item.status==='published')
+    .sort((a,b)=>{
+      const dateA=Date.parse(a.publishedAt||a.updatedAt||a.createdAt||'')||0;
+      const dateB=Date.parse(b.publishedAt||b.updatedAt||b.createdAt||'')||0;
+      return dateB-dateA;
+    })
+    .slice(0,3);
+}
+function renderIvenExplore(){
+  const grid=document.getElementById('ivenExploreGrid');
+  if(!grid)return;
+  grid.replaceChildren();
+  if(catalogState.loading){
+    const state=document.createElement('p');state.className='iven-explore-state';
+    state.textContent='Memuat acara Eventara…';grid.appendChild(state);return;
+  }
+  if(catalogState.error){
+    const state=document.createElement('p');state.className='iven-explore-state';
+    state.textContent='Acara Eventara belum dapat dimuat saat ini.';grid.appendChild(state);return;
+  }
+  const events=getIvenExploreEvents();
+  if(!events.length){
+    const state=document.createElement('p');state.className='iven-explore-state';
+    state.textContent='Belum ada acara yang diterbitkan. Acara akan muncul di sini setelah disetujui admin.';
+    grid.appendChild(state);return;
+  }
+  const fragment=document.createDocumentFragment();
+  events.forEach(item=>{
+    const card=document.createElement('button');
+    card.type='button';card.className='iven-explore-card';
+    card.setAttribute('aria-label','Lihat detail '+String(item.title||'acara budaya'));
+    const imageWrap=document.createElement('span');imageWrap.className='iven-explore-image';
+    const image=document.createElement('img');image.loading='lazy';
+    image.src=item.posterUrl||item.posterPath||fallbackEventImage;
+    image.alt='Poster '+String(item.title||'acara budaya');
+    image.onerror=()=>{if(image.src!==fallbackEventImage)image.src=fallbackEventImage;};
+    imageWrap.appendChild(image);
+    const copy=document.createElement('span');copy.className='iven-explore-copy';
+    const category=document.createElement('span');category.className='iven-explore-category';
+    category.textContent=item.category||'Acara budaya';
+    const title=document.createElement('strong');title.textContent=item.title||'Tanpa nama';
+    const date=document.createElement('span');date.className='iven-explore-meta';
+    date.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>';
+    const dateText=document.createElement('span');
+    dateText.textContent=item.startDate===item.endDate||!item.endDate
+      ?formatCatalogDate(item.startDate)
+      :formatCatalogDate(item.startDate)+' – '+formatCatalogDate(item.endDate);
+    date.appendChild(dateText);
+    const location=document.createElement('span');location.className='iven-explore-meta';
+    location.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+    const locationText=document.createElement('span');locationText.textContent=catalogLocation(item)||'Lokasi menyusul';
+    location.appendChild(locationText);
+    copy.append(category,title,date,location);
+    card.append(imageWrap,copy);
+    card.addEventListener('click',()=>openPublicEventDetail(item));
+    fragment.appendChild(card);
+  });
+  grid.appendChild(fragment);
+}
 function renderPublicCatalog(){
   renderUpcomingAgenda();
   renderRecommendations();
+  renderIvenExplore();
   if(!publicEventGrid||!emptyState)return;
   const count=document.getElementById('eventCount');
   const source=document.getElementById('catalogSource');
