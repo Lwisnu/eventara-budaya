@@ -3116,7 +3116,7 @@ body{background:var(--ivory);color:var(--forest)}
 }
 .organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-form-actions .organizer-primary:hover{background:#E5C98E;border-color:#E5C98E}
 .organizer-dialog:has(#organizerEventFormView:not([hidden])) #organizerFormBack{min-height:42px}
-.organizerEventFormView[data-active-step="1"] #organizerFormBack{display:none!important}
+#organizerEventFormView[data-active-step="1"] #organizerFormBack{display:none!important}
 @media(max-width:900px){
   .organizer-dialog:has(#organizerEventFormView:not([hidden])){width:min(900px,calc(100% - 22px));max-height:96dvh}
   .organizer-dialog:has(#organizerEventFormView:not([hidden])) .organizer-dialog-shell{max-height:96dvh}
@@ -3952,7 +3952,7 @@ body{background:var(--ivory);color:var(--forest)}
             <div class="organizer-note">Penyimpanan poster menggunakan tautan Google Drive untuk versi awal tanpa biaya. Surat tanggung jawab belum didukung pada versi ini; jangan membagikan dokumen yang bersifat pribadi melalui tautan publik.</div>
           </div>
           <p id="organizerFormMessage" class="organizer-feedback" role="status"></p>
-          <div class="organizer-form-actions"><button type="button" class="organizer-secondary" id="organizerFormBack">Kembali</button><div><button type="button" class="organizer-secondary" id="organizerStepPrevious" hidden>Sebelumnya</button><button type="button" class="organizer-primary" id="organizerStepNext">Lanjut</button><button type="submit" class="organizer-primary" id="organizerSubmit" hidden>Kirim untuk verifikasi</button></div></div>
+          <div class="organizer-form-actions"><button type="button" class="organizer-secondary" id="organizerFormBack">Kembali</button><div><button type="button" class="organizer-secondary" id="organizerStepPrevious" hidden>Sebelumnya</button><button type="button" class="organizer-primary" id="organizerStepNext">Lanjut <span aria-hidden="true">→</span></button><button type="submit" class="organizer-primary" id="organizerSubmit" hidden>Kirim untuk verifikasi</button></div></div>
         </form>
       </section>
     </div>
