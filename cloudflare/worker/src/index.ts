@@ -35,6 +35,7 @@ type EventRow = {
   cancellation_requested_at: string; cancellation_admin_note: string;
   cancelled_at: string; history_json: string;
   archived_at: string; archived_by: string; archive_note: string; archived_from_status: string;
+  submission_key: string;
 };
 
 type ProfileRow = {
@@ -279,6 +280,7 @@ type EventInput = {
   ticketType?: string; ticketPrice?: string; ticketLink?: string; registrationInfo?: string;
   status?: string; posterUrl?: string; posterName?: string;
   responsibilityLetterName?: string;
+  submissionKey?: string;
 };
 
 async function readBody(request: Request): Promise<Record<string, unknown>> {
@@ -323,6 +325,33 @@ function cleanEvent(input: EventInput) {
   };
 }
 
+
+
+function isValidIsoDate(value: string) {
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00.000Z");
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function submissionValidationError(fields: ReturnType<typeof cleanEvent>, posterPath: string) {
+  if (!fields.category) return "Kategori acara wajib dipilih.";
+  if (!fields.description) return "Deskripsi acara wajib diisi.";
+  if (!fields.cultural_relevance) return "Relevansi budaya wajib diisi.";
+  if (!posterPath) return "Poster Google Drive wajib dilampirkan.";
+  if (!isValidIsoDate(fields.start_date) || !isValidIsoDate(fields.end_date)) {
+    return "Tanggal mulai dan selesai harus menggunakan tanggal yang valid.";
+  }
+  if (fields.end_date < fields.start_date) return "Tanggal selesai tidak boleh sebelum tanggal mulai.";
+  const timePattern = /^(?:[01]\\d|2[0-3]):[0-5]\\d$/;
+  if (fields.start_time && !timePattern.test(fields.start_time)) return "Format waktu mulai tidak valid.";
+  if (fields.end_time && !timePattern.test(fields.end_time)) return "Format waktu selesai tidak valid.";
+  if (fields.start_date === fields.end_date && fields.start_time && fields.end_time && fields.end_time < fields.start_time) {
+    return "Waktu selesai tidak boleh sebelum waktu mulai.";
+  }
+  if (!fields.venue) return "Lokasi atau nama tempat acara wajib diisi.";
+  if (fields.ticket_type === "Berbayar" && !fields.ticket_price) return "Harga tiket wajib diisi untuk acara berbayar.";
+  return "";
+}
 
 function eventValues(record: Record<string, unknown>) {
   const columns = Object.keys(record);
@@ -445,24 +474,46 @@ async function route(request: Request, env: Env): Promise<Response> {
     const status = body.status === "pending" ? "pending" : "draft";
     const posterPath = drivePosterUrl(textValue(body.posterUrl, 1000));
     if (body.posterUrl && !posterPath) return failure("Gunakan tautan berbagi file Google Drive yang valid.", 400);
-    if (status === "pending" && (!posterPath || !fields.start_date || !fields.end_date || !fields.venue || !fields.cultural_relevance)) {
-      return failure("Tautan poster Google Drive, tanggal, lokasi, dan relevansi budaya wajib dilengkapi untuk pengajuan.", 400);
+    if (status === "pending") {
+      const validationError = submissionValidationError(fields, posterPath);
+      if (validationError) return failure(validationError, 400);
+    }
+    const submissionKey = textValue(body.submissionKey, 100);
+    if (submissionKey && !/^[A-Za-z0-9_-]{16,100}$/.test(submissionKey)) {
+      return failure("Kunci pengajuan tidak valid. Muat ulang formulir lalu coba lagi.", 400);
+    }
+    if (submissionKey) {
+      const previous = await env.DB.prepare(
+        "SELECT id, status FROM events WHERE owner_id = ? AND submission_key = ? LIMIT 1"
+      ).bind(user.subject, submissionKey).first<{ id: string; status: string }>();
+      if (previous) return response({ id: previous.id, status: previous.status, duplicate: true });
     }
     const id = "evt_" + crypto.randomUUID().replace(/-/g, "");
     const timestamp = now();
     const ids = await legacyOwnerIds(user, env);
-    await insertEvent(env, {
-      id, legacy_event_id: null, owner_id: user.subject, legacy_owner_id: ids.find(value => value !== user.subject) || null,
-      organizer_name: profile.display_name, ...fields,
-      poster_path: posterPath, poster_name: textValue(body.posterName, 200) || "Poster Google Drive",
-      poster_content_type: posterPath ? "image/*" : "",
-      responsibility_letter_path: "", status, admin_note: "",
-      created_at: timestamp, updated_at: timestamp, published_at: "",
-      cancellation_requested: 0, cancellation_reason: "", cancellation_requested_at: "",
-      cancellation_admin_note: "", cancelled_at: "",
-      history_json: JSON.stringify([{ at: timestamp, action: status === "pending" ? "Pengajuan dikirim" : "Draf dibuat" }]),
-    });
-    return response({ id, status });
+    try {
+      await insertEvent(env, {
+        id, legacy_event_id: null, owner_id: user.subject, legacy_owner_id: ids.find(value => value !== user.subject) || null,
+        organizer_name: profile.display_name, ...fields,
+        poster_path: posterPath, poster_name: textValue(body.posterName, 200) || "Poster Google Drive",
+        poster_content_type: posterPath ? "image/*" : "",
+        responsibility_letter_path: "", status, admin_note: "",
+        created_at: timestamp, updated_at: timestamp, published_at: "",
+        cancellation_requested: 0, cancellation_reason: "", cancellation_requested_at: "",
+        cancellation_admin_note: "", cancelled_at: "",
+        history_json: JSON.stringify([{ at: timestamp, action: status === "pending" ? "Pengajuan dikirim" : "Draf dibuat" }]),
+        submission_key: submissionKey,
+      });
+    } catch (error) {
+      if (submissionKey) {
+        const previous = await env.DB.prepare(
+          "SELECT id, status FROM events WHERE owner_id = ? AND submission_key = ? LIMIT 1"
+        ).bind(user.subject, submissionKey).first<{ id: string; status: string }>();
+        if (previous) return response({ id: previous.id, status: previous.status, duplicate: true });
+      }
+      throw error;
+    }
+    return response({ id, status, duplicate: false });
   }
 
   const organizerEventMatch = path.match(/^\/api\/organizer\/events\/([^/]+)$/);
@@ -471,6 +522,9 @@ async function route(request: Request, env: Env): Promise<Response> {
     const id = decodeURIComponent(organizerEventMatch[1]);
     const existing = await findEvent(env, id);
     if (!existing || !(await isOwner(user, env, existing))) return failure("Acara tidak ditemukan pada akun ini.", 404);
+    if (["archived", "cancelled", "rejected"].includes(existing.status)) {
+      return failure("Acara dengan status ini tidak dapat diubah oleh penyelenggara. Hubungi administrator bila diperlukan.", 409);
+    }
     const body = await readBody(request) as EventInput;
     const profile = await allProfilesFor(user, env);
     if (!profile) return failure("Profil penyelenggara tidak ditemukan.", 400);
@@ -483,12 +537,22 @@ async function route(request: Request, env: Env): Promise<Response> {
     }
     const posterPath = submittedPosterPath || existing.poster_path || "";
     const timestamp = now();
-    const status = existing.status === "published" ? "published"
+    const resubmittingPublished = existing.status === "published";
+    const status = resubmittingPublished ? "pending"
       : body.status === "pending" ? "pending"
       : existing.status === "revision" ? "revision"
       : body.status === "draft" ? "draft" : existing.status;
+    if (status === "pending") {
+      const validationError = submissionValidationError(fields, submittedPosterPath || existing.poster_path);
+      if (validationError) return failure(validationError, 400);
+    }
     const history = eventHistory(existing);
-    history.push({ at: timestamp, action: existing.status === "published" ? "Acara terbit diperbarui" : status === "pending" ? "Pengajuan dikirim ulang" : "Draf diperbarui" });
+    history.push({
+      at: timestamp,
+      action: resubmittingPublished
+        ? "Perubahan acara terbit diajukan untuk verifikasi ulang"
+        : status === "pending" ? "Pengajuan dikirim ulang" : "Draf diperbarui",
+    });
     const ids = await legacyOwnerIds(user, env);
     const ok = await updateEvent(env, existing.id, {
       ...fields, owner_id: user.subject, legacy_owner_id: existing.legacy_owner_id || (existing.owner_id !== user.subject ? existing.owner_id : ids.find(value => value !== user.subject) || null),
@@ -496,7 +560,9 @@ async function route(request: Request, env: Env): Promise<Response> {
       poster_name: submittedPosterPath ? (textValue(body.posterName, 200) || "Poster Google Drive") : existing.poster_name,
       poster_content_type: submittedPosterPath ? "image/*" : existing.poster_content_type,
       responsibility_letter_path: existing.responsibility_letter_path || "",
-      status, admin_note: status === "pending" && existing.status === "revision" ? "" : existing.admin_note,
+      status, admin_note: resubmittingPublished
+        ? "Perubahan acara menunggu verifikasi ulang administrator."
+        : status === "pending" && existing.status === "revision" ? "" : existing.admin_note,
       updated_at: timestamp, history_json: JSON.stringify(history.slice(-40)),
     });
     if (!ok) return failure("Perubahan acara gagal disimpan.", 500);
