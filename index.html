@@ -2612,6 +2612,150 @@ body{background:var(--ivory);color:var(--forest)}
   .detail-ticket-badge{font-size:9px}
 }
 
+
+/* Organizer profile: cultural editorial split-screen, isolated to the first profile-creation view. */
+.organizer-dialog:has(#organizerProfileView:not([hidden])){
+  width:min(1180px,calc(100% - 40px));max-width:1180px;max-height:92vh;
+  overflow:hidden;border:1px solid #D8CBB3;border-radius:16px;background:#F5F0E5;
+}
+.organizer-dialog:has(#organizerProfileView:not([hidden])) .organizer-dialog-shell{
+  display:flex;flex-direction:column;min-height:0;max-height:92vh;
+}
+.organizer-dialog:has(#organizerProfileView:not([hidden])) .organizer-dialog-header{
+  position:relative;top:auto;z-index:10;flex:0 0 auto;min-height:74px;
+  padding:10px 28px;background:#0B3028;border-bottom:1px solid #31564B;
+}
+.organizer-dialog:has(#organizerProfileView:not([hidden])) .organizer-dialog-body{
+  flex:1 1 auto;min-height:0;max-height:calc(92vh - 74px);
+  padding:0!important;overflow-x:hidden;overflow-y:auto;
+  background:#F5F0E5;
+}
+.organizer-profile-view{width:100%;min-width:0;margin:0;padding:0!important;background:#F5F0E5}
+.organizer-profile-layout{display:grid;grid-template-columns:minmax(300px,40%) minmax(0,60%);min-height:650px}
+.organizer-profile-brand-panel{
+  position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;
+  min-width:0;overflow:hidden;padding:35px clamp(24px,3.1vw,44px) 30px;
+  background:linear-gradient(155deg,#17483D 0%,#0B3028 58%,#08271F 100%);color:#F5F0E5;
+}
+.organizer-profile-brand-panel:before{
+  content:"";position:absolute;z-index:-1;inset:auto -80px -110px auto;width:330px;height:330px;
+  border:1px solid rgba(216,182,111,.17);border-radius:50%;box-shadow:0 0 0 24px rgba(216,182,111,.035),0 0 0 54px rgba(216,182,111,.025);
+}
+.organizer-profile-brand{display:flex;align-items:center;gap:11px;margin:0 0 42px;font:600 23px/1 Georgia,serif;color:#F5F0E5}
+.organizer-profile-brand img{display:block;width:48px;height:48px;object-fit:contain}
+.organizer-profile-brand b{color:#D8B66F;font-weight:600}
+.organizer-profile-kicker{margin:0 0 13px;color:#D8B66F;font-size:9px;font-weight:800;letter-spacing:2px}
+.organizer-profile-brand-panel h2{
+  max-width:440px;margin:0;color:#F5F0E5;
+  font:600 clamp(30px,3.05vw,43px)/1.08 Oswald,'Arial Narrow',sans-serif;
+  letter-spacing:-.2px;text-transform:uppercase;
+}
+.organizer-profile-brand-panel h2 span{color:#D8B66F}
+.organizer-profile-intro{max-width:440px;margin:15px 0 22px;color:#C6D3C9;font-size:13px;line-height:1.8}
+.organizer-profile-cultural-visual{
+  position:relative;width:100%;margin:auto 0 18px;aspect-ratio:16/9;min-height:150px;
+  overflow:hidden;border:1px solid rgba(216,182,111,.45);border-radius:9px;
+  background:#17483D;box-shadow:0 12px 30px rgba(0,0,0,.22);
+}
+.organizer-profile-cultural-visual:after{
+  content:"";position:absolute;inset:35% 0 0;
+  background:linear-gradient(0deg,rgba(5,28,22,.86),transparent);
+}
+.organizer-profile-cultural-visual img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.organizer-profile-cultural-visual figcaption{
+  position:absolute;z-index:1;left:14px;right:14px;bottom:12px;
+  color:#F5F0E5;font-size:10px;line-height:1.4;letter-spacing:.2px;
+}
+.organizer-profile-slogan{margin:0;color:#F5F0E5;font:600 17px/1.3 Georgia,serif;letter-spacing:.1px}
+.organizer-profile-slogan span{color:#D8B66F}
+.organizer-profile-ornament{
+  position:absolute;top:22%;right:-35px;width:115px;height:180px;opacity:.16;pointer-events:none;
+  background:url('./public/resources/eventara-batik-ornament.svg') center/contain no-repeat;
+}
+.organizer-profile-form-panel{min-width:0;padding:36px clamp(25px,3.2vw,46px) 31px;background:#F5F0E5;color:#173F35}
+.organizer-profile-form-header{margin:0 0 27px}
+.organizer-profile-form-header .eyebrow{margin:0 0 9px;color:#94713A;font-size:9px;letter-spacing:1.9px}
+.organizer-profile-form-header h2{
+  margin:0 0 9px;color:#173F35;font:600 clamp(28px,3vw,39px)/1.08 Oswald,'Arial Narrow',sans-serif;
+  text-transform:uppercase;letter-spacing:-.25px;
+}
+.organizer-profile-form-header .organizer-lead{max-width:610px;margin:0;color:#68746C;font-size:12px;line-height:1.7}
+.organizer-profile-form{display:grid;gap:0}
+.organizer-profile-group{min-width:0;margin:0;padding:0 0 20px;border:0;border-bottom:1px solid #D8CBB3}
+.organizer-profile-group+.organizer-profile-group{padding-top:20px}
+.organizer-profile-group h3{
+  display:flex;align-items:center;gap:9px;margin:0 0 14px;color:#173F35;
+  font:700 12px/1.3 'DM Sans',sans-serif;letter-spacing:.15px;
+}
+.organizer-profile-group-icon{display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;border:1px solid #D8CBB3;border-radius:7px;background:#EAE3D5;color:#94713A}
+.organizer-profile-group-icon svg{display:block;width:16px;height:16px}
+.organizer-profile-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+.organizer-profile-fields-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.organizer-profile-form label{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 8px;
+  min-width:0;color:#344C40;font-size:11px;font-weight:700;line-height:1.4;
+}
+.organizer-profile-form label input,.organizer-profile-form label select,.organizer-profile-form label textarea{
+  grid-column:1/-1;width:100%;min-width:0;min-height:43px;padding:11px 12px;
+  border:1px solid #D8CBB3;border-radius:7px;background:#FFFCF6;color:#19382F;
+  font:400 12px/1.45 'DM Sans',sans-serif;outline:none;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.organizer-profile-form label textarea{min-height:92px;resize:vertical;line-height:1.65}
+.organizer-profile-form label input::placeholder,.organizer-profile-form label textarea::placeholder{color:#92958B}
+.organizer-profile-form label input:focus,.organizer-profile-form label select:focus,.organizer-profile-form label textarea:focus{
+  border-color:#B58D4B;background:#fff;box-shadow:0 0 0 3px rgba(216,182,111,.2);
+}
+.profile-field-tag{
+  justify-self:end;padding:3px 6px;border:1px solid #D8CBB3;border-radius:4px;
+  color:#7B806F;font-size:8px;font-weight:800;letter-spacing:.5px;
+}
+.profile-field-tag.required{border-color:#D8B66F;background:#F1E7D2;color:#8A652C}
+.organizer-profile-submit-area{padding-top:19px}
+.organizer-profile-submit-area .organizer-feedback{min-height:0;margin:0 0 7px;font-size:11px}
+.organizer-profile-submit-area .organizer-feedback:empty{display:none}
+.organizer-profile-submit-area .organizer-primary{
+  width:100%;min-height:47px;justify-content:center;gap:12px;
+  border:1px solid #D8B66F;border-radius:7px;background:#D8B66F;color:#0B3028;
+  font-size:12px;font-weight:800;box-shadow:0 4px 10px rgba(75,55,19,.10);
+}
+.organizer-profile-submit-area .organizer-primary:hover{background:#E5C98E;border-color:#E5C98E}
+.organizer-profile-submit-area .organizer-primary:disabled{opacity:.65;cursor:wait}
+.organizer-profile-submit-area .organizer-primary span{font-size:17px;line-height:1}
+.organizer-profile-footnote{margin:11px 0 0;color:#7B8276;font-size:10px;line-height:1.5;text-align:center}
+@media(max-width:900px){
+  .organizer-dialog:has(#organizerProfileView:not([hidden])){width:min(760px,calc(100% - 24px));max-height:94dvh}
+  .organizer-dialog:has(#organizerProfileView:not([hidden])) .organizer-dialog-shell{max-height:94dvh}
+  .organizer-dialog:has(#organizerProfileView:not([hidden])) .organizer-dialog-body{max-height:calc(94dvh - 68px)}
+  .organizer-profile-layout{grid-template-columns:minmax(0,1fr);min-height:0}
+  .organizer-profile-brand-panel{padding:25px 25px 22px}
+  .organizer-profile-brand{margin-bottom:24px;font-size:21px}
+  .organizer-profile-brand-panel h2{max-width:620px;font-size:clamp(29px,5vw,38px)}
+  .organizer-profile-intro{max-width:620px;margin:11px 0 17px}
+  .organizer-profile-cultural-visual{width:min(100%,520px);aspect-ratio:16/7;min-height:125px;margin:0 0 14px}
+  .organizer-profile-slogan{font-size:15px}
+  .organizer-profile-form-panel{padding:27px 25px 26px}
+}
+@media(max-width:600px){
+  .organizer-dialog:has(#organizerProfileView:not([hidden])){width:calc(100% - 14px);max-height:95dvh;border-radius:12px}
+  .organizer-dialog:has(#organizerProfileView:not([hidden])) .organizer-dialog-header{min-height:60px;padding:8px 12px}
+  .organizer-dialog:has(#organizerProfileView:not([hidden])) .organizer-dialog-header .brand{font-size:16px}
+  .organizer-dialog:has(#organizerProfileView:not([hidden])) .organizer-dialog-header .brand-logo{width:36px;height:36px}
+  .organizer-dialog:has(#organizerProfileView:not([hidden])) .organizer-dialog-body{max-height:calc(95dvh - 60px)}
+  .organizer-profile-brand-panel{padding:22px 18px 19px}
+  .organizer-profile-brand{gap:8px;margin-bottom:19px;font-size:19px}
+  .organizer-profile-brand img{width:40px;height:40px}
+  .organizer-profile-brand-panel h2{font-size:29px}
+  .organizer-profile-intro{font-size:12px;line-height:1.65}
+  .organizer-profile-cultural-visual{aspect-ratio:16/8;min-height:110px}
+  .organizer-profile-form-panel{padding:23px 18px 22px}
+  .organizer-profile-form-header{margin-bottom:21px}
+  .organizer-profile-form-header h2{font-size:29px}
+  .organizer-profile-fields-two{grid-template-columns:minmax(0,1fr)}
+  .organizer-profile-group{padding-bottom:17px}
+  .organizer-profile-group+.organizer-profile-group{padding-top:17px}
+  .organizer-profile-submit-area .organizer-primary{min-height:48px}
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -2896,18 +3040,87 @@ body{background:var(--ivory);color:var(--forest)}
         </div>
         <footer class="organizer-auth-footer"><span>EVENTARA BUDAYA</span><span>Ruang untuk merayakan budaya.</span></footer>
       </section>
-      <section id="organizerProfileView" class="organizer-view" hidden>
-        <p class="eyebrow">IDENTITAS PENYELENGGARA</p><h2>Buat profil penyelenggara</h2>
-        <p class="organizer-lead">Satu akun menggunakan satu identitas penyelenggara. Individu maupun komunitas, sanggar, dan organisasi dapat mengajukan acara.</p>
-        <form id="organizerProfileForm" class="organizer-form">
-          <label>Jenis penyelenggara<select id="profileType"><option value="individual">Individu</option><option value="organization">Organisasi / komunitas / sanggar</option></select></label>
-          <label>Nama tampilan penyelenggara *<input id="profileDisplayName" required maxlength="120" placeholder="Nama pribadi atau nama komunitas"></label>
-          <label>Deskripsi singkat<textarea id="profileDescription" rows="3" maxlength="1200" placeholder="Ceritakan kegiatan dan fokus budaya penyelenggara."></textarea></label>
-          <label>Kota / wilayah<input id="profileCity" value="Yogyakarta" maxlength="120"></label>
-          <div class="organizer-two-fields"><label>Situs web (opsional)<input id="profileWebsite" type="url" placeholder="https://"></label><label>Media sosial (opsional)<input id="profileSocial" type="url" placeholder="https://instagram.com/..."></label></div>
-          <p class="organizer-feedback" id="profileMessage" role="status"></p>
-          <button class="organizer-primary" type="submit" id="saveProfileButton">Simpan profil</button>
-        </form>
+      <section id="organizerProfileView" class="organizer-view organizer-profile-view" hidden>
+        <div class="organizer-profile-layout">
+          <aside class="organizer-profile-brand-panel">
+            <div class="organizer-profile-brand">
+              <img src="https://raw.githubusercontent.com/Lwisnu/eventara-budaya/main/public/resources/eventara-logo.png" alt="">
+              <span>Eventara <b>Budaya</b></span>
+            </div>
+            <p class="organizer-profile-kicker">IDENTITAS PENYELENGGARA</p>
+            <h2>Bangun Identitas Budaya <span>Bersama Eventara.</span></h2>
+            <p class="organizer-profile-intro">Kenalkan dirimu, komunitas, atau organisasimu kepada masyarakat dan pengunjung melalui Eventara Budaya.</p>
+            <figure class="organizer-profile-cultural-visual">
+              <img src="./public/resources/organizer-wayang-banner-v2.webp" alt="Ilustrasi visual budaya wayang untuk Eventara Budaya" loading="lazy">
+              <figcaption>Ruang bagi cerita, tradisi, dan kegiatan budaya.</figcaption>
+            </figure>
+            <p class="organizer-profile-slogan">Temukan Cerita, <span>Rayakan Budaya.</span></p>
+            <div class="organizer-profile-ornament" aria-hidden="true"></div>
+          </aside>
+
+          <div class="organizer-profile-form-panel">
+            <header class="organizer-profile-form-header">
+              <p class="eyebrow">MULAI BERSAMA EVENTARA</p>
+              <h2>Buat Profil Penyelenggara</h2>
+              <p class="organizer-lead">Lengkapi identitas penyelenggara untuk memudahkan pengelolaan dan pengajuan acara di Eventara.</p>
+            </header>
+
+            <form id="organizerProfileForm" class="organizer-form organizer-profile-form">
+              <section class="organizer-profile-group" aria-labelledby="profileIdentityTitle">
+                <h3 id="profileIdentityTitle">
+                  <span class="organizer-profile-group-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span>
+                  A. Identitas Penyelenggara
+                </h3>
+                <div class="organizer-profile-fields organizer-profile-fields-two">
+                  <label>Jenis penyelenggara
+                    <select id="profileType"><option value="individual">Individu</option><option value="organization">Organisasi / komunitas / sanggar</option></select>
+                  </label>
+                  <label>Nama tampilan penyelenggara <span class="profile-field-tag required">WAJIB</span>
+                    <input id="profileDisplayName" required maxlength="120" placeholder="Nama pribadi atau nama komunitas">
+                  </label>
+                </div>
+              </section>
+
+              <section class="organizer-profile-group" aria-labelledby="profileAboutTitle">
+                <h3 id="profileAboutTitle">
+                  <span class="organizer-profile-group-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M8 7h8M8 11h8"/></svg></span>
+                  B. Profil Penyelenggara
+                </h3>
+                <div class="organizer-profile-fields">
+                  <label>Deskripsi singkat
+                    <textarea id="profileDescription" rows="3" maxlength="1200" placeholder="Ceritakan kegiatan dan fokus budaya penyelenggara."></textarea>
+                  </label>
+                  <label>Kota / wilayah
+                    <input id="profileCity" value="Yogyakarta" maxlength="120" placeholder="Contoh: Yogyakarta">
+                  </label>
+                </div>
+              </section>
+
+              <section class="organizer-profile-group" aria-labelledby="profileContactTitle">
+                <h3 id="profileContactTitle">
+                  <span class="organizer-profile-group-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/></svg></span>
+                  C. Kontak Digital
+                </h3>
+                <div class="organizer-profile-fields organizer-profile-fields-two">
+                  <label>Situs web <span class="profile-field-tag">OPSIONAL</span>
+                    <input id="profileWebsite" type="url" placeholder="https://">
+                  </label>
+                  <label>Media sosial <span class="profile-field-tag">OPSIONAL</span>
+                    <input id="profileSocial" type="url" placeholder="https://instagram.com/...">
+                  </label>
+                </div>
+              </section>
+
+              <div class="organizer-profile-submit-area">
+                <p class="organizer-feedback" id="profileMessage" role="status"></p>
+                <button class="organizer-primary" type="submit" id="saveProfileButton">
+                  Simpan profil <span aria-hidden="true">→</span>
+                </button>
+                <p class="organizer-profile-footnote">Satu akun menggunakan satu identitas penyelenggara. Individu, komunitas, sanggar, dan organisasi dapat mengajukan acara.</p>
+              </div>
+            </form>
+          </div>
+        </div>
       </section>
       <section id="organizerDashboardView" class="organizer-view" hidden>
         <p class="eyebrow" id="organizerDashboardEyebrow">DASHBOARD PENYELENGGARA</p><h2 id="organizerWelcome">Pengajuan acara</h2>
