@@ -82,6 +82,30 @@ async function writeAdminAudit(ctx: AccessContext, action: string, target?: stri
   }]);
   if (!saved) throw new Error('Audit log gagal disimpan.');
 }
+function isValidEventSchedule(fields: { startDate: string; endDate: string; startTime: string; endTime: string }) {
+  const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+  const timePattern = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/;
+  if (!datePattern.test(fields.startDate) || !datePattern.test(fields.endDate) || !timePattern.test(fields.endTime)) return false;
+  if (fields.endDate < fields.startDate) return false;
+  if (fields.endDate === fields.startDate && fields.startTime && timePattern.test(fields.startTime) && fields.endTime < fields.startTime) return false;
+  return true;
+}
+function eventEndTimestampJakarta(item: Record<string, unknown>): number | null {
+  const dateValue = String(item.endDate || item.startDate || '').trim();
+  const timeValue = String(item.endTime || '').trim();
+  const dateMatch = dateValue.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const timeMatch = timeValue.match(/^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/);
+  if (!dateMatch || !timeMatch) return null;
+  const year = Number(dateMatch[1]), month = Number(dateMatch[2]), day = Number(dateMatch[3]);
+  const hour = Number(timeMatch[1]), minute = Number(timeMatch[2]), second = Number(timeMatch[3] || 0);
+  const check = new Date(Date.UTC(year, month - 1, day));
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) return null;
+  return Date.UTC(year, month - 1, day, hour, minute, second) - (7 * 60 * 60 * 1000);
+}
+function isEventCompletedAtJakarta(item: Record<string, unknown>, reference = new Date()): boolean {
+  const endTimestamp = eventEndTimestampJakarta(item);
+  return endTimestamp !== null && endTimestamp <= reference.getTime();
+}
 function cleanEvent(input: EventInput) {
   return {
     title: String(input.title || '').trim(),
@@ -164,7 +188,8 @@ export const handler = router({
       if (!profile) return error('Lengkapi profil penyelenggara sebelum mengajukan acara.', 400);
       const fields = cleanEvent(input);
       if (!fields.title) return error('Nama acara wajib diisi.', 400);
-      if (input.status === 'pending' && (!input.posterBase64 || !fields.startDate || !fields.endDate || !fields.venue || !fields.culturalRelevance)) return error('Poster, tanggal, lokasi, dan relevansi budaya wajib dilengkapi untuk pengajuan.', 400);
+      if (input.status === 'pending' && (!input.posterBase64 || !fields.startDate || !fields.endDate || !fields.endTime || !fields.venue || !fields.culturalRelevance)) return error('Poster, tanggal, jam selesai, lokasi, dan relevansi budaya wajib dilengkapi untuk pengajuan.', 400);
+      if (input.status === 'pending' && !isValidEventSchedule(fields)) return error('Tanggal dan jam selesai acara tidak valid. Pastikan waktu selesai tidak lebih awal daripada waktu mulai.', 400);
       const id = 'evt_' + crypto.randomUUID().replace(/-/g, '');
       let posterPath = '';
       if (input.posterBase64 && input.posterContentType && ['image/jpeg', 'image/png', 'application/pdf'].includes(input.posterContentType)) {
@@ -205,7 +230,8 @@ export const handler = router({
       if (!profile) return error('Profil penyelenggara tidak ditemukan.', 400);
       const fields = cleanEvent(input);
       if (!fields.title) return error('Nama acara wajib diisi.', 400);
-      if (input.status === 'pending' && (!fields.startDate || !fields.endDate || !fields.venue || !fields.culturalRelevance || (!(input.posterBase64) && !existing.posterPath))) return error('Poster, tanggal, lokasi, dan relevansi budaya wajib dilengkapi untuk pengajuan.', 400);
+      if (input.status === 'pending' && (!fields.startDate || !fields.endDate || !fields.endTime || !fields.venue || !fields.culturalRelevance || (!(input.posterBase64) && !existing.posterPath))) return error('Poster, tanggal, jam selesai, lokasi, dan relevansi budaya wajib dilengkapi untuk pengajuan.', 400);
+      if (input.status === 'pending' && !isValidEventSchedule(fields)) return error('Tanggal dan jam selesai acara tidak valid. Pastikan waktu selesai tidak lebih awal daripada waktu mulai.', 400);
       let posterPath = String(existing.posterPath || '');
       if (input.posterBase64 && input.posterContentType && ['image/jpeg', 'image/png', 'application/pdf'].includes(input.posterContentType)) {
         posterPath = 'event-posters/' + safe(user.userId) + '/' + id + '/' + safe(input.posterName || 'poster');
@@ -236,19 +262,17 @@ export const handler = router({
 
   'GET /api/public/events': [
     async () => {
-      const today = jakartaToday();
       const all = await getAllEvents();
-      const published = all.filter(item => item.status === 'published' && (!String(item.endDate || '') || String(item.endDate) >= today));
+      const published = all.filter(item => item.status === 'published');
       return json({ events: await recordsWithPosterUrls(published as Array<Record<string, unknown> & { posterPath?: string; posterUrl?: string }>) });
     },
   ],
 
   'GET /api/public/events/archive': [
     async () => {
-      const today = jakartaToday();
       const all = await getAllEvents();
-      const archived = all.filter(item => item.status === 'cancelled' || (item.status === 'published' && Boolean(String(item.endDate || '')) && String(item.endDate) < today))
-        .sort((a, b) => String(b.endDate || '').localeCompare(String(a.endDate || '')));
+      const archived = all.filter(item => item.status === 'cancelled' || (item.status === 'published' && isEventCompletedAtJakarta(item)))
+        .sort((a, b) => String(b.endDate || '').localeCompare(String(a.endDate || '')) || String(b.endTime || '').localeCompare(String(a.endTime || '')));
       return json({ events: await recordsWithPosterUrls(archived as Array<Record<string, unknown> & { posterPath?: string; posterUrl?: string }>) });
     },
   ],
