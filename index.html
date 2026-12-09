@@ -2448,6 +2448,48 @@ body{background:var(--ivory);color:var(--forest)}
 }
 .iven-explore-card.is-completed .iven-explore-image img{filter:saturate(.78)}
 
+
+/* Independent completed-events archive, directly below Jelajah Event. */
+.completed-events-section{
+  width:100%;box-sizing:border-box;padding:42px max(4.5%,calc((100vw - 1320px)/2 + 36px)) 48px;
+  background:#F8F4ED;color:#173F35;border-top:1px solid #E5DCCC;border-bottom:1px solid #E8DFD1;
+}
+.completed-events-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;max-width:1320px;margin:0 auto 22px}
+.completed-events-heading>div{min-width:0}
+.completed-events-eyebrow{margin:0 0 8px;color:#94713A;font-size:9px;font-weight:800;letter-spacing:1.8px}
+.completed-events-heading h2{margin:0;color:#173F35;font:700 clamp(28px,3.2vw,38px)/1.08 Georgia,"Times New Roman",serif}
+.completed-events-heading h2 span{color:#B58D4B}
+.completed-events-heading>div>p:last-child{margin:8px 0 0;color:#68746C;font-size:12px;line-height:1.6}
+.completed-events-count{flex:0 0 auto;padding:8px 11px;border:1px solid #D9C9AA;border-radius:5px;color:#816332;font-size:10px;font-weight:700;letter-spacing:.4px}
+.completed-events-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:18px;max-width:1320px;margin:0 auto}
+.completed-event-card{display:flex;min-width:0;flex-direction:column;overflow:hidden;padding:0;border:1px solid #E5DCCC;border-radius:10px;background:#FBF7EF;color:#173F35;text-align:left;cursor:pointer;box-shadow:0 2px 5px rgba(43,33,17,.07);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.completed-event-card:hover{transform:translateY(-2px);border-color:#D9B879;box-shadow:0 5px 13px rgba(43,33,17,.12)}
+.completed-event-card:focus-visible{outline:3px solid #D9B879;outline-offset:3px}
+.completed-event-image{position:relative;display:block;width:100%;height:174px;overflow:hidden;background:#173F35}
+.completed-event-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
+.completed-event-card:hover .completed-event-image img{transform:scale(1.04)}
+.completed-event-badge{position:absolute;top:11px;right:11px;padding:6px 9px;border-radius:4px;background:#173F35;color:#F8F4ED;font-size:9px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+.completed-event-copy{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:7px;padding:14px 15px 16px}
+.completed-event-category{max-width:100%;overflow:hidden;color:#94713A;font-size:8px;font-weight:800;letter-spacing:.8px;text-overflow:ellipsis;text-transform:uppercase;white-space:nowrap}
+.completed-event-copy strong{display:-webkit-box;width:100%;overflow:hidden;color:#173F35;font-size:15px;line-height:1.3;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.completed-event-meta{display:flex;align-items:flex-start;gap:7px;width:100%;margin:0;color:#68746C;font-size:10px;line-height:1.45}
+.completed-event-meta svg{width:14px;height:14px;flex:0 0 14px;color:#173F35}
+.completed-events-state{grid-column:1/-1;margin:0;padding:25px 16px;border:1px dashed #D9CCB5;border-radius:9px;color:#68746C;text-align:center;font-size:12px}
+.completed-events-actions{display:flex;justify-content:center;margin:24px auto 0}
+.completed-events-toggle{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:42px;padding:10px 17px;border:1px solid #173F35;border-radius:5px;background:#173F35;color:#F8F4ED;font-size:11px;font-weight:700;cursor:pointer;transition:background .16s ease,border-color .16s ease}
+.completed-events-toggle:hover{border-color:#A98340;background:#A98340}
+.completed-events-toggle[hidden]{display:none!important}
+.completed-events-pagination{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;max-width:1320px;margin:20px auto 0;padding-top:13px;border-top:1px solid #E8DFD1}
+.completed-events-pagination[hidden]{display:none!important}
+.completed-events-page-status{margin:0;color:#68746C;font-size:11px}
+.completed-events-page-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
+.completed-events-page-button{min-width:33px;height:33px;padding:0 10px;border:1px solid #DED4C2;border-radius:7px;background:#FFFCF6;color:#173F35;font:600 11px/1 'DM Sans',sans-serif;cursor:pointer}
+.completed-events-page-button:hover:not(:disabled){border-color:#C9A45A;background:#F2E8D5}
+.completed-events-page-button[aria-current="page"]{border-color:#173F35;background:#173F35;color:#F8F4ED}
+.completed-events-page-button:disabled{opacity:.42;cursor:not-allowed}
+@media(max-width:900px){.completed-events-section{padding-right:28px;padding-left:28px}.completed-events-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+@media(max-width:600px){.completed-events-section{padding:30px 18px 34px}.completed-events-heading{align-items:flex-start;gap:12px}.completed-events-heading h2{font-size:27px}.completed-events-heading>div>p:last-child{font-size:11px}.completed-events-count{padding:7px 8px;font-size:9px}.completed-events-grid{grid-template-columns:minmax(0,1fr);gap:11px}.completed-event-card{display:grid;grid-template-columns:38% minmax(0,1fr);min-height:112px}.completed-event-image{height:100%;min-height:112px}.completed-event-copy{justify-content:center;gap:5px;padding:10px 11px}.completed-event-copy strong{font-size:13px}.completed-event-meta{font-size:9px}.completed-events-pagination{align-items:flex-start;flex-direction:column}}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -2536,6 +2578,26 @@ body{background:var(--ivory);color:var(--forest)}
   <nav class="iven-explore-pagination" id="ivenExplorePagination" aria-label="Halaman Jelajah Event" hidden>
     <p class="iven-explore-page-status" id="ivenExplorePageStatus"></p>
     <div class="iven-explore-page-controls" id="ivenExplorePageControls"></div>
+  </nav>
+</section>
+<section class="completed-events-section" id="acara-selesai" aria-labelledby="completedEventsTitle">
+  <div class="completed-events-heading">
+    <div>
+      <p class="completed-events-eyebrow">ARSIP AGENDA BUDAYA</p>
+      <h2 id="completedEventsTitle">Acara <span>Selesai</span></h2>
+      <p>Telusuri kembali acara budaya yang telah berlangsung di Yogyakarta.</p>
+    </div>
+    <span class="completed-events-count" id="completedEventsCount"></span>
+  </div>
+  <div class="completed-events-grid" id="completedEventsGrid" aria-live="polite">
+    <p class="completed-events-state">Memuat arsip acara…</p>
+  </div>
+  <div class="completed-events-actions">
+    <button class="completed-events-toggle" id="completedEventsToggle" type="button" hidden>Lihat Semua Acara Selesai <span aria-hidden="true">→</span></button>
+  </div>
+  <nav class="completed-events-pagination" id="completedEventsPagination" aria-label="Halaman Acara Selesai" hidden>
+    <p class="completed-events-page-status" id="completedEventsPageStatus"></p>
+    <div class="completed-events-page-controls" id="completedEventsPageControls"></div>
   </nav>
 </section>
 <main>
@@ -3102,10 +3164,14 @@ function getFilteredCatalogEvents(){
 }
 const IVEN_EXPLORE_PAGE_SIZE=9;
 let ivenExplorePage=1;
+const COMPLETED_EVENTS_PREVIEW_SIZE=3;
+const COMPLETED_EVENTS_PAGE_SIZE=9;
+let completedEventsExpanded=false;
+let completedEventsPage=1;
 function getIvenExploreEvents(){
   if(!Array.isArray(catalogState.events))return [];
   return getFilteredCatalogEvents()
-    .filter(item=>item&&item.status==='published')
+    .filter(item=>item&&item.status==='published'&&!isCatalogEventCompleted(item))
     .sort((a,b)=>{
       const dateA=Date.parse(a.publishedAt||a.updatedAt||a.createdAt||'')||0;
       const dateB=Date.parse(b.publishedAt||b.updatedAt||b.createdAt||'')||0;
@@ -3224,10 +3290,117 @@ function renderIvenExplore(){
   grid.appendChild(fragment);
   renderIvenExplorePagination(events.length,totalPages);
 }
+
+function getCompletedCatalogEvents(){
+  if(!Array.isArray(catalogState.events))return [];
+  return catalogState.events
+    .filter(item=>item&&item.status==='published'&&isCatalogEventCompleted(item))
+    .sort((a,b)=>getCatalogEventEndAt(b).getTime()-getCatalogEventEndAt(a).getTime());
+}
+function makeCompletedEventsPageButton(label,page,options={}){
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='completed-events-page-button';
+  button.textContent=label;
+  if(options.current)button.setAttribute('aria-current','page');
+  if(options.disabled)button.disabled=true;
+  button.addEventListener('click',()=>{
+    if(options.disabled||page===completedEventsPage)return;
+    completedEventsPage=page;
+    renderCompletedEvents();
+  });
+  return button;
+}
+function renderCompletedEvents(){
+  const grid=document.getElementById('completedEventsGrid');
+  const toggle=document.getElementById('completedEventsToggle');
+  const count=document.getElementById('completedEventsCount');
+  const pagination=document.getElementById('completedEventsPagination');
+  const controls=document.getElementById('completedEventsPageControls');
+  const status=document.getElementById('completedEventsPageStatus');
+  if(!grid||!toggle||!count||!pagination||!controls||!status)return;
+  grid.replaceChildren();controls.replaceChildren();pagination.hidden=true;toggle.hidden=true;
+  if(catalogState.loading){
+    count.textContent='';
+    const state=document.createElement('p');state.className='completed-events-state';
+    state.textContent='Memuat arsip acara…';grid.appendChild(state);return;
+  }
+  if(catalogState.error){
+    count.textContent='';
+    const state=document.createElement('p');state.className='completed-events-state';
+    state.textContent='Arsip acara belum dapat dimuat saat ini.';grid.appendChild(state);return;
+  }
+  const events=getCompletedCatalogEvents();
+  count.textContent=events.length+' ACARA';
+  if(!events.length){
+    completedEventsExpanded=false;completedEventsPage=1;
+    const state=document.createElement('p');state.className='completed-events-state';
+    state.textContent='Belum ada acara yang selesai. Acara yang melewati tanggal dan jam selesai akan tersimpan di sini.';
+    grid.appendChild(state);return;
+  }
+  const pageSize=completedEventsExpanded?COMPLETED_EVENTS_PAGE_SIZE:COMPLETED_EVENTS_PREVIEW_SIZE;
+  const totalPages=Math.ceil(events.length/pageSize);
+  completedEventsPage=Math.min(Math.max(1,completedEventsPage),totalPages);
+  const firstIndex=completedEventsExpanded?(completedEventsPage-1)*pageSize:0;
+  const visibleEvents=events.slice(firstIndex,firstIndex+pageSize);
+  visibleEvents.forEach(item=>{
+    const card=document.createElement('button');
+    card.type='button';card.className='completed-event-card';
+    card.setAttribute('aria-label','Acara selesai. Lihat detail '+String(item.title||'acara budaya'));
+    const imageWrap=document.createElement('span');imageWrap.className='completed-event-image';
+    const image=document.createElement('img');image.loading='lazy';
+    image.src=item.posterUrl||item.posterPath||fallbackEventImage;
+    image.alt='Poster '+String(item.title||'acara budaya');
+    image.onerror=()=>{if(image.src!==fallbackEventImage)image.src=fallbackEventImage;};
+    const badge=document.createElement('span');badge.className='completed-event-badge';badge.textContent='Selesai';
+    imageWrap.append(image,badge);
+    const copy=document.createElement('span');copy.className='completed-event-copy';
+    const category=document.createElement('span');category.className='completed-event-category';
+    category.textContent=item.category||'Acara budaya';
+    const title=document.createElement('strong');title.textContent=item.title||'Tanpa nama';
+    const date=document.createElement('span');date.className='completed-event-meta';
+    date.innerHTML=eventIcon('calendar');
+    const dateText=document.createElement('span');
+    dateText.textContent=(item.startDate===item.endDate||!item.endDate?formatCatalogDate(item.startDate):formatCatalogDate(item.startDate)+' – '+formatCatalogDate(item.endDate))+(item.endTime?' · selesai '+item.endTime:'');
+    date.appendChild(dateText);
+    const location=document.createElement('span');location.className='completed-event-meta';
+    location.innerHTML=eventIcon('pin');
+    const locationText=document.createElement('span');locationText.textContent=catalogLocation(item)||'Lokasi tidak tersedia';
+    location.appendChild(locationText);
+    copy.append(category,title,date,location);
+    card.append(imageWrap,copy);
+    card.addEventListener('click',()=>openPublicEventDetail(item));
+    grid.appendChild(card);
+  });
+  if(events.length>COMPLETED_EVENTS_PREVIEW_SIZE){
+    toggle.hidden=false;
+    toggle.setAttribute('aria-expanded',String(completedEventsExpanded));
+    toggle.replaceChildren(document.createTextNode(completedEventsExpanded?'Tampilkan Lebih Sedikit':'Lihat Semua Acara Selesai'));
+    const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.textContent=completedEventsExpanded?'↑':'→';toggle.appendChild(arrow);
+  }
+  if(completedEventsExpanded&&totalPages>1){
+    pagination.hidden=false;
+    const first=(completedEventsPage-1)*pageSize+1;
+    const last=Math.min(completedEventsPage*pageSize,events.length);
+    status.textContent='Menampilkan '+first+'–'+last+' dari '+events.length+' acara';
+    controls.appendChild(makeCompletedEventsPageButton('Sebelumnya',Math.max(1,completedEventsPage-1),{disabled:completedEventsPage===1}));
+    let start=Math.max(1,completedEventsPage-2),end=Math.min(totalPages,start+4);
+    start=Math.max(1,end-4);
+    for(let page=start;page<=end;page++)controls.appendChild(makeCompletedEventsPageButton(String(page),page,{current:page===completedEventsPage}));
+    controls.appendChild(makeCompletedEventsPageButton('Selanjutnya',Math.min(totalPages,completedEventsPage+1),{disabled:completedEventsPage===totalPages}));
+  }
+}
+document.getElementById('completedEventsToggle')?.addEventListener('click',()=>{
+  completedEventsExpanded=!completedEventsExpanded;
+  completedEventsPage=1;
+  renderCompletedEvents();
+});
+
 function renderPublicCatalog(){
   renderUpcomingAgenda();
   renderRecommendations();
   renderIvenExplore();
+  renderCompletedEvents();
   if(!publicEventGrid||!emptyState)return;
   const count=document.getElementById('eventCount');
   const source=document.getElementById('catalogSource');
