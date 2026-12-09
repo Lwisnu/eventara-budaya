@@ -94,6 +94,14 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 .organizer-auth-notice svg{width:23px;height:23px;flex:0 0 auto}
 .organizer-auth-footer{width:100%;padding:26px 30px 30px;border-top:1px solid #e5e1d5;background:#f1f0e8;display:flex;flex-direction:column;gap:14px;color:#92968d;font-size:12px}
 .organizer-auth-footer span:first-child{letter-spacing:.5px}
+ .admin-review-item{background:#fff;border:1px solid #e3e0d6;border-radius:10px;padding:20px;margin:16px 0;display:flex;flex-direction:column;gap:12px}
+ .admin-review-item h3{margin:0;color:#173d32;font:600 24px Oswald,'Arial Narrow',sans-serif}
+ .admin-review-meta,.admin-review-facts,.admin-review-description{margin:5px 0;color:#66746b;font-size:13px;line-height:1.6}
+ .admin-review-poster{color:#7e642f;text-decoration:underline;font-weight:700;font-size:13px}
+ .admin-review-note{width:100%;min-height:70px;border:1px solid #d8d9d0;border-radius:7px;padding:12px;font:inherit;resize:vertical}
+ .admin-review-actions{display:flex;gap:8px;flex-wrap:wrap}
+ .admin-review-actions button{margin:0;min-height:42px}
+ .organizer-secondary[hidden]{display:none!important}
 @media(max-width:600px){
  .organizer-dialog{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}
  .organizer-dialog-shell{min-height:100dvh;display:flex;flex-direction:column}
@@ -244,7 +252,17 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
         <button type="button" class="organizer-primary" id="newEventButton">+ Ajukan acara baru</button>
         <div class="organizer-submission-heading"><h3>Acara saya</h3><button type="button" id="refreshOrganizerEvents">Muat ulang</button></div>
         <div id="organizerEventList" class="organizer-submission-list"></div>
+        <button type="button" class="organizer-secondary" id="openAdminPanel" hidden>Panel verifikasi admin</button>
         <p id="organizerDashboardMessage" class="organizer-feedback" role="status"></p>
+      </section>
+      <section id="organizerAdminView" class="organizer-view" hidden>
+        <p class="eyebrow">RUANG ADMINISTRATOR</p>
+        <h2>Verifikasi acara</h2>
+        <p class="organizer-lead">Tinjau informasi acara sebelum diterbitkan di katalog Eventara Budaya.</p>
+        <div class="organizer-submission-heading"><h3>Antrean pengajuan</h3><button type="button" id="refreshAdminQueue">Muat ulang</button></div>
+        <div id="adminQueueList" class="organizer-submission-list"></div>
+        <p id="adminQueueMessage" class="organizer-feedback" role="status"></p>
+        <button type="button" class="organizer-secondary" id="adminBackToDashboard">Kembali ke dashboard penyelenggara</button>
       </section>
       <section id="organizerEventFormView" class="organizer-view" hidden>
         <div class="organizer-form-heading"><div><p class="eyebrow">PENGAJUAN ACARA</p><h2>Ajukan acara baru</h2><p class="organizer-lead">Lengkapi empat tahap berikut. Data dikirim ke admin untuk verifikasi.</p></div><span id="organizerStepLabel">Langkah 1 dari 4</span></div>
@@ -347,12 +365,13 @@ let organizerIdToken='';
 let organizerUser=null;
 let organizerProfile=null;
 let organizerEvents=[];
+let organizerRole='organizer';
 let organizerStep=1;
 let editingEventId='';
 let existingPosterUrl='';
 let googleButtonReady=false;
 const organizerDialog=document.getElementById('organizerDialog');
-const organizerViews=['organizerAuthView','organizerProfileView','organizerDashboardView','organizerEventFormView'];
+const organizerViews=['organizerAuthView','organizerProfileView','organizerDashboardView','organizerAdminView','organizerEventFormView'];
 function organizerShowView(id){organizerViews.forEach(viewId=>{document.getElementById(viewId).hidden=viewId!==id;});}
 function organizerSetMessage(id,message,type=''){const node=document.getElementById(id);if(!node)return;node.textContent=message;node.className='organizer-feedback'+(type?' '+type:'');}
 function organizerReady(){
@@ -407,7 +426,7 @@ document.getElementById('openOrganizer').addEventListener('click',organizerOpen)
 document.getElementById('organizerClose').addEventListener('click',()=>organizerDialog.close());
 organizerDialog.addEventListener('click',event=>{if(event.target===organizerDialog)organizerDialog.close();});
 document.getElementById('organizerSignOut').addEventListener('click',()=>{
-  organizerIdToken='';organizerUser=null;organizerProfile=null;organizerEvents=[];editingEventId='';existingPosterUrl='';
+  organizerIdToken='';organizerUser=null;organizerProfile=null;organizerEvents=[];organizerRole='organizer';editingEventId='';existingPosterUrl='';
   document.getElementById('organizerSignedEmail').textContent='';
   document.getElementById('organizerSignOut').hidden=true;
   organizerShowView('organizerAuthView');
@@ -416,7 +435,7 @@ document.getElementById('organizerSignOut').addEventListener('click',()=>{
 });
 async function loadOrganizerWorkspace(){
   const payload=await organizerApi('/api/organizer/me');
-  organizerUser=payload.user||null;organizerProfile=payload.profile||null;organizerEvents=Array.isArray(payload.events)?payload.events:[];
+  organizerUser=payload.user||null;organizerProfile=payload.profile||null;organizerEvents=Array.isArray(payload.events)?payload.events:[];organizerRole=payload.role||'organizer';
   document.getElementById('organizerSignedEmail').textContent=organizerUser?.email||'';
   document.getElementById('organizerSignOut').hidden=false;
   if(!organizerProfile){
@@ -438,6 +457,7 @@ const organizerStatusLabels={draft:'DRAF',pending:'MENUNGGU VERIFIKASI',revision
 function renderOrganizerDashboard(){
   document.getElementById('organizerWelcome').textContent='Halo, '+(organizerProfile?.displayName||organizerUser?.name||'Penyelenggara');
   document.getElementById('organizerProfileSummary').textContent='Profil penyelenggara: '+(organizerProfile?.displayName||'')+' · '+(organizerProfile?.city||'Yogyakarta');
+  document.getElementById('openAdminPanel').hidden=organizerRole!=='admin'&&organizerRole!=='superadmin';
   const list=document.getElementById('organizerEventList');list.innerHTML='';
   if(!organizerEvents.length){const empty=document.createElement('p');empty.className='organizer-feedback';empty.textContent='Belum ada acara yang diajukan dari akun ini.';list.appendChild(empty);return;}
   organizerEvents.slice().sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).forEach(item=>{
@@ -451,6 +471,60 @@ document.getElementById('refreshOrganizerEvents').addEventListener('click',async
   try{await loadOrganizerWorkspace();organizerSetMessage('organizerDashboardMessage','Daftar acara diperbarui.','success');}
   catch(error){organizerSetMessage('organizerDashboardMessage',error.message,'error');}
 });
+function adminText(tag,className,value){
+  const node=document.createElement(tag);if(className)node.className=className;node.textContent=String(value??'');return node;
+}
+async function loadAdminQueue(){
+  const list=document.getElementById('adminQueueList');list.innerHTML='';
+  organizerSetMessage('adminQueueMessage','Memuat antrean pengajuan…');
+  try{
+    const payload=await organizerApi('/api/admin/events');
+    const pending=(Array.isArray(payload.events)?payload.events:[]).filter(item=>item.status==='pending')
+      .sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
+    if(!pending.length){list.appendChild(adminText('p','organizer-feedback','Tidak ada pengajuan yang menunggu verifikasi.'));organizerSetMessage('adminQueueMessage','Antrean sudah diperbarui.','success');return;}
+    pending.forEach(item=>{
+      const card=adminText('article','admin-review-item','');
+      const title=adminText('h3','',item.title||'Tanpa nama');
+      const meta=adminText('p','admin-review-meta',[item.category,item.startDate,item.startTime,item.district].filter(Boolean).join(' · '));
+      const facts=adminText('p','admin-review-facts',[item.venue,item.address,item.organizerName].filter(Boolean).join(' | '));
+      const description=adminText('p','admin-review-description',item.description||'Deskripsi belum tersedia.');
+      const relevance=adminText('p','admin-review-description','Relevansi budaya: '+(item.culturalRelevance||'Belum diisi.'));
+      card.append(title,meta,facts,description,relevance);
+      if(item.posterUrl&&/^https:\/\//i.test(item.posterUrl)){
+        const poster=document.createElement('a');poster.href=item.posterUrl;poster.target='_blank';poster.rel='noopener noreferrer';poster.textContent='Buka poster acara';poster.className='admin-review-poster';card.appendChild(poster);
+      }
+      if(item.mapLink&&/^https:\/\//i.test(item.mapLink)){
+        const map=document.createElement('a');map.href=item.mapLink;map.target='_blank';map.rel='noopener noreferrer';map.textContent='Buka lokasi di Google Maps';map.className='admin-review-poster';card.appendChild(map);
+      }
+      const note=document.createElement('textarea');note.rows=2;note.maxLength=1500;note.placeholder='Catatan admin (wajib untuk revisi atau penolakan)';note.className='admin-review-note';
+      const actions=adminText('div','admin-review-actions','');
+      const approve=document.createElement('button');approve.type='button';approve.className='organizer-primary';approve.textContent='Setujui & terbitkan';
+      const revision=document.createElement('button');revision.type='button';revision.className='organizer-secondary';revision.textContent='Minta revisi';
+      const reject=document.createElement('button');reject.type='button';reject.className='organizer-secondary';reject.textContent='Tolak';
+      async function decide(action){
+        const question=action==='approve'?'Setujui dan terbitkan acara ini?':action==='revision'?'Kirim acara ini untuk revisi?':'Tolak pengajuan acara ini?';
+        if(!window.confirm(question))return;
+        const value=note.value.trim();
+        if((action==='revision'||action==='reject')&&value.length<5){organizerSetMessage('adminQueueMessage','Catatan untuk revisi atau penolakan minimal 5 karakter.','error');note.focus();return;}
+        [approve,revision,reject].forEach(button=>button.disabled=true);
+        organizerSetMessage('adminQueueMessage','Menyimpan keputusan admin…');
+        try{
+          await organizerApi('/api/admin/events/'+encodeURIComponent(item.id)+'/review',{method:'POST',body:JSON.stringify({action,note:value})});
+          await loadOrganizerWorkspace();organizerShowView('organizerAdminView');await loadAdminQueue();
+          organizerSetMessage('adminQueueMessage',action==='approve'?'Acara berhasil disetujui dan diterbitkan.':action==='revision'?'Acara dikembalikan untuk revisi.':'Pengajuan ditolak.','success');
+        }catch(error){organizerSetMessage('adminQueueMessage',error.message||'Keputusan gagal disimpan.','error');[approve,revision,reject].forEach(button=>button.disabled=false);}
+      }
+      approve.addEventListener('click',()=>decide('approve'));
+      revision.addEventListener('click',()=>decide('revision'));
+      reject.addEventListener('click',()=>decide('reject'));
+      actions.append(approve,revision,reject);card.append(note,actions);list.appendChild(card);
+    });
+    organizerSetMessage('adminQueueMessage',pending.length+' pengajuan menunggu verifikasi.','success');
+  }catch(error){organizerSetMessage('adminQueueMessage',error.message||'Antrean admin gagal dimuat.','error');}
+}
+document.getElementById('openAdminPanel').addEventListener('click',async()=>{organizerShowView('organizerAdminView');await loadAdminQueue();});
+document.getElementById('refreshAdminQueue').addEventListener('click',loadAdminQueue);
+document.getElementById('adminBackToDashboard').addEventListener('click',()=>organizerShowView('organizerDashboardView'));
 function resetOrganizerEventForm(){
   editingEventId='';existingPosterUrl='';
   document.getElementById('organizerEventForm').reset();
