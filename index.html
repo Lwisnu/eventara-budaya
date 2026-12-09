@@ -4657,7 +4657,7 @@ async function compressOrganizerAvatar(file){
       context.drawImage(bitmap,(width-side)/2,(height-side)/2,side,side,0,0,size,size);
       for(const quality of (size===320?[0.84,0.76,0.68,0.60,0.54]:[0.74,0.64,0.56,0.50])){
         const dataUrl=canvas.toDataURL('image/jpeg',quality);
-        if(dataUrl.length<=100000)return dataUrl;
+        if(dataUrl.length<=95000)return dataUrl;
       }
     }
     throw new Error('Foto masih terlalu besar setelah diperkecil. Pilih foto lain dengan detail lebih sederhana.');
