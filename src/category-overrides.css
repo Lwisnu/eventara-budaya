@@ -1,0 +1,44 @@
+/* Homepage category controls: consistent ivory default state. */
+.category-item {
+  min-height: 78px;
+  padding: 12px 8px;
+  border: 1px solid #e7ddc8;
+  border-radius: 9px;
+  background: #f7f3e9;
+  color: #173f35;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.09);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.category-item svg,
+.category-item span {
+  color: #173f35;
+}
+
+.category-item span {
+  font-weight: 600;
+}
+
+.category-item:not(.chosen):hover {
+  background: #efe8d9;
+  border-color: #d9c9a8;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.11);
+}
+
+.category-item.chosen,
+.category-item.chosen:hover {
+  background: #173f35;
+  border-color: #173f35;
+  color: #f7f3e9;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.16);
+}
+
+.category-item.chosen svg,
+.category-item.chosen span {
+  color: #f7f3e9;
+}
+
+.category-item:focus-visible {
+  outline: 3px solid #d9b879;
+  outline-offset: 2px;
+}
