@@ -1865,9 +1865,71 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 .iven-explore-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
+  align-items: stretch;
+  gap: 18px 22px;
   max-width: 1320px;
   margin: 0 auto;
+}
+.iven-explore-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1320px;
+  margin: 20px auto 0;
+  padding-top: 13px;
+  border-top: 1px solid #E8DFD1;
+}
+.iven-explore-pagination[hidden] { display: none !important; }
+.iven-explore-page-status {
+  margin: 0;
+  color: #68746C;
+  font-size: 11px;
+}
+.iven-explore-page-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.iven-explore-page-button {
+  min-width: 33px;
+  height: 33px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  border: 1px solid #DED4C2;
+  border-radius: 7px;
+  background: #FFFCF6;
+  color: #173F35;
+  font: 600 11px/1 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+.iven-explore-page-button:hover:not(:disabled) {
+  border-color: #C9A45A;
+  background: #F2E8D5;
+}
+.iven-explore-page-button[aria-current="page"] {
+  border-color: #173F35;
+  background: #173F35;
+  color: #F8F4ED;
+}
+.iven-explore-page-button:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+}
+.iven-explore-page-ellipsis {
+  padding: 0 3px;
+  color: #7A817B;
+  font-size: 12px;
+}
+.iven-explore-page-button:focus-visible {
+  outline: 3px solid #D9B879;
+  outline-offset: 2px;
 }
 .iven-explore-card {
   display: flex;
@@ -1975,6 +2037,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 @media (min-width: 761px) and (max-width: 1099px) {
   .iven-explore-section { padding: 22px 28px 20px; }
   .iven-explore-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .iven-explore-pagination { margin-top: 16px; }
   .iven-explore-all { right: 1px; }
 }
 @media (max-width: 760px) {
@@ -1986,6 +2049,12 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   .iven-explore-all { right: 0; font-size: 10px; }
   .iven-explore-subtitle { margin: 5px 0 12px; text-align: left; }
   .iven-explore-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .iven-explore-pagination { flex-direction: column; align-items: stretch; margin-top: 15px; }
+  .iven-explore-page-status { text-align: center; }
+  .iven-explore-page-controls { gap: 5px; }
+  .iven-explore-page-button { min-width: 31px; height: 31px; padding: 0 8px; }
+  .iven-explore-page-button[data-nav="prev"],
+  .iven-explore-page-button[data-nav="next"] { flex: 1 1 auto; }
   .iven-explore-card { min-height: 100px; }
   .iven-explore-image, .iven-explore-image img { min-height: 100px; }
   .iven-explore-copy { padding: 10px 11px; }
@@ -2077,6 +2146,10 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   <div class="iven-explore-grid" id="ivenExploreGrid" aria-live="polite">
     <p class="iven-explore-state">Memuat acara Eventara…</p>
   </div>
+  <nav class="iven-explore-pagination" id="ivenExplorePagination" aria-label="Halaman Jelajah Iven" hidden>
+    <p class="iven-explore-page-status" id="ivenExplorePageStatus"></p>
+    <div class="iven-explore-page-controls" id="ivenExplorePageControls"></div>
+  </nav>
 </section>
 <main>
 <section class="events-section" id="agenda">
@@ -2593,6 +2666,8 @@ function getFilteredCatalogEvents(){
     return true;
   }).sort((a,b)=>String(a.startDate||'').localeCompare(String(b.startDate||'')));
 }
+const IVEN_EXPLORE_PAGE_SIZE=9;
+let ivenExplorePage=1;
 function getIvenExploreEvents(){
   if(!Array.isArray(catalogState.events))return [];
   return catalogState.events
@@ -2601,13 +2676,57 @@ function getIvenExploreEvents(){
       const dateA=Date.parse(a.publishedAt||a.updatedAt||a.createdAt||'')||0;
       const dateB=Date.parse(b.publishedAt||b.updatedAt||b.createdAt||'')||0;
       return dateB-dateA;
-    })
-    .slice(0,3);
+    });
+}
+function makeIvenExplorePageButton(label,page,options={}){
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='iven-explore-page-button';
+  button.textContent=label;
+  if(options.nav)button.dataset.nav=options.nav;
+  if(options.current)button.setAttribute('aria-current','page');
+  if(options.disabled)button.disabled=true;
+  button.addEventListener('click',()=>{
+    if(options.disabled||page===ivenExplorePage)return;
+    ivenExplorePage=page;
+    renderIvenExplore();
+  });
+  return button;
+}
+function renderIvenExplorePagination(totalEvents,totalPages){
+  const nav=document.getElementById('ivenExplorePagination');
+  const controls=document.getElementById('ivenExplorePageControls');
+  const status=document.getElementById('ivenExplorePageStatus');
+  if(!nav||!controls||!status)return;
+  controls.replaceChildren();
+  if(totalPages<=1){nav.hidden=true;return;}
+  nav.hidden=false;
+  const first=(ivenExplorePage-1)*IVEN_EXPLORE_PAGE_SIZE+1;
+  const last=Math.min(ivenExplorePage*IVEN_EXPLORE_PAGE_SIZE,totalEvents);
+  status.textContent='Menampilkan '+first+'–'+last+' dari '+totalEvents+' acara';
+  controls.appendChild(makeIvenExplorePageButton('Sebelumnya',Math.max(1,ivenExplorePage-1),{nav:'prev',disabled:ivenExplorePage===1}));
+  let start=Math.max(1,ivenExplorePage-2);
+  let end=Math.min(totalPages,start+4);
+  start=Math.max(1,end-4);
+  if(start>1){
+    controls.appendChild(makeIvenExplorePageButton('1',1));
+    if(start>2){const dots=document.createElement('span');dots.className='iven-explore-page-ellipsis';dots.textContent='…';controls.appendChild(dots);}
+  }
+  for(let page=start;page<=end;page++){
+    controls.appendChild(makeIvenExplorePageButton(String(page),page,{current:page===ivenExplorePage}));
+  }
+  if(end<totalPages){
+    if(end<totalPages-1){const dots=document.createElement('span');dots.className='iven-explore-page-ellipsis';dots.textContent='…';controls.appendChild(dots);}
+    controls.appendChild(makeIvenExplorePageButton(String(totalPages),totalPages));
+  }
+  controls.appendChild(makeIvenExplorePageButton('Selanjutnya',Math.min(totalPages,ivenExplorePage+1),{nav:'next',disabled:ivenExplorePage===totalPages}));
 }
 function renderIvenExplore(){
   const grid=document.getElementById('ivenExploreGrid');
   if(!grid)return;
   grid.replaceChildren();
+  const pagination=document.getElementById('ivenExplorePagination');
+  if(pagination)pagination.hidden=true;
   if(catalogState.loading){
     const state=document.createElement('p');state.className='iven-explore-state';
     state.textContent='Memuat acara Eventara…';grid.appendChild(state);return;
@@ -2618,12 +2737,17 @@ function renderIvenExplore(){
   }
   const events=getIvenExploreEvents();
   if(!events.length){
+    ivenExplorePage=1;
     const state=document.createElement('p');state.className='iven-explore-state';
     state.textContent='Belum ada acara yang diterbitkan. Acara akan muncul di sini setelah disetujui admin.';
     grid.appendChild(state);return;
   }
+  const totalPages=Math.ceil(events.length/IVEN_EXPLORE_PAGE_SIZE);
+  ivenExplorePage=Math.min(Math.max(1,ivenExplorePage),totalPages);
+  const firstIndex=(ivenExplorePage-1)*IVEN_EXPLORE_PAGE_SIZE;
+  const pageEvents=events.slice(firstIndex,firstIndex+IVEN_EXPLORE_PAGE_SIZE);
   const fragment=document.createDocumentFragment();
-  events.forEach(item=>{
+  pageEvents.forEach(item=>{
     const card=document.createElement('button');
     card.type='button';card.className='iven-explore-card';
     card.setAttribute('aria-label','Lihat detail '+String(item.title||'acara budaya'));
@@ -2654,6 +2778,7 @@ function renderIvenExplore(){
     fragment.appendChild(card);
   });
   grid.appendChild(fragment);
+  renderIvenExplorePagination(events.length,totalPages);
 }
 function renderPublicCatalog(){
   renderUpcomingAgenda();
