@@ -2427,6 +2427,27 @@ body{background:var(--ivory);color:var(--forest)}
   .upcoming-agenda-empty-button{min-height:40px;padding:10px 15px;font-size:12px}
 }
 
+
+/* Completed entries remain discoverable in Jelajah Event, clearly marked as archive items. */
+.iven-explore-completed-badge{
+  position:absolute;
+  z-index:2;
+  top:8px;
+  left:8px;
+  display:inline-flex;
+  align-items:center;
+  min-height:22px;
+  padding:4px 8px;
+  border:1px solid var(--gold);
+  border-radius:5px;
+  background:var(--forest);
+  color:var(--ivory);
+  font:700 9px/1 'DM Sans',sans-serif;
+  letter-spacing:.35px;
+  box-shadow:0 2px 7px rgba(0,0,0,.18);
+}
+.iven-explore-card.is-completed .iven-explore-image img{filter:saturate(.78)}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -2962,7 +2983,7 @@ function openPublicEventDetail(item){
     registration:item.registrationInfo||item.ticketLink||'Informasi pendaftaran belum tersedia.'
   };
   Object.entries(detailFields).forEach(([key,fieldId])=>{document.getElementById(fieldId).textContent=values[key]||'Belum tersedia.';});
-  document.querySelector('.detail-status').textContent='DITERBITKAN';
+  document.querySelector('.detail-status').textContent=isCatalogEventCompleted(item)?'SELESAI':'DITERBITKAN';
   const map=document.getElementById('detailMapLink');
   const mapUrl=typeof item.mapLink==='string'&&/^https:\/\//i.test(item.mapLink)?item.mapLink:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([item.address,location].filter(Boolean).join(', '));
   if(item.mapLink||location){map.href=mapUrl;map.hidden=false;}else map.hidden=true;
@@ -2985,6 +3006,24 @@ function parseCatalogDate(value){
 function formatCatalogDate(value){
   const date=parseCatalogDate(value);
   return date?date.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'Jadwal menyusul';
+}
+/* Treat an event as completed only after its listed end date/time has passed.
+   When no end time is supplied, the event remains active through the end of endDate. */
+function getCatalogEventEndAt(item){
+  const endDate=parseCatalogDate(item&& (item.endDate||item.startDate));
+  if(!endDate)return null;
+  const rawEndTime=String(item.endTime||'').trim();
+  const match=rawEndTime.match(/^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/);
+  if(match){
+    endDate.setHours(Number(match[1]),Number(match[2]),Number(match[3]||0),0);
+  }else{
+    endDate.setHours(23,59,59,999);
+  }
+  return endDate;
+}
+function isCatalogEventCompleted(item,now=new Date()){
+  const endAt=getCatalogEventEndAt(item);
+  return !!endAt && endAt.getTime()<=now.getTime();
 }
 function catalogLocation(item){return [item.venue,item.district].filter(Boolean).join(', ');}
 const EVENTARA_ICON_PATHS={
@@ -3135,7 +3174,17 @@ function renderIvenExplore(){
     image.src=item.posterUrl||item.posterPath||fallbackEventImage;
     image.alt='Poster '+String(item.title||'acara budaya');
     image.onerror=()=>{if(image.src!==fallbackEventImage)image.src=fallbackEventImage;};
-    imageWrap.appendChild(image);
+    const completed=isCatalogEventCompleted(item);
+    if(completed){
+      card.classList.add('is-completed');
+      card.setAttribute('aria-label','Acara selesai. Lihat detail '+String(item.title||'acara budaya'));
+      const completedBadge=document.createElement('span');
+      completedBadge.className='iven-explore-completed-badge';
+      completedBadge.textContent='Selesai';
+      imageWrap.append(image,completedBadge);
+    }else{
+      imageWrap.appendChild(image);
+    }
     const copy=document.createElement('span');copy.className='iven-explore-copy';
     const category=document.createElement('span');category.className='iven-explore-category';
     category.textContent=item.category||'Acara budaya';
@@ -3181,7 +3230,7 @@ function renderPublicCatalog(){
     emptyTitle.textContent='Acara belum dapat dimuat';emptyMessage.textContent=catalogState.error;emptyButton.textContent='Coba lagi';emptyButton.style.display='inline-block';
     return;
   }
-  const filtered=getFilteredCatalogEvents();
+  const filtered=getFilteredCatalogEvents().filter(item=>item&&item.status==='published'&&!isCatalogEventCompleted(item));
   count.textContent=filtered.length+' acara ditemukan';
   source.textContent=catalogState.events.length?'Acara terbit dari penyelenggara':'Belum ada acara yang diterbitkan';
   publicEventGrid.replaceChildren();
@@ -3214,15 +3263,11 @@ function renderPublicCatalog(){
 }
 function getRecommendationEvents(){
   if(!Array.isArray(catalogState.events))return [];
-  const today=new Date();today.setHours(0,0,0,0);
+  const now=new Date();
   return catalogState.events
     .filter(item=>{
-      if(item.status!=='published')return false;
-      const start=parseCatalogDate(item.startDate);
-      const end=parseCatalogDate(item.endDate||item.startDate);
-      if(!start||!end)return false;
-      end.setHours(23,59,59,999);
-      return end>=today;
+      if(!item||item.status!=='published'||!parseCatalogDate(item.startDate))return false;
+      return !isCatalogEventCompleted(item,now);
     })
     .sort((a,b)=>{
       const byDate=String(a.startDate||'').localeCompare(String(b.startDate||''));
@@ -3317,22 +3362,11 @@ function renderRecommendations(){
 }
 function getUpcomingAgendaEvents(){
   if(!Array.isArray(catalogState.events))return [];
-  const today=new Date();today.setHours(0,0,0,0);
+  const now=new Date();
   return catalogState.events
     .filter(item=>{
-      if(item.status!=='published')return false;
-      const start=parseCatalogDate(item.startDate);
-      if(!start)return false;
-      start.setHours(0,0,0,0);
-      if(start>today)return true;
-      if(start<today)return false;
-      const endTime=String(item.endTime||item.startTime||'').trim();
-      if(!endTime)return true;
-      const parts=endTime.split(':').map(Number);
-      if(parts.length<2||parts.some(part=>!Number.isFinite(part)))return true;
-      const endAt=new Date(start);
-      endAt.setHours(parts[0],parts[1],0,0);
-      return endAt>=new Date();
+      if(!item||item.status!=='published'||!parseCatalogDate(item.startDate))return false;
+      return !isCatalogEventCompleted(item,now);
     })
     .sort((a,b)=>{
       const dateOrder=String(a.startDate||'').localeCompare(String(b.startDate||''));
