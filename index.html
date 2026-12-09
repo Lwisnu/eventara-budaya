@@ -2756,6 +2756,198 @@ body{background:var(--ivory);color:var(--forest)}
   .organizer-profile-submit-area .organizer-primary{min-height:48px}
 }
 
+
+/* Organizer dashboard refresh. Scoped to the organizer view; admin and public pages remain untouched. */
+.organizer-dialog:has(#organizerDashboardView:not([hidden])){
+  width:min(1120px,calc(100% - 40px));max-width:1120px;max-height:92vh;
+  border:1px solid #D8CBB3;border-radius:16px;background:#F5F0E5;overflow:hidden;
+}
+.organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-shell{
+  display:flex;flex-direction:column;min-height:0;max-height:92vh;
+}
+.organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-header{
+  position:relative;top:auto;z-index:10;flex:0 0 auto;min-height:72px;
+  padding:9px 26px;background:#0B3028;border-bottom:1px solid #31564B;
+}
+.organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-body{
+  flex:1 1 auto;min-height:0;max-height:calc(92vh - 72px);
+  padding:0!important;overflow-x:hidden;overflow-y:auto;background:#F5F0E5;
+}
+.organizer-dashboard-view{width:100%;min-width:0;max-width:none;margin:0;padding:28px clamp(22px,3.3vw,42px) 34px!important;background:#F5F0E5;color:#173F35}
+.organizer-dashboard-intro{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:0 0 20px}
+.organizer-dashboard-intro .eyebrow{margin:0 0 7px;color:#94713A;font-size:9px;letter-spacing:2px}
+.organizer-dashboard-intro h2{margin:0 0 5px;color:#173F35;font:600 clamp(27px,3vw,38px)/1.08 Oswald,'Arial Narrow',sans-serif;text-transform:uppercase}
+.organizer-dashboard-intro .organizer-lead{max-width:650px;margin:0;color:#68746C;font-size:12px;line-height:1.6}
+.organizer-dashboard-intro-mark{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border:1px solid #D8CBB3;border-radius:50%;color:#B58D4B;font-size:25px}
+.organizer-dashboard-profile-card{overflow:hidden;border:1px solid #D8CBB3;border-radius:14px;background:#FFFCF6;box-shadow:0 7px 22px rgba(44,50,36,.07)}
+.organizer-dashboard-profile-banner{
+  position:relative;isolation:isolate;display:flex;align-items:center;min-height:126px;padding:20px 25px;
+  overflow:hidden;background:linear-gradient(105deg,#0B3028 0%,#17483D 70%,#1C5142 100%);color:#F5F0E5;
+}
+.organizer-dashboard-profile-banner:after{
+  content:"";position:absolute;z-index:-1;inset:0;
+  background-image:url('./public/resources/eventara-batik-ornament.svg');
+  background-repeat:no-repeat;background-position:right 12px center;background-size:auto 145%;
+  opacity:.24;pointer-events:none;
+}
+.organizer-dashboard-profile-banner-copy{display:flex;flex-direction:column;gap:8px}
+.organizer-dashboard-profile-banner-copy span{color:#D8B66F;font-size:8px;font-weight:800;letter-spacing:2px}
+.organizer-dashboard-profile-banner-copy strong{font:600 clamp(21px,2.3vw,28px)/1.08 Georgia,serif;letter-spacing:.1px}
+.organizer-dashboard-profile-main{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:18px;padding:20px 23px}
+.organizer-dashboard-avatar{
+  display:grid;place-items:center;width:76px;height:76px;border:4px solid #FFFCF6;border-radius:50%;
+  background:linear-gradient(140deg,#E5EBDD,#D8CBB3);box-shadow:0 0 0 1px #D8CBB3;
+  color:#0B3028;font:600 30px Georgia,serif;text-transform:uppercase;
+}
+.organizer-dashboard-profile-identity{min-width:0}
+.organizer-dashboard-profile-kicker{display:block;margin:0 0 5px;color:#94713A;font-size:8px;font-weight:800;letter-spacing:1.4px}
+.organizer-dashboard-profile-identity h3{margin:0;color:#173F35;font:700 clamp(17px,2vw,22px)/1.2 'DM Sans',sans-serif;overflow-wrap:anywhere}
+.organizer-dashboard-profile-meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:5px;color:#68746C;font-size:11px}
+.organizer-dashboard-profile-meta span:first-child{color:#84652F;font-weight:700}
+.organizer-dashboard-meta-dot{color:#B58D4B}
+.organizer-dashboard-profile-identity>p{margin:7px 0 0;color:#68746C;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.organizer-dashboard-profile-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+.organizer-dashboard-secondary-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:9px 12px;
+  border:1px solid #D8CBB3;border-radius:6px;background:#F5F0E5;color:#31564B;
+  font-size:10px;font-weight:700;white-space:nowrap;cursor:pointer;
+}
+.organizer-dashboard-secondary-button:hover{border-color:#B58D4B;background:#E5EBDD}
+.organizer-dashboard-secondary-button svg{width:14px;height:14px}
+.organizer-dashboard-profile-actions .organizer-primary{min-height:38px;padding:9px 13px;border-radius:6px;background:#D8B66F;color:#0B3028;font-size:10px;white-space:nowrap}
+.organizer-dashboard-profile-actions .organizer-primary:hover{background:#E5C98E}
+.organizer-dashboard-settings{display:flex;flex-wrap:wrap;align-items:center;gap:15px;padding:13px 22px;border-top:1px solid #E5DCCC;background:#F5F0E5}
+.organizer-dashboard-settings[hidden]{display:none!important}
+.organizer-dashboard-settings>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.organizer-dashboard-settings small{color:#7B8276;font-size:9px}
+.organizer-dashboard-settings strong{color:#173F35;font-size:11px;overflow-wrap:anywhere}
+.organizer-dashboard-settings button{margin-left:auto;border:1px solid #D8CBB3;border-radius:5px;padding:8px 11px;background:#FFFCF6;color:#7A4039;font-size:10px;font-weight:700;cursor:pointer}
+.organizer-activity-section,.organizer-my-events-section,.organizer-help-section{margin-top:28px}
+.organizer-dashboard-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin:0 0 13px}
+.organizer-dashboard-section-heading>div>p{margin:0 0 4px;color:#94713A;font-size:8px;font-weight:800;letter-spacing:1.6px}
+.organizer-dashboard-section-heading h3{margin:0;color:#173F35;font:600 22px/1.15 Oswald,'Arial Narrow',sans-serif}
+.organizer-dashboard-section-heading>span{color:#7B8276;font-size:9px}
+.organizer-dashboard-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.organizer-dashboard-stat{
+  display:flex;align-items:center;gap:13px;min-width:0;min-height:104px;padding:15px;
+  border:1px solid #E2D8C7;border-radius:10px;background:#FFFCF6;box-shadow:0 3px 10px rgba(44,50,36,.045);
+}
+.organizer-dashboard-stat-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:9px;background:#E5EBDD;color:#315D4C}
+.organizer-dashboard-stat-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.organizer-dashboard-stat>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.organizer-dashboard-stat small{color:#68746C;font-size:10px;font-weight:700;line-height:1.35}
+.organizer-dashboard-stat strong{color:#173F35;font:700 27px/1 'DM Sans',sans-serif;font-variant-numeric:tabular-nums}
+.organizer-dashboard-stat>div>span{color:#8A8F84;font-size:8px;line-height:1.4}
+.organizer-dashboard-stat.stat-pending .organizer-dashboard-stat-icon{background:#F3EBD9;color:#9A7839}
+.organizer-dashboard-stat.stat-revision .organizer-dashboard-stat-icon{background:#F3E6E1;color:#9A5D4E}
+.organizer-dashboard-stat.stat-published .organizer-dashboard-stat-icon{background:#E4EEE4;color:#3D7652}
+.organizer-dashboard-stat.stat-pending strong{color:#9A7839}
+.organizer-dashboard-stat.stat-revision strong{color:#9A5D4E}
+.organizer-dashboard-stat.stat-published strong{color:#3D7652}
+.organizer-dashboard-section-heading .organizer-event-heading-actions{display:flex;align-items:center;gap:15px}
+.organizer-dashboard-see-all{color:#84652F;font-size:10px;font-weight:800;text-decoration:none;white-space:nowrap}
+.organizer-dashboard-see-all:hover{color:#173F35}
+.organizer-dashboard-see-all span{font-size:15px}
+.organizer-submission-heading button{color:#84652F}
+.organizer-dashboard-view .organizer-submission-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.organizer-dashboard-view .organizer-submission{
+  display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:13px;
+  min-width:0;padding:12px;border:1px solid #E2D8C7;border-radius:10px;background:#FFFCF6;
+  box-shadow:0 2px 8px rgba(44,50,36,.04);
+}
+.organizer-dashboard-event-poster{display:block;width:76px;height:94px;overflow:hidden;border-radius:6px;background:#E5EBDD}
+.organizer-dashboard-event-poster img{display:block;width:100%;height:100%;object-fit:cover}
+.organizer-dashboard-event-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.organizer-dashboard-event-copy .event-kicker{color:#94713A;font-size:8px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}
+.organizer-dashboard-event-copy h4{margin:0;color:#173F35;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.organizer-dashboard-event-copy p{margin:0;color:#68746C;font-size:9px;line-height:1.5;overflow-wrap:anywhere}
+.organizer-dashboard-view .organizer-submission-actions{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}
+.organizer-dashboard-view .organizer-status{padding:6px 8px;border:1px solid #E0D0AD;border-radius:5px;background:#F3EBD9;color:#87652F;font-size:8px}
+.organizer-dashboard-view .organizer-submission[data-status="revision"] .organizer-status{border-color:#DCC3B8;background:#F3E6E1;color:#945342}
+.organizer-dashboard-view .organizer-submission[data-status="published"] .organizer-status{border-color:#C8D8C5;background:#E4EEE4;color:#3D7652}
+.organizer-dashboard-view .organizer-submission[data-status="rejected"] .organizer-status{border-color:#DDC4C0;background:#F6E8E5;color:#9A5047}
+.organizer-dashboard-view .organizer-revision-note{margin:0;color:#925746;font-size:9px;line-height:1.5}
+.organizer-dashboard-view .organizer-submission .organizer-secondary{min-height:32px;padding:7px 9px;font-size:9px}
+.organizer-dashboard-view .organizer-empty-state{
+  display:grid;grid-template-columns:112px minmax(0,1fr) auto;align-items:center;gap:20px;
+  width:100%;padding:19px;border:1px solid #D8CBB3;border-radius:12px;background:#E5EBDD;
+}
+.organizer-empty-art{display:grid;place-items:center;width:100px;height:100px;border-radius:50%;background:#F5F0E5;color:#94713A}
+.organizer-empty-art svg{width:66px;height:66px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+.organizer-empty-copy h4{margin:0 0 5px;color:#173F35;font:600 21px/1.15 Oswald,'Arial Narrow',sans-serif}
+.organizer-empty-copy p{margin:0;color:#68746C;font-size:11px;line-height:1.6}
+.organizer-empty-state .organizer-primary{min-height:40px;padding:10px 13px;border-radius:6px;background:#D8B66F;color:#0B3028;font-size:10px;white-space:nowrap}
+.organizer-empty-state .organizer-primary:hover{background:#E5C98E}
+.organizer-help-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.organizer-help-card{min-width:0;border:1px solid #D8CBB3;border-radius:9px;background:#FFFCF6}
+.organizer-help-card summary{display:grid;grid-template-columns:34px minmax(0,1fr) 16px;align-items:center;gap:9px;min-height:74px;padding:12px;list-style:none;cursor:pointer}
+.organizer-help-card summary::-webkit-details-marker{display:none}
+.organizer-help-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#E5EBDD;color:#84652F;font-size:10px;font-weight:800}
+.organizer-help-card summary>span:nth-child(2){display:flex;flex-direction:column;gap:4px;min-width:0}
+.organizer-help-card summary strong{color:#173F35;font-size:10px;line-height:1.35}
+.organizer-help-card summary small{color:#7B8276;font-size:8px;line-height:1.4}
+.organizer-help-card summary>b{color:#94713A;font-size:16px}
+.organizer-help-card[open] summary>b{transform:rotate(45deg)}
+.organizer-help-card>p{margin:0;padding:0 14px 14px 55px;color:#68746C;font-size:10px;line-height:1.7}
+.organizer-help-card>p b{color:#31564B}
+.organizer-dashboard-view .organizer-feedback{margin-top:14px}
+@media(max-width:900px){
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])){width:min(760px,calc(100% - 20px));max-height:94dvh}
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-shell{max-height:94dvh}
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-body{max-height:calc(94dvh - 66px)}
+  .organizer-dashboard-view{padding:23px 20px 30px!important}
+  .organizer-dashboard-profile-main{grid-template-columns:66px minmax(0,1fr);gap:13px;padding:17px}
+  .organizer-dashboard-avatar{width:66px;height:66px}
+  .organizer-dashboard-profile-actions{grid-column:1/-1;justify-content:flex-start;padding-left:79px}
+  .organizer-dashboard-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .organizer-dashboard-view .organizer-submission-list{grid-template-columns:minmax(0,1fr)}
+  .organizer-help-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])){width:calc(100% - 10px);max-height:96dvh;border-radius:12px}
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-header{min-height:60px;padding:8px 12px}
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-header .brand{font-size:16px}
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-header .brand-logo{width:36px;height:36px}
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-body{max-height:calc(96dvh - 60px)}
+  .organizer-dashboard-view{padding:19px 13px 26px!important}
+  .organizer-dashboard-intro{margin-bottom:15px}
+  .organizer-dashboard-intro h2{font-size:29px}
+  .organizer-dashboard-profile-banner{min-height:105px;padding:16px}
+  .organizer-dashboard-profile-banner-copy strong{font-size:22px}
+  .organizer-dashboard-profile-main{grid-template-columns:54px minmax(0,1fr);gap:11px;padding:14px}
+  .organizer-dashboard-avatar{width:54px;height:54px;font-size:23px;border-width:3px}
+  .organizer-dashboard-profile-identity h3{font-size:15px}
+  .organizer-dashboard-profile-meta{font-size:9px}
+  .organizer-dashboard-profile-identity>p{font-size:10px}
+  .organizer-dashboard-profile-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-left:0}
+  .organizer-dashboard-profile-actions .organizer-primary{grid-column:1/-1;justify-content:center}
+  .organizer-dashboard-secondary-button{width:100%;min-height:40px;padding:8px 9px;font-size:9px}
+  .organizer-dashboard-settings{align-items:flex-start;flex-direction:column;gap:10px;padding:13px}
+  .organizer-dashboard-settings button{margin:0}
+  .organizer-dashboard-section-heading h3{font-size:20px}
+  .organizer-dashboard-section-heading>span{font-size:8px}
+  .organizer-dashboard-stat-grid{gap:8px}
+  .organizer-dashboard-stat{min-height:91px;gap:9px;padding:10px}
+  .organizer-dashboard-stat-icon{flex-basis:31px;width:31px;height:31px}
+  .organizer-dashboard-stat-icon svg{width:17px;height:17px}
+  .organizer-dashboard-stat small{font-size:9px}
+  .organizer-dashboard-stat strong{font-size:23px}
+  .organizer-dashboard-stat>div>span{font-size:7px}
+  .organizer-dashboard-section-heading .organizer-event-heading-actions{gap:9px}
+  .organizer-dashboard-see-all{font-size:9px}
+  .organizer-dashboard-view .organizer-submission{grid-template-columns:58px minmax(0,1fr);gap:9px;padding:9px}
+  .organizer-dashboard-event-poster{width:58px;height:78px}
+  .organizer-dashboard-event-copy h4{font-size:11px}
+  .organizer-dashboard-view .organizer-submission-actions{grid-column:2;grid-row:2;margin-top:2px}
+  .organizer-dashboard-view .organizer-empty-state{grid-template-columns:60px minmax(0,1fr);gap:12px;padding:13px}
+  .organizer-empty-art{width:58px;height:58px}
+  .organizer-empty-art svg{width:38px;height:38px}
+  .organizer-empty-copy h4{font-size:18px}
+  .organizer-empty-state .organizer-primary{grid-column:1/-1;width:100%;justify-content:center}
+  .organizer-help-card summary{min-height:68px}
+  .organizer-dashboard-intro-mark{width:38px;height:38px;flex-basis:38px}
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -3113,6 +3305,7 @@ body{background:var(--ivory);color:var(--forest)}
 
               <div class="organizer-profile-submit-area">
                 <p class="organizer-feedback" id="profileMessage" role="status"></p>
+                <button class="organizer-secondary organizer-profile-cancel" type="button" id="cancelOrganizerProfileEdit" hidden>Kembali ke dashboard</button>
                 <button class="organizer-primary" type="submit" id="saveProfileButton">
                   Simpan profil <span aria-hidden="true">→</span>
                 </button>
@@ -3122,12 +3315,112 @@ body{background:var(--ivory);color:var(--forest)}
           </div>
         </div>
       </section>
-      <section id="organizerDashboardView" class="organizer-view" hidden>
-        <p class="eyebrow" id="organizerDashboardEyebrow">DASHBOARD PENYELENGGARA</p><h2 id="organizerWelcome">Pengajuan acara</h2>
-        <p class="organizer-lead" id="organizerProfileSummary"></p>
-        <button type="button" class="organizer-primary" id="newEventButton">+ Ajukan acara baru</button>
-        <div class="organizer-submission-heading" id="organizerEventHeading"><h3>Acara saya</h3><button type="button" id="refreshOrganizerEvents">Muat ulang</button></div>
-        <div id="organizerEventList" class="organizer-submission-list"></div>
+      <section id="organizerDashboardView" class="organizer-view organizer-dashboard-view" hidden>
+        <header class="organizer-dashboard-intro">
+          <div>
+            <p class="eyebrow" id="organizerDashboardEyebrow">DASHBOARD PENYELENGGARA</p>
+            <h2 id="organizerWelcome">Pengajuan acara</h2>
+            <p class="organizer-lead" id="organizerProfileSummary"></p>
+          </div>
+          <span class="organizer-dashboard-intro-mark" aria-hidden="true">✦</span>
+        </header>
+
+        <section class="organizer-dashboard-profile-card" aria-label="Profil penyelenggara">
+          <div class="organizer-dashboard-profile-banner">
+            <div class="organizer-dashboard-profile-banner-copy">
+              <span>RUANG PENYELENGGARA EVENTARA</span>
+              <strong>Merawat Cerita,<br>Merayakan Budaya.</strong>
+            </div>
+            <div class="organizer-dashboard-profile-batik" aria-hidden="true"></div>
+          </div>
+          <div class="organizer-dashboard-profile-main">
+            <div class="organizer-dashboard-avatar" id="organizerDashboardAvatar" aria-hidden="true">E</div>
+            <div class="organizer-dashboard-profile-identity">
+              <span class="organizer-dashboard-profile-kicker">PROFIL PENYELENGGARA</span>
+              <h3 id="organizerDashboardProfileName"></h3>
+              <div class="organizer-dashboard-profile-meta">
+                <span id="organizerDashboardProfileType"></span>
+                <span class="organizer-dashboard-meta-dot" aria-hidden="true">·</span>
+                <span id="organizerDashboardProfileCity"></span>
+              </div>
+              <p id="organizerDashboardProfileDescription"></p>
+            </div>
+            <div class="organizer-dashboard-profile-actions">
+              <button type="button" class="organizer-dashboard-secondary-button" id="organizerEditProfileButton">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg>
+                Edit Profil
+              </button>
+              <button type="button" class="organizer-dashboard-secondary-button" id="organizerSettingsButton" aria-expanded="false" aria-controls="organizerDashboardSettings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1 1.9-2 3.4-2.2-.6a8 8 0 0 1-1.5.9l-.4 2.3h-4l-.4-2.3a8 8 0 0 1-1.5-.9l-2.2.6-2-3.4 1.1-1.9a8 8 0 0 1 0-1.8l-1.1-1.9 2-3.4 2.2.6a8 8 0 0 1 1.5-.9l.4-2.3h4l.4 2.3a8 8 0 0 1 1.5.9l2.2-.6 2 3.4-1.1 1.9a8 8 0 0 1 0 1.7Z"/></svg>
+                Pengaturan
+              </button>
+              <button type="button" class="organizer-primary" id="newEventButton">+ Ajukan Acara Baru</button>
+            </div>
+          </div>
+          <div class="organizer-dashboard-settings" id="organizerDashboardSettings" hidden>
+            <div><small>Akun Google</small><strong id="organizerDashboardAccountEmail"></strong></div>
+            <div><small>Jenis akun</small><strong>Penyelenggara</strong></div>
+            <button type="button" id="organizerDashboardLogoutButton">Keluar dari akun</button>
+          </div>
+        </section>
+
+        <section class="organizer-activity-section" aria-labelledby="organizerActivityTitle">
+          <div class="organizer-dashboard-section-heading">
+            <div><p>AKTIVITAS AKUN</p><h3 id="organizerActivityTitle">Ringkasan Aktivitas</h3></div>
+            <span>Data akun saat ini</span>
+          </div>
+          <div class="organizer-dashboard-stat-grid">
+            <article class="organizer-dashboard-stat stat-total">
+              <span class="organizer-dashboard-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+              <div><small>Total Acara</small><strong id="organizerStatTotal">0</strong><span>Seluruh pengajuan akun</span></div>
+            </article>
+            <article class="organizer-dashboard-stat stat-pending">
+              <span class="organizer-dashboard-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+              <div><small>Menunggu Verifikasi</small><strong id="organizerStatPending">0</strong><span>Dalam antrean admin</span></div>
+            </article>
+            <article class="organizer-dashboard-stat stat-revision">
+              <span class="organizer-dashboard-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h7M4 17h6"/><path d="m16 15 4 4m-1-7-7 7-1 3 3-1 7-7a2.1 2.1 0 0 0-2-2Z"/></svg></span>
+              <div><small>Perlu Diperbaiki</small><strong id="organizerStatRevision">0</strong><span>Menunggu tindak lanjutmu</span></div>
+            </article>
+            <article class="organizer-dashboard-stat stat-published">
+              <span class="organizer-dashboard-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 12 3 3 7-7"/></svg></span>
+              <div><small>Telah Terbit</small><strong id="organizerStatPublished">0</strong><span>Tampil di katalog publik</span></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="organizer-my-events-section" aria-labelledby="organizerMyEventsTitle">
+          <div class="organizer-submission-heading organizer-dashboard-section-heading" id="organizerEventHeading">
+            <div><p>KELOLA PENGAJUAN</p><h3 id="organizerMyEventsTitle">Acara Saya</h3></div>
+            <div class="organizer-event-heading-actions">
+              <a href="#organizerEventList" class="organizer-dashboard-see-all">Lihat Semua <span aria-hidden="true">→</span></a>
+              <button type="button" id="refreshOrganizerEvents">Muat ulang</button>
+            </div>
+          </div>
+          <div id="organizerEventList" class="organizer-submission-list"></div>
+        </section>
+
+        <section class="organizer-help-section" aria-labelledby="organizerHelpTitle">
+          <div class="organizer-dashboard-section-heading">
+            <div><p>PUSAT INFORMASI</p><h3 id="organizerHelpTitle">Pusat Bantuan &amp; Panduan</h3></div>
+            <span>Informasi penggunaan</span>
+          </div>
+          <div class="organizer-help-grid">
+            <details class="organizer-help-card">
+              <summary><span class="organizer-help-icon">01</span><span><strong>Panduan Pengajuan Acara</strong><small>Alur mengirim acara ke katalog Eventara</small></span><b aria-hidden="true">＋</b></summary>
+              <p>Isi informasi acara, waktu dan lokasi, detail tiket serta pendaftaran, lalu periksa pratinjau sebelum mengirim. Pengajuan akan masuk ke tahap verifikasi admin.</p>
+            </details>
+            <details class="organizer-help-card">
+              <summary><span class="organizer-help-icon">02</span><span><strong>Informasi Status Verifikasi</strong><small>Arti status pada daftar Acara Saya</small></span><b aria-hidden="true">＋</b></summary>
+              <p><b>Menunggu verifikasi</b>: pengajuan sedang ditinjau. <b>Perlu diperbaiki</b>: admin memberi catatan yang perlu ditindaklanjuti. <b>Ditolak</b>: pengajuan tidak diterbitkan. <b>Diterbitkan</b>: acara sudah tampil di katalog publik.</p>
+            </details>
+            <details class="organizer-help-card">
+              <summary><span class="organizer-help-icon">03</span><span><strong>Panduan Perbaikan Pengajuan</strong><small>Menindaklanjuti catatan dari admin</small></span><b aria-hidden="true">＋</b></summary>
+              <p>Buka acara berstatus <b>Perlu diperbaiki</b>, baca catatan admin, pilih <b>Perbaiki &amp; kirim ulang</b>, lalu perbarui informasi yang diminta. Pengajuan yang dikirim ulang kembali menunggu verifikasi.</p>
+            </details>
+          </div>
+        </section>
+
         <button type="button" class="organizer-secondary" id="openAdminPanel" hidden>Panel verifikasi admin</button>
         <p id="organizerDashboardMessage" class="organizer-feedback" role="status"></p>
       </section>
@@ -4323,10 +4616,40 @@ async function loadOrganizerWorkspace(){
   renderOrganizerDashboard();
   organizerShowView('organizerDashboardView');
 }
+function openOrganizerProfileEditor(){
+  if(!organizerProfile)return;
+  const profile=organizerProfile;
+  document.getElementById('profileType').value=profile.type||'individual';
+  document.getElementById('profileDisplayName').value=profile.displayName||'';
+  document.getElementById('profileDescription').value=profile.description||'';
+  document.getElementById('profileCity').value=profile.city||'';
+  document.getElementById('profileWebsite').value=profile.website||'';
+  document.getElementById('profileSocial').value=profile.socialLink||'';
+  document.querySelector('.organizer-profile-form-header h2').textContent='Edit Profil Penyelenggara';
+  document.querySelector('.organizer-profile-form-header .organizer-lead').textContent='Perbarui informasi profil penyelenggara. Perubahan akan disimpan pada akun yang sedang login.';
+  document.getElementById('cancelOrganizerProfileEdit').hidden=false;
+  organizerSetMessage('profileMessage','');
+  organizerShowView('organizerProfileView');
+}
+document.getElementById('organizerEditProfileButton').addEventListener('click',openOrganizerProfileEditor);
+document.getElementById('cancelOrganizerProfileEdit').addEventListener('click',()=>{
+  document.getElementById('cancelOrganizerProfileEdit').hidden=true;
+  document.querySelector('.organizer-profile-form-header h2').textContent='Buat Profil Penyelenggara';
+  document.querySelector('.organizer-profile-form-header .organizer-lead').textContent='Lengkapi identitas penyelenggara untuk memudahkan pengelolaan dan pengajuan acara di Eventara.';
+  renderOrganizerDashboard();organizerShowView('organizerDashboardView');
+});
+document.getElementById('organizerSettingsButton').addEventListener('click',()=>{
+  const panel=document.getElementById('organizerDashboardSettings');
+  const open=panel.hidden;
+  panel.hidden=!open;
+  document.getElementById('organizerSettingsButton').setAttribute('aria-expanded',String(open));
+});
+document.getElementById('organizerDashboardLogoutButton').addEventListener('click',()=>document.getElementById('organizerSignOut').click());
+
 document.getElementById('organizerProfileForm').addEventListener('submit',async event=>{
   event.preventDefault();const button=document.getElementById('saveProfileButton');button.disabled=true;button.textContent='Menyimpan…';organizerSetMessage('profileMessage','');
   const profile={type:document.getElementById('profileType').value,displayName:document.getElementById('profileDisplayName').value.trim(),description:document.getElementById('profileDescription').value.trim(),city:document.getElementById('profileCity').value.trim(),website:document.getElementById('profileWebsite').value.trim(),socialLink:document.getElementById('profileSocial').value.trim()};
-  try{await organizerApi('/api/organizer/profile',{method:'POST',body:JSON.stringify(profile)});await loadOrganizerWorkspace();}
+  try{await organizerApi('/api/organizer/profile',{method:'POST',body:JSON.stringify(profile)});document.getElementById('cancelOrganizerProfileEdit').hidden=true;document.querySelector('.organizer-profile-form-header h2').textContent='Buat Profil Penyelenggara';document.querySelector('.organizer-profile-form-header .organizer-lead').textContent='Lengkapi identitas penyelenggara untuk memudahkan pengelolaan dan pengajuan acara di Eventara.';await loadOrganizerWorkspace();}
   catch(error){organizerSetMessage('profileMessage',error.message,'error');}
   finally{button.disabled=false;button.textContent='Simpan profil';}
 });
@@ -4334,22 +4657,84 @@ const organizerStatusLabels={draft:'DRAF',pending:'MENUNGGU VERIFIKASI',revision
 function renderOrganizerDashboard(){
   const elevated=organizerRole==='admin'||organizerRole==='superadmin';
   const superadmin=organizerRole==='superadmin';
+  const isOrganizer=!elevated;
+  const profile=organizerProfile||{};
+  const displayName=String(profile.displayName||organizerUser?.name||'Penyelenggara').trim();
+  const accountEmail=String(organizerUser?.email||'');
+  const initial=displayName.charAt(0).toUpperCase()||'E';
+  const typeLabel=profile.type==='organization'?'Komunitas / Organisasi':'Individu';
+  const city=String(profile.city||'Wilayah belum diatur');
+  const description=String(profile.description||'Belum ada deskripsi singkat untuk profil ini.');
   document.getElementById('organizerDashboardEyebrow').textContent=superadmin?'PANEL SUPERADMIN':elevated?'PANEL ADMINISTRATOR':'DASHBOARD PENYELENGGARA';
-  document.getElementById('organizerWelcome').textContent=elevated?(superadmin?'Halo, Superadmin':'Halo, Administrator'):'Halo, '+(organizerProfile?.displayName||organizerUser?.name||'Penyelenggara');
+  document.getElementById('organizerWelcome').textContent=elevated?(superadmin?'Halo, Superadmin':'Halo, Administrator'):'Halo, '+displayName+'!';
   document.getElementById('organizerProfileSummary').textContent=elevated
     ?(organizerProfile?'Akun dengan akses '+(superadmin?'superadmin':'administrator')+'. Profil penyelenggara bersifat opsional.':'Akun ini memiliki akses '+(superadmin?'superadmin':'administrator')+'. Profil penyelenggara tidak diperlukan.')
-    :'Profil penyelenggara: '+(organizerProfile?.displayName||'')+' · '+(organizerProfile?.city||'Yogyakarta');
+    :'Kelola profil, pantau proses verifikasi, dan atur seluruh pengajuan acara budayamu di satu tempat.';
   document.getElementById('newEventButton').hidden=elevated;
   document.getElementById('organizerEventHeading').hidden=elevated;
   document.getElementById('organizerEventList').hidden=elevated;
+  document.getElementById('organizerEditProfileButton').hidden=elevated||!organizerProfile;
+  document.getElementById('organizerSettingsButton').hidden=elevated;
+  const dashboardProfileCard=document.querySelector('.organizer-dashboard-profile-card');
+  const activitySection=document.querySelector('.organizer-activity-section');
+  const helpSection=document.querySelector('.organizer-help-section');
+  if(dashboardProfileCard)dashboardProfileCard.hidden=elevated;
+  if(activitySection)activitySection.hidden=elevated;
+  if(helpSection)helpSection.hidden=elevated;
+  document.getElementById('organizerDashboardAvatar').textContent=initial;
+  document.getElementById('organizerDashboardProfileName').textContent=displayName;
+  document.getElementById('organizerDashboardProfileType').textContent=typeLabel;
+  document.getElementById('organizerDashboardProfileCity').textContent=city;
+  document.getElementById('organizerDashboardProfileDescription').textContent=description;
+  document.getElementById('organizerDashboardAccountEmail').textContent=accountEmail||'Email tidak tersedia';
+  const settings=document.getElementById('organizerDashboardSettings');
+  settings.hidden=true;
+  document.getElementById('organizerSettingsButton').setAttribute('aria-expanded','false');
+
+  const total=organizerEvents.length;
+  const pending=organizerEvents.filter(item=>item&&item.status==='pending').length;
+  const revision=organizerEvents.filter(item=>item&&item.status==='revision').length;
+  const published=organizerEvents.filter(item=>item&&item.status==='published').length;
+  document.getElementById('organizerStatTotal').textContent=String(total);
+  document.getElementById('organizerStatPending').textContent=String(pending);
+  document.getElementById('organizerStatRevision').textContent=String(revision);
+  document.getElementById('organizerStatPublished').textContent=String(published);
+
   const adminButton=document.getElementById('openAdminPanel');
   adminButton.hidden=!elevated;
   adminButton.textContent=superadmin?'Buka Panel Superadmin':'Panel verifikasi admin';
-  const list=document.getElementById('organizerEventList');list.innerHTML='';
-  if(!organizerEvents.length){const empty=document.createElement('p');empty.className='organizer-feedback';empty.textContent='Belum ada acara yang diajukan dari akun ini.';list.appendChild(empty);return;}
+  const list=document.getElementById('organizerEventList');
+  list.replaceChildren();
+  if(!isOrganizer){
+    const empty=adminText('p','organizer-feedback','Tampilan pengelolaan acara penyelenggara tidak digunakan pada akun administrator.');
+    list.appendChild(empty);return;
+  }
+  if(!organizerEvents.length){
+    const empty=document.createElement('div');empty.className='organizer-empty-state';
+    const art=document.createElement('span');art.className='organizer-empty-art';art.setAttribute('aria-hidden','true');
+    art.innerHTML='<svg viewBox="0 0 72 72"><rect x="12" y="14" width="48" height="46" rx="7"/><path d="M12 27h48M24 9v11M48 9v11M23 39h8m10 0h8M23 49h8"/><path d="m46 49 4 4 8-9"/><path d="M8 9c3-3 7-3 10 0M54 8c4-2 8 0 10 4"/></svg>';
+    const copy=document.createElement('div');copy.className='organizer-empty-copy';
+    const title=document.createElement('h4');title.textContent='Belum Ada Acara';
+    const message=document.createElement('p');message.textContent='Acara yang kamu ajukan akan muncul di sini setelah dikirim.';
+    copy.append(title,message);
+    const action=document.createElement('button');action.type='button';action.className='organizer-primary';action.textContent='Ajukan Acara Pertama';
+    action.addEventListener('click',()=>document.getElementById('newEventButton').click());
+    empty.append(art,copy,action);list.appendChild(empty);
+    return;
+  }
   organizerEvents.slice().sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).forEach(item=>{
-    const row=document.createElement('article');row.className='organizer-submission';
-    const left=document.createElement('div');const title=document.createElement('h4');title.textContent=item.title||'Tanpa nama';const meta=document.createElement('p');meta.textContent=(item.category||'Kategori belum diisi')+' · '+(item.startDate||'Tanggal belum diatur');left.append(title,meta);
+    const row=document.createElement('article');row.className='organizer-submission';row.dataset.status=String(item.status||'');
+    const posterWrap=document.createElement('span');posterWrap.className='organizer-dashboard-event-poster';
+    const poster=document.createElement('img');poster.loading='lazy';poster.alt='Poster '+String(item.title||'acara');
+    poster.src=item.posterUrl||item.posterPath||fallbackEventImage;
+    poster.onerror=()=>{if(poster.src!==fallbackEventImage)poster.src=fallbackEventImage;};
+    posterWrap.appendChild(poster);
+    const left=document.createElement('div');left.className='organizer-dashboard-event-copy';
+    const category=document.createElement('span');category.className='event-kicker';category.textContent=item.category||'Acara budaya';
+    const title=document.createElement('h4');title.textContent=item.title||'Tanpa nama';
+    const meta=document.createElement('p');meta.textContent=(item.startDate||'Tanggal belum diatur')+(item.startTime?' · '+item.startTime:'');
+    const location=document.createElement('p');location.textContent=[item.venue,item.district].filter(Boolean).join(' · ')||'Lokasi belum diatur';
+    left.append(category,title,meta,location);
     const status=document.createElement('span');status.className='organizer-status';status.textContent=organizerStatusLabels[item.status]||String(item.status||'STATUS');
     const statusWrap=document.createElement('div');statusWrap.className='organizer-submission-actions';statusWrap.appendChild(status);
     if(item.status==='revision'){
@@ -4358,9 +4743,14 @@ function renderOrganizerDashboard(){
       edit.addEventListener('click',()=>openOrganizerEventForEdit(item));
       statusWrap.append(note,edit);
     }
-    row.append(left,statusWrap);list.appendChild(row);
+    row.append(posterWrap,left,statusWrap);list.appendChild(row);
   });
 }
+
+document.querySelector('.organizer-dashboard-see-all')?.addEventListener('click',event=>{
+  event.preventDefault();
+  document.getElementById('organizerEventList').scrollIntoView({behavior:'smooth',block:'start'});
+});
 document.getElementById('refreshOrganizerEvents').addEventListener('click',async()=>{
   try{await loadOrganizerWorkspace();organizerSetMessage('organizerDashboardMessage','Daftar acara diperbarui.','success');}
   catch(error){organizerSetMessage('organizerDashboardMessage',error.message,'error');}
