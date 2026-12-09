@@ -2,11 +2,9 @@ import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
 
 interface Env {
   DB: D1Database;
-  MEDIA: R2Bucket;
   OIDC_ISSUER: string;
   OIDC_AUDIENCE: string;
   OIDC_JWKS_URL: string;
-  MEDIA_SIGNING_SECRET?: string;
   ALLOWED_ORIGINS?: string;
   EVENTARA_ADMIN_EMAILS?: string;
   EVENTARA_SUPERADMIN_EMAILS?: string;
@@ -78,21 +76,23 @@ function cors(request: Request, env: Env) {
   return headers;
 }
 
-async function signedMediaUrl(row: EventRow, origin: string, env: Env) {
-  if (!row.poster_path) return "";
-  const base = `${origin}/api/media?key=${encodeURIComponent(row.poster_path)}`;
-  if (row.status === "published") return base;
-  if (!env.MEDIA_SIGNING_SECRET) return "";
-  const expires = Math.floor(Date.now() / 1000) + 3600;
-  const message = row.poster_path + "\\n" + expires;
-  const cryptoKey = await crypto.subtle.importKey(
-    "raw", new TextEncoder().encode(env.MEDIA_SIGNING_SECRET),
-    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
-  );
-  const signature = await crypto.subtle.sign("HMAC", cryptoKey, new TextEncoder().encode(message));
-  const encoded = btoa(String.fromCharCode(...new Uint8Array(signature)))
-    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-  return base + "&expires=" + expires + "&sig=" + encoded;
+function drivePosterUrl(value: string) {
+  const raw = textValue(value, 1000);
+  if (!raw) return "";
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:" || url.hostname !== "drive.google.com") return "";
+    const pathMatch = url.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]+)/);
+    const fileId = pathMatch?.[1] || url.searchParams.get("id") || "";
+    if (!/^[A-Za-z0-9_-]{10,}$/.test(fileId)) return "";
+    return `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w1600`;
+  } catch {
+    return "";
+  }
+}
+
+async function signedMediaUrl(row: EventRow, _origin: string, _env: Env) {
+  return drivePosterUrl(row.poster_path);
 }
 
 async function toEvent(row: EventRow, origin: string, env: Env) {
@@ -272,8 +272,7 @@ type EventInput = {
   startTime?: string; endTime?: string; venue?: string; address?: string; district?: string;
   mapLink?: string; latitude?: string | number; longitude?: string | number;
   ticketType?: string; ticketPrice?: string; ticketLink?: string; registrationInfo?: string;
-  status?: string; posterBase64?: string; posterContentType?: string; posterName?: string;
-  responsibilityLetterBase64?: string; responsibilityLetterContentType?: string;
+  status?: string; posterUrl?: string; posterName?: string;
   responsibilityLetterName?: string;
 };
 
@@ -286,56 +285,6 @@ async function readBody(request: Request): Promise<Record<string, unknown>> {
 
 function textValue(value: unknown, max = 4000) {
   return String(value ?? "").trim().slice(0, max);
-}
-
-function safeFilePart(value: string) {
-  return value.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80) || "file";
-}
-
-function cleanEvent(input: EventInput) {
-  const links = Array.isArray(input.supportingLinks)
-    ? input.supportingLinks.filter((value): value is string => typeof value === "string" && /^https?:\/\//i.test(value.trim())).map(value => value.trim()).slice(0, 12)
-    : [];
-  const latitude = Number(input.latitude);
-  const longitude = Number(input.longitude);
-  return {
-    title: textValue(input.title, 200),
-    category: textValue(input.category, 100),
-    description: textValue(input.description, 10000),
-    cultural_relevance: textValue(input.culturalRelevance, 3000),
-    supporting_links_json: JSON.stringify(links),
-    format: ["Luring", "Daring", "Hibrida"].includes(String(input.format)) ? String(input.format) : "Luring",
-    start_date: textValue(input.startDate, 20),
-    end_date: textValue(input.endDate, 20),
-    start_time: textValue(input.startTime, 20),
-    end_time: textValue(input.endTime, 20),
-    venue: textValue(input.venue, 250),
-    address: textValue(input.address, 500),
-    district: textValue(input.district, 120),
-    map_link: /^https?:\/\//i.test(String(input.mapLink || "")) ? textValue(input.mapLink, 1000) : "",
-    latitude: Number.isFinite(latitude) && input.latitude !== "" && latitude >= -90 && latitude <= 90 ? latitude : null,
-    longitude: Number.isFinite(longitude) && input.longitude !== "" && longitude >= -180 && longitude <= 180 ? longitude : null,
-    ticket_type: input.ticketType === "Berbayar" ? "Berbayar" : "Gratis",
-    ticket_price: textValue(input.ticketPrice, 100),
-    ticket_link: /^https?:\/\//i.test(String(input.ticketLink || "")) ? textValue(input.ticketLink, 1000) : "",
-    registration_info: textValue(input.registrationInfo, 2000),
-    responsibility_letter_name: textValue(input.responsibilityLetterName, 200),
-  };
-}
-
-async function storeUpload(env: Env, folder: "event-posters" | "event-evidence", ownerId: string, eventId: string, base64?: string, contentType?: string, fileName?: string) {
-  if (!base64 || !contentType) return "";
-  const allowed = ["image/jpeg", "image/png", "application/pdf"];
-  if (!allowed.includes(contentType)) throw new Error("Jenis file tidak didukung.");
-  if (base64.length > 11_200_000) throw new Error("Ukuran file melebihi batas 8 MB.");
-  let binary: string;
-  try { binary = atob(base64); } catch { throw new Error("Data file tidak valid."); }
-  if (binary.length > 8 * 1024 * 1024) throw new Error("Ukuran file melebihi batas 8 MB.");
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  const key = folder + "/" + safeFilePart(ownerId) + "/" + eventId + "/" + safeFilePart(fileName || "upload");
-  await env.MEDIA.put(key, bytes, { httpMetadata: { contentType } });
-  return key;
 }
 
 function eventValues(record: Record<string, unknown>) {
@@ -376,62 +325,16 @@ function adminRecordId(email: string) {
   return "adm_" + (hash >>> 0).toString(16);
 }
 
-async function handleMedia(request: Request, env: Env, user: AuthUser | null, origin: string) {
-  const key = new URL(request.url).searchParams.get("key");
-  if (!key || (!key.startsWith("event-posters/") && !key.startsWith("event-evidence/"))) {
-    return failure("Media tidak ditemukan.", 404);
-  }
-
-  const isEvidence = key.startsWith("event-evidence/");
-  const event = isEvidence
-    ? await env.DB.prepare("SELECT * FROM events WHERE responsibility_letter_path = ? LIMIT 1").bind(key).first<EventRow>()
-    : await env.DB.prepare("SELECT * FROM events WHERE poster_path = ? LIMIT 1").bind(key).first<EventRow>();
-  if (!event) return failure("Media tidak ditemukan.", 404);
-
-  if (isEvidence) {
-    if (!user) return failure("Akses media ditolak.", 401);
-    const owner = await isOwner(user, env, event);
-    const role = await roleFor(user, env);
-    if (!owner && role !== "admin" && role !== "superadmin") return failure("Akses media ditolak.", 403);
-  } else if (event.status !== "published") {
-    const expires = Number(new URL(request.url).searchParams.get("expires"));
-    const signature = new URL(request.url).searchParams.get("sig") || "";
-    if (!env.MEDIA_SIGNING_SECRET || !Number.isInteger(expires) || expires < Math.floor(Date.now() / 1000) || expires > Math.floor(Date.now() / 1000) + 3600) {
-      return failure("Tautan media kedaluwarsa.", 403);
-    }
-    const cryptoKey = await crypto.subtle.importKey(
-      "raw", new TextEncoder().encode(env.MEDIA_SIGNING_SECRET),
-      { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
-    );
-    const message = key + "\\n" + expires;
-    const expected = await crypto.subtle.sign("HMAC", cryptoKey, new TextEncoder().encode(message));
-    const expectedText = btoa(String.fromCharCode(...new Uint8Array(expected)))
-      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-    if (signature !== expectedText) return failure("Tautan media tidak valid.", 403);
-  }
-
-  const object = await env.MEDIA.get(key);
-  if (!object) return failure("File tidak ditemukan di penyimpanan.", 404);
-  const headers = new Headers();
-  object.writeHttpMetadata(headers);
-  headers.set("etag", object.httpEtag);
-  headers.set("Cache-Control", !isEvidence && event.status === "published" ? "public, max-age=3600" : "private, no-store");
-  return new Response(object.body, { headers });
-}
 async function route(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname;
   const method = request.method.toUpperCase();
 
   if (method === "GET" && path === "/api/_healthcheck") {
-    return response({ message: "Success", service: "eventara-budaya-api", storage: "cloudflare-d1-r2" });
+    return response({ message: "Success", service: "eventara-budaya-api", storage: "cloudflare-d1-google-drive-link" });
   }
 
   const user = await authenticate(request, env);
-
-  if (method === "GET" && path === "/api/media") {
-    return handleMedia(request, env, user, url.origin);
-  }
 
   if (method === "GET" && path === "/api/public/events") {
     const today = jakartaToday();
@@ -503,26 +406,20 @@ async function route(request: Request, env: Env): Promise<Response> {
     const fields = cleanEvent(body);
     if (!fields.title) return failure("Nama acara wajib diisi.", 400);
     const status = body.status === "pending" ? "pending" : "draft";
-    if (status === "pending" && (!body.posterBase64 || !fields.start_date || !fields.end_date || !fields.venue || !fields.cultural_relevance)) {
-      return failure("Poster, tanggal, lokasi, dan relevansi budaya wajib dilengkapi untuk pengajuan.", 400);
+    const posterPath = drivePosterUrl(textValue(body.posterUrl, 1000));
+    if (body.posterUrl && !posterPath) return failure("Gunakan tautan berbagi file Google Drive yang valid.", 400);
+    if (status === "pending" && (!posterPath || !fields.start_date || !fields.end_date || !fields.venue || !fields.cultural_relevance)) {
+      return failure("Tautan poster Google Drive, tanggal, lokasi, dan relevansi budaya wajib dilengkapi untuk pengajuan.", 400);
     }
     const id = "evt_" + crypto.randomUUID().replace(/-/g, "");
-    let posterPath = "";
-    let evidencePath = "";
-    try {
-      posterPath = await storeUpload(env, "event-posters", user.subject, id, body.posterBase64, body.posterContentType, body.posterName);
-      evidencePath = await storeUpload(env, "event-evidence", user.subject, id, body.responsibilityLetterBase64, body.responsibilityLetterContentType, body.responsibilityLetterName);
-    } catch (error) {
-      return failure(error instanceof Error ? error.message : "Unggahan file gagal.", 400);
-    }
     const timestamp = now();
     const ids = await legacyOwnerIds(user, env);
     await insertEvent(env, {
       id, legacy_event_id: null, owner_id: user.subject, legacy_owner_id: ids.find(value => value !== user.subject) || null,
       organizer_name: profile.display_name, ...fields,
-      poster_path: posterPath, poster_name: textValue(body.posterName, 200),
-      poster_content_type: textValue(body.posterContentType, 100),
-      responsibility_letter_path: evidencePath, status, admin_note: "",
+      poster_path: posterPath, poster_name: textValue(body.posterName, 200) || "Poster Google Drive",
+      poster_content_type: posterPath ? "image/*" : "",
+      responsibility_letter_path: "", status, admin_note: "",
       created_at: timestamp, updated_at: timestamp, published_at: "",
       cancellation_requested: 0, cancellation_reason: "", cancellation_requested_at: "",
       cancellation_admin_note: "", cancelled_at: "",
@@ -542,19 +439,12 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (!profile) return failure("Profil penyelenggara tidak ditemukan.", 400);
     const fields = cleanEvent(body);
     if (!fields.title) return failure("Nama acara wajib diisi.", 400);
-    if (body.status === "pending" && (!fields.start_date || !fields.end_date || !fields.venue || !fields.cultural_relevance || (!body.posterBase64 && !existing.poster_path))) {
-      return failure("Poster, tanggal, lokasi, dan relevansi budaya wajib dilengkapi untuk pengajuan.", 400);
+    const submittedPosterPath = body.posterUrl ? drivePosterUrl(textValue(body.posterUrl, 1000)) : "";
+    if (body.posterUrl && !submittedPosterPath) return failure("Gunakan tautan berbagi file Google Drive yang valid.", 400);
+    if (body.status === "pending" && (!fields.start_date || !fields.end_date || !fields.venue || !fields.cultural_relevance || !(submittedPosterPath || existing.poster_path))) {
+      return failure("Tautan poster Google Drive, tanggal, lokasi, dan relevansi budaya wajib dilengkapi untuk pengajuan.", 400);
     }
-    let posterPath = existing.poster_path || "";
-    let evidencePath = existing.responsibility_letter_path || "";
-    try {
-      const newPoster = await storeUpload(env, "event-posters", user.subject, existing.id, body.posterBase64, body.posterContentType, body.posterName);
-      const newEvidence = await storeUpload(env, "event-evidence", user.subject, existing.id, body.responsibilityLetterBase64, body.responsibilityLetterContentType, body.responsibilityLetterName);
-      if (newPoster) posterPath = newPoster;
-      if (newEvidence) evidencePath = newEvidence;
-    } catch (error) {
-      return failure(error instanceof Error ? error.message : "Unggahan file gagal.", 400);
-    }
+    const posterPath = submittedPosterPath || existing.poster_path || "";
     const timestamp = now();
     const status = existing.status === "published" ? "published"
       : body.status === "pending" ? "pending"
@@ -566,9 +456,9 @@ async function route(request: Request, env: Env): Promise<Response> {
     const ok = await updateEvent(env, existing.id, {
       ...fields, owner_id: user.subject, legacy_owner_id: existing.legacy_owner_id || (existing.owner_id !== user.subject ? existing.owner_id : ids.find(value => value !== user.subject) || null),
       organizer_name: profile.display_name, poster_path: posterPath,
-      poster_name: textValue(body.posterName, 200) || existing.poster_name,
-      poster_content_type: textValue(body.posterContentType, 100) || existing.poster_content_type,
-      responsibility_letter_path: evidencePath,
+      poster_name: submittedPosterPath ? (textValue(body.posterName, 200) || "Poster Google Drive") : existing.poster_name,
+      poster_content_type: submittedPosterPath ? "image/*" : existing.poster_content_type,
+      responsibility_letter_path: existing.responsibility_letter_path || "",
       status, admin_note: status === "pending" && existing.status === "revision" ? "" : existing.admin_note,
       updated_at: timestamp, history_json: JSON.stringify(history.slice(-40)),
     });
