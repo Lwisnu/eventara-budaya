@@ -1525,6 +1525,265 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   .upcoming-agenda-next { display: none; }
 }
 
+
+/* Event recommendations: 10 published events in a draggable, timed horizontal carousel. */
+.recommendation-section {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px max(4.5%, calc((100vw - 1320px) / 2 + 36px)) 17px;
+  background: #F8F4ED;
+  color: #173F35;
+}
+.recommendation-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 27px;
+}
+.recommendation-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  color: #173F35;
+  font: 700 23px/1.1 Georgia, "Times New Roman", serif;
+  white-space: nowrap;
+}
+.recommendation-heading h2 svg {
+  width: 27px;
+  height: 27px;
+  color: #D9A33D;
+  flex: 0 0 auto;
+}
+.recommendation-heading-rule {
+  display: block;
+  width: clamp(32px, 5vw, 76px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #D9A33D);
+}
+.recommendation-heading-rule:last-child {
+  background: linear-gradient(90deg, #D9A33D, transparent);
+}
+.recommendation-subtitle {
+  margin: 3px 0 12px;
+  color: #68746C;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.recommendation-carousel {
+  position: relative;
+  max-width: 1320px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.recommendation-track {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 2px 9px;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  cursor: grab;
+  -webkit-overflow-scrolling: touch;
+}
+.recommendation-track::-webkit-scrollbar { display: none; }
+.recommendation-track.is-dragging {
+  cursor: grabbing;
+  scroll-behavior: auto;
+  scroll-snap-type: none;
+  user-select: none;
+}
+.recommendation-card {
+  position: relative;
+  flex: 0 0 calc((100% - 28px) / 3);
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 88px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #D7C6A0;
+  border-radius: 12px;
+  background: #073A2E;
+  color: #F8F4ED;
+  text-align: left;
+  box-shadow: 0 2px 5px rgba(30, 45, 34, .12);
+  scroll-snap-align: start;
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.recommendation-card:hover {
+  transform: translateY(-2px);
+  border-color: #C99D46;
+  box-shadow: 0 5px 12px rgba(30, 45, 34, .19);
+}
+.recommendation-card-image {
+  position: relative;
+  flex: 0 0 39%;
+  min-width: 0;
+  overflow: hidden;
+  background: #153B30;
+}
+.recommendation-card-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 88px;
+  object-fit: cover;
+  transition: transform .25s ease;
+}
+.recommendation-card:hover .recommendation-card-image img { transform: scale(1.045); }
+.recommendation-card-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 66%, rgba(4, 36, 28, .22));
+}
+.recommendation-badge {
+  position: absolute;
+  z-index: 1;
+  top: 7px;
+  left: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 14px);
+  padding: 4px 7px;
+  overflow: hidden;
+  border: 1px solid rgba(128, 91, 28, .23);
+  border-radius: 6px;
+  background: #F4D17E;
+  color: #2D291B;
+  font-size: 8px;
+  line-height: 1;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recommendation-badge svg { width: 10px; height: 10px; flex: 0 0 auto; }
+.recommendation-card-copy {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  gap: 4px;
+  padding: 9px 11px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(211, 173, 94, .13), transparent 43%),
+    #073A2E;
+}
+.recommendation-card-copy::after {
+  content: "";
+  position: absolute;
+  right: -14px;
+  top: -7px;
+  width: 78px;
+  height: 78px;
+  border: 1px solid rgba(213, 179, 111, .24);
+  border-radius: 45% 55% 45% 55%;
+  transform: rotate(35deg);
+  pointer-events: none;
+}
+.recommendation-card-copy h3 {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: #FFFDF5;
+  font: 700 13px/1.2 'DM Sans', sans-serif;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.recommendation-card-meta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  color: #E5E9DF;
+  font-size: 9px;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.recommendation-card-meta svg {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  color: #F0CE7A;
+}
+.recommendation-card-cta {
+  position: relative;
+  z-index: 1;
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 1px;
+  padding: 4px 8px;
+  border: 1px solid #D9AE56;
+  border-radius: 6px;
+  color: #FFE4A0;
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.recommendation-card:hover .recommendation-card-cta {
+  background: #D9AE56;
+  color: #142B22;
+}
+.recommendation-state {
+  width: 100%;
+  margin: 0;
+  padding: 18px 12px;
+  border: 1px dashed #D9CCB5;
+  border-radius: 9px;
+  color: #68746C;
+  text-align: center;
+  font-size: 12px;
+}
+@media (min-width: 761px) and (max-width: 1099px) {
+  .recommendation-section { padding: 18px 28px 20px; }
+  .recommendation-card { flex-basis: calc((100% - 14px) / 2); }
+  .recommendation-card { min-height: 94px; }
+}
+@media (max-width: 760px) {
+  .recommendation-section { padding: 22px 18px 24px; }
+  .recommendation-heading { justify-content: flex-start; gap: 9px; }
+  .recommendation-heading-rule { display: none; }
+  .recommendation-heading h2 { font-size: 20px; }
+  .recommendation-heading h2 svg { width: 23px; height: 23px; }
+  .recommendation-subtitle { text-align: left; margin: 5px 0 12px; }
+  .recommendation-track { gap: 10px; padding-bottom: 9px; }
+  .recommendation-card { flex-basis: min(84vw, 350px); min-height: 100px; }
+  .recommendation-card-image img { min-height: 100px; }
+  .recommendation-card-copy { padding: 10px 11px; }
+  .recommendation-card-copy h3 { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recommendation-track { scroll-behavior: auto; }
+  .recommendation-card,
+  .recommendation-card-image img { transition: none; }
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -1578,6 +1837,22 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 <button class="category-item" data-category="Festival & kirab"><svg viewBox="0 0 40 40"><path d="M20 4l3 10 10 3-10 3-3 10-3-10-10-3 10-3 3-10ZM31 27l1.5 4.5L37 33l-4.5 1.5L31 39l-1.5-4.5L25 33l4.5-1.5L31 27Z"/></svg><span>Festival &amp; kirab</span></button>
 <button class="category-item" data-category="Workshop budaya"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15"/><path d="M20 10v11h8"/></svg><span>Workshop budaya</span></button>
 <button class="category-item" data-category="Sastra & diskusi"><svg viewBox="0 0 40 40"><path d="M4 8h10c4 0 6 3 6 6v21c0-4-3-6-7-6H4V8ZM36 8H26c-4 0-6 3-6 6v21c0-4 3-6 7-6h9V8Z"/></svg><span>Sastra &amp; diskusi</span></button>
+</section>
+<section class="recommendation-section" id="event-rekomendasi" aria-labelledby="recommendationTitle">
+  <div class="recommendation-heading">
+    <span class="recommendation-heading-rule" aria-hidden="true"></span>
+    <h2 id="recommendationTitle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 2.9 6 6.6 1-4.8 4.7 1.1 6.6-5.8-3.1-5.8 3.1 1.1-6.6L2.5 9l6.6-1L12 2Z"/></svg>
+      Event Rekomendasi
+    </h2>
+    <span class="recommendation-heading-rule" aria-hidden="true"></span>
+  </div>
+  <p class="recommendation-subtitle">Pilihan acara budaya yang patut kamu kunjungi.</p>
+  <div class="recommendation-carousel" id="recommendationCarousel" aria-roledescription="carousel" aria-label="Sepuluh event rekomendasi">
+    <div class="recommendation-track" id="recommendationTrack" aria-live="off">
+      <p class="recommendation-state">Memuat event rekomendasi…</p>
+    </div>
+  </div>
 </section>
 <main>
 <section class="events-section" id="agenda">
@@ -2096,6 +2371,7 @@ function getFilteredCatalogEvents(){
 }
 function renderPublicCatalog(){
   renderUpcomingAgenda();
+  renderRecommendations();
   if(!publicEventGrid||!emptyState)return;
   const count=document.getElementById('eventCount');
   const source=document.getElementById('catalogSource');
@@ -2144,6 +2420,109 @@ function renderPublicCatalog(){
   });
   publicEventGrid.appendChild(fragment);
   publicEventGrid.style.display='grid';emptyState.style.display='none';
+}
+function getRecommendationEvents(){
+  if(!Array.isArray(catalogState.events))return [];
+  const today=new Date();today.setHours(0,0,0,0);
+  return catalogState.events
+    .filter(item=>{
+      if(item.status!=='published')return false;
+      const start=parseCatalogDate(item.startDate);
+      const end=parseCatalogDate(item.endDate||item.startDate);
+      if(!start||!end)return false;
+      end.setHours(23,59,59,999);
+      return end>=today;
+    })
+    .sort((a,b)=>{
+      const byDate=String(a.startDate||'').localeCompare(String(b.startDate||''));
+      if(byDate!==0)return byDate;
+      return String(a.startTime||'').localeCompare(String(b.startTime||''));
+    })
+    .slice(0,10);
+}
+function recommendationDateLabel(item){
+  const start=formatCatalogDate(item.startDate);
+  if(!item.endDate||item.endDate===item.startDate)return start;
+  return start+' – '+formatCatalogDate(item.endDate);
+}
+let recommendationAutoTimer=null;
+let recommendationResumeTimer=null;
+let recommendationPointerDown=false;
+function stopRecommendationAuto(){
+  if(recommendationAutoTimer){clearInterval(recommendationAutoTimer);recommendationAutoTimer=null;}
+}
+function startRecommendationAuto(){
+  stopRecommendationAuto();
+  const track=document.getElementById('recommendationTrack');
+  if(!track||track.children.length<=3||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  recommendationAutoTimer=setInterval(()=>{
+    const carousel=document.getElementById('recommendationCarousel');
+    if(!carousel||document.hidden||carousel.matches(':hover')||carousel.matches(':focus-within')||recommendationPointerDown)return;
+    const first=track.querySelector('.recommendation-card');
+    if(!first)return;
+    const step=first.getBoundingClientRect().width+parseFloat(getComputedStyle(track).columnGap||getComputedStyle(track).gap||'0');
+    const max=track.scrollWidth-track.clientWidth;
+    if(max<=4)return;
+    if(track.scrollLeft>=max-8){
+      track.scrollTo({left:0,behavior:'smooth'});
+    }else{
+      track.scrollTo({left:Math.min(track.scrollLeft+step,max),behavior:'smooth'});
+    }
+  },3000);
+}
+function renderRecommendations(){
+  const track=document.getElementById('recommendationTrack');
+  if(!track)return;
+  if(catalogState.loading){
+    track.replaceChildren();
+    const state=document.createElement('p');state.className='recommendation-state';state.textContent='Memuat event rekomendasi…';
+    track.appendChild(state);stopRecommendationAuto();return;
+  }
+  if(catalogState.error){
+    track.replaceChildren();
+    const state=document.createElement('p');state.className='recommendation-state';state.textContent='Event rekomendasi belum dapat dimuat. Silakan coba lagi beberapa saat lagi.';
+    track.appendChild(state);stopRecommendationAuto();return;
+  }
+  const events=getRecommendationEvents();
+  track.replaceChildren();
+  if(!events.length){
+    const state=document.createElement('p');state.className='recommendation-state';
+    state.textContent='Belum ada acara yang dapat direkomendasikan. Acara akan muncul setelah diterbitkan admin.';
+    track.appendChild(state);stopRecommendationAuto();return;
+  }
+  const fragment=document.createDocumentFragment();
+  events.forEach(item=>{
+    const card=document.createElement('button');
+    card.type='button';card.className='recommendation-card';
+    card.setAttribute('aria-label','Lihat detail '+String(item.title||'acara budaya'));
+    const imageWrap=document.createElement('span');imageWrap.className='recommendation-card-image';
+    const image=document.createElement('img');image.loading='lazy';
+    image.alt='Poster '+String(item.title||'acara budaya');
+    image.src=item.posterUrl||item.posterPath||fallbackEventImage;
+    image.onerror=()=>{if(image.src!==fallbackEventImage)image.src=fallbackEventImage;};
+    const badge=document.createElement('span');badge.className='recommendation-badge';
+    badge.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 2.8 6 6.6 1-4.8 4.7 1.1 6.6-5.7-3.1-5.8 3.1 1.1-6.6L2.5 9l6.6-1L12 2Z"/></svg> Eventara Pilihan';
+    imageWrap.append(image,badge);
+    const copy=document.createElement('span');copy.className='recommendation-card-copy';
+    const title=document.createElement('span');title.className='recommendation-card-copy-title';
+    title.textContent=item.title||'Tanpa nama';
+    const date=document.createElement('span');date.className='recommendation-card-meta';
+    date.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>';
+    const dateText=document.createElement('span');dateText.textContent=recommendationDateLabel(item);
+    date.appendChild(dateText);
+    const location=document.createElement('span');location.className='recommendation-card-meta';
+    location.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+    const locationText=document.createElement('span');locationText.textContent=catalogLocation(item)||'Lokasi menyusul';
+    location.appendChild(locationText);
+    const cta=document.createElement('span');cta.className='recommendation-card-cta';cta.textContent='Lihat Detail →';
+    copy.append(title,date,location,cta);
+    card.append(imageWrap,copy);
+    card.addEventListener('click',()=>openPublicEventDetail(item));
+    fragment.appendChild(card);
+  });
+  track.appendChild(fragment);
+  if(recommendationResumeTimer){clearTimeout(recommendationResumeTimer);recommendationResumeTimer=null;}
+  startRecommendationAuto();
 }
 function getUpcomingAgendaEvents(){
   if(!Array.isArray(catalogState.events))return [];
@@ -2229,6 +2608,35 @@ function renderUpcomingAgenda(){
   });
   list.appendChild(fragment);
   next.hidden=events.length<=4;
+}
+const recommendationCarousel=document.getElementById('recommendationCarousel');
+const recommendationTrack=document.getElementById('recommendationTrack');
+if(recommendationCarousel&&recommendationTrack){
+  recommendationCarousel.addEventListener('mouseenter',stopRecommendationAuto);
+  recommendationCarousel.addEventListener('mouseleave',startRecommendationAuto);
+  recommendationCarousel.addEventListener('focusin',stopRecommendationAuto);
+  recommendationCarousel.addEventListener('focusout',()=>{setTimeout(startRecommendationAuto,150);});
+  recommendationTrack.addEventListener('pointerdown',()=>{
+    recommendationPointerDown=true;
+    stopRecommendationAuto();
+    if(recommendationResumeTimer)clearTimeout(recommendationResumeTimer);
+  });
+  window.addEventListener('pointerup',()=>{
+    if(!recommendationPointerDown)return;
+    recommendationPointerDown=false;
+    if(recommendationResumeTimer)clearTimeout(recommendationResumeTimer);
+    recommendationResumeTimer=setTimeout(startRecommendationAuto,5000);
+  });
+  recommendationTrack.addEventListener('keydown',event=>{
+    if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
+      stopRecommendationAuto();
+      if(recommendationResumeTimer)clearTimeout(recommendationResumeTimer);
+      recommendationResumeTimer=setTimeout(startRecommendationAuto,5000);
+    }
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)stopRecommendationAuto();else startRecommendationAuto();
+  });
 }
 document.getElementById('upcomingAgendaNext').addEventListener('click',()=>{
   const list=document.getElementById('upcomingAgendaList');
