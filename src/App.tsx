@@ -176,7 +176,6 @@ function App() {
   const [locationMessage, setLocationMessage] = useState('');
   const [showOrganizerPortal, setShowOrganizerPortal] = useState(false);
   const [publishedEvents, setPublishedEvents] = useState<EventItem[]>([]);
-  const [archivedEvents, setArchivedEvents] = useState<EventItem[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -197,23 +196,6 @@ function App() {
         };
       }));
     }).catch(() => { /* Keep the sample catalog visible if the submission service is unavailable. */ });
-    api.get('/api/public/events/archive').then(response => {
-      const rows = response.data.events as Array<{ id: string; title: string; category: string; description: string; startDate: string; endDate: string; startTime?: string; endTime?: string; venue: string; address?: string; district: string; format?: string; mapLink?: string; organizerName?: string; ticketType: 'Gratis' | 'Berbayar'; ticketPrice?: string; ticketLink?: string; registrationInfo?: string; supportingLinks?: string[]; posterUrl?: string; posterContentType?: string; status?: string }>;
-      if (!active) return;
-      setArchivedEvents(rows.map(row => {
-        const formatDate = (value: string) => value ? new Date(value + 'T00:00:00').toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Jadwal menyusul';
-        const isImage = row.posterContentType === 'image/jpeg' || row.posterContentType === 'image/png';
-        return {
-          id: row.id, title: row.title, category: row.category, date: row.startDate === row.endDate ? formatDate(row.startDate) : formatDate(row.startDate) + ' – ' + formatDate(row.endDate),
-          startDate: row.startDate, endDate: row.endDate, location: [row.venue, row.district].filter(Boolean).join(', '), district: row.district || '', mapLink: row.mapLink || '',
-          address: row.address || '', format: row.format || '', startTime: row.startTime || '', endTime: row.endTime || '',
-          organizerName: row.organizerName || '', ticketPrice: row.ticketPrice || '', ticketLink: row.ticketLink || '',
-          registrationInfo: row.registrationInfo || '', supportingLinks: row.supportingLinks || [],
-          image: isImage && row.posterUrl ? row.posterUrl : 'https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=900&q=85',
-          description: row.description, latitude: 0, longitude: 0, ticketType: row.ticketType, status: row.status || 'published',
-        };
-      }));
-    }).catch(() => { /* Archive remains empty if the archive service is unavailable. */ });
     return () => { active = false; };
   }, []);
 
@@ -359,9 +341,6 @@ function App() {
           </a>
           <a href="#agenda" onClick={() => setMobileMenu(false)}>
             Agenda
-          </a>
-          <a href="#arsip" onClick={() => setMobileMenu(false)}>
-            Arsip acara
           </a>
           <a href="#ajukan" onClick={() => setMobileMenu(false)}>
             Ajukan Acara
@@ -620,11 +599,6 @@ function App() {
               <span className="pagination-summary">Halaman {currentPage} dari {totalPages}</span>
             </nav>
           )}
-        </section>
-
-        <section className="archive-section" id="arsip">
-          <div className="section-heading archive-heading"><div><p className="eyebrow">JEJAK KEGIATAN BUDAYA</p><h2>ARSIP <span>ACARA</span></h2><p>Dokumentasi acara budaya yang telah selesai atau dibatalkan.</p></div><span className="archive-count">{archivedEvents.length} acara</span></div>
-          {archivedEvents.length ? <div className="event-grid">{archivedEvents.map(event => <button className="event-card archive-event-card" key={event.id} onClick={() => setSelected(event)}><div className="event-image-wrap"><img src={event.image} alt="" loading="lazy" /><span className="event-category">{event.category}</span><span className="archive-ribbon">{event.status === 'cancelled' ? 'Dibatalkan' : 'Selesai'}</span></div><div className="event-info"><h3>{event.title}</h3><p><CalendarDays size={14} />{event.date}</p><p><MapPin size={14} />{event.location}</p></div></button>)}</div> : <div className="archive-empty"><CalendarDays size={25} /><h3>Belum ada acara dalam arsip</h3><p>Acara yang telah selesai dan pernah diterbitkan akan tersimpan di sini.</p></div>}
         </section>
 
         <section className="organizer-section" id="ajukan">
