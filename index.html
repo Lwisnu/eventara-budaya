@@ -1161,10 +1161,21 @@ document.getElementById('organizerEventForm').addEventListener('submit',async ev
       await loadOrganizerWorkspace();organizerShowView('organizerDashboardView');
       organizerSetMessage('organizerDashboardMessage','Perbaikan berhasil dikirim ulang dan menunggu verifikasi admin.','success');
     }else{
-      await organizerApi('/api/organizer/events',{method:'POST',body:JSON.stringify(payload)});
+      const createResult=await organizerApi('/api/organizer/events',{method:'POST',body:JSON.stringify(payload)});
       currentSubmissionKey='';
-      await loadOrganizerWorkspace();organizerShowView('organizerDashboardView');
-      organizerSetMessage('organizerDashboardMessage','Pengajuan berhasil dikirim dan menunggu verifikasi admin. Acara belum tampil di katalog sebelum disetujui.','success');
+      organizerShowView('organizerDashboardView');
+      try{
+        await loadOrganizerWorkspace();
+        organizerSetMessage('organizerDashboardMessage',
+          createResult.duplicate
+            ? 'Pengajuan ini sudah tersimpan sebelumnya. Tidak ada acara duplikat yang dibuat.'
+            : 'Pengajuan berhasil dikirim dan menunggu verifikasi admin. Acara belum tampil di katalog sebelum disetujui.',
+          'success');
+      }catch(refreshError){
+        organizerSetMessage('organizerDashboardMessage',
+          'Pengajuan sudah tersimpan, tetapi daftar acara belum berhasil dimuat. Gunakan Muat ulang untuk memperbarui dashboard.',
+          'error');
+      }
     }
   }catch(error){organizerSetMessage('organizerFormMessage',error.message||'Pengajuan gagal dikirim.','error');}
   finally{button.disabled=false;button.textContent='Kirim untuk verifikasi';}
