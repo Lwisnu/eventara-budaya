@@ -40,8 +40,8 @@ type EventRow = {
 
 type ProfileRow = {
   id: string; display_name: string; type: string; description: string; city: string;
-  website: string; social_link: string; owner_id: string; legacy_owner_id?: string | null;
-  updated_at: string;
+  website: string; social_link: string; avatar_data_url?: string | null;
+  owner_id: string; legacy_owner_id?: string | null; updated_at: string;
 };
 
 const jwksByUrl = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
@@ -156,6 +156,7 @@ function toProfile(row: ProfileRow) {
     city: row.city,
     website: row.website,
     socialLink: row.social_link,
+    avatarDataUrl: row.avatar_data_url || "",
     ownerId: row.owner_id,
     updatedAt: row.updated_at,
   };
@@ -458,17 +459,32 @@ async function route(request: Request, env: Env): Promise<Response> {
     const city = textValue(body.city, 120);
     const website = /^https?:\/\//i.test(String(body.website || "")) ? textValue(body.website, 1000) : "";
     const socialLink = /^https?:\/\//i.test(String(body.socialLink || "")) ? textValue(body.socialLink, 1000) : "";
+    const avatarInput = body.avatarDataUrl;
+    const avatarDataUrl = typeof avatarInput === "string"
+      ? avatarInput
+      : (existing?.avatar_data_url || "");
+    if (avatarDataUrl) {
+      const prefix = "data:image/jpeg;base64,";
+      const encoded = avatarDataUrl.startsWith(prefix) ? avatarDataUrl.slice(prefix.length) : "";
+      const padding = encoded.endsWith("==") ? 2 : encoded.endsWith("=") ? 1 : 0;
+      const decodedBytes = Math.floor(encoded.length * 3 / 4) - padding;
+      if (!encoded || avatarDataUrl.length > 100000 ||
+          !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded) || encoded.length % 4 !== 0 ||
+          decodedBytes > 72000) {
+        return failure("Foto profil tidak valid atau terlalu besar. Gunakan JPG/PNG/WEBP hingga 5 MB; foto akan diperkecil otomatis.", 400);
+      }
+    }
     const updatedAt = now();
     if (existing) {
       await env.DB.prepare(
-        "UPDATE organizer_profiles SET display_name = ?, type = ?, description = ?, city = ?, website = ?, social_link = ?, owner_id = ?, legacy_owner_id = ?, updated_at = ? WHERE id = ?"
-      ).bind(displayName, type, description, city, website, socialLink, user.subject, legacyId, updatedAt, id).run();
+        "UPDATE organizer_profiles SET display_name = ?, type = ?, description = ?, city = ?, website = ?, social_link = ?, avatar_data_url = ?, owner_id = ?, legacy_owner_id = ?, updated_at = ? WHERE id = ?"
+      ).bind(displayName, type, description, city, website, socialLink, avatarDataUrl, user.subject, legacyId, updatedAt, id).run();
     } else {
       await env.DB.prepare(
-        "INSERT INTO organizer_profiles (id, display_name, type, description, city, website, social_link, owner_id, legacy_owner_id, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
-      ).bind(id, displayName, type, description, city, website, socialLink, user.subject, legacyId, updatedAt).run();
+        "INSERT INTO organizer_profiles (id, display_name, type, description, city, website, social_link, avatar_data_url, owner_id, legacy_owner_id, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      ).bind(id, displayName, type, description, city, website, socialLink, avatarDataUrl, user.subject, legacyId, updatedAt).run();
     }
-    return response({ profile: { id, displayName, type, description, city, website, socialLink, ownerId: user.subject, updatedAt } });
+    return response({ profile: { id, displayName, type, description, city, website, socialLink, avatarDataUrl, ownerId: user.subject, updatedAt } });
   }
 
   if (method === "POST" && path === "/api/organizer/events") {
