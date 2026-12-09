@@ -328,7 +328,7 @@ function cleanEvent(input: EventInput) {
 
 
 function isValidIsoDate(value: string) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const parsed = new Date(value + "T00:00:00.000Z");
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
@@ -342,7 +342,7 @@ function submissionValidationError(fields: ReturnType<typeof cleanEvent>, poster
     return "Tanggal mulai dan selesai harus menggunakan tanggal yang valid.";
   }
   if (fields.end_date < fields.start_date) return "Tanggal selesai tidak boleh sebelum tanggal mulai.";
-  const timePattern = /^(?:[01]\\d|2[0-3]):[0-5]\\d$/;
+  const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
   if (fields.start_time && !timePattern.test(fields.start_time)) return "Format waktu mulai tidak valid.";
   if (fields.end_time && !timePattern.test(fields.end_time)) return "Format waktu selesai tidak valid.";
   if (fields.start_date === fields.end_date && fields.start_time && fields.end_time && fields.end_time < fields.start_time) {
@@ -664,6 +664,9 @@ async function route(request: Request, env: Env): Promise<Response> {
     if ((action === "revision" || action === "reject") && !note) return failure("Catatan wajib untuk revisi atau penolakan.", 400);
     const existing = await findEvent(env, id);
     if (!existing) return failure("Pengajuan tidak ditemukan.", 404);
+    if (existing.status !== "pending") {
+      return failure("Hanya pengajuan yang menunggu verifikasi yang dapat diproses. Muat ulang antrean admin.", 409);
+    }
     const timestamp = now();
     const status = action === "approve" ? "published" : action === "revision" ? "revision" : "rejected";
     const history = eventHistory(existing);
