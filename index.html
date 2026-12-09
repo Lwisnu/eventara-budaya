@@ -163,6 +163,178 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 
 .admin-entry-mode .site-shell{display:none}
 .admin-entry-mode{background:#071d1a}
+
+/* Desktop administrator workspace */
+.admin-desktop-sidebar{display:none}
+.admin-desktop-dashboard{display:none}
+.admin-dashboard-legacy{display:block}
+.admin-sidebar-link[hidden],.admin-quick-card[hidden],.admin-status-other[hidden]{display:none!important}
+@media(min-width:1100px){
+  body.admin-entry-mode.admin-authenticated .organizer-dialog{
+    position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:100vh;margin:0;
+    border:0;border-radius:0;overflow:hidden;background:#f7f5ed;
+  }
+  body.admin-entry-mode.admin-authenticated .organizer-dialog-shell{height:100vh;min-height:100vh;display:flex;flex-direction:column}
+  body.admin-entry-mode.admin-authenticated .organizer-dialog-header{display:none}
+  body.admin-entry-mode.admin-authenticated .organizer-dialog-body{
+    height:100vh;min-height:0;flex:1;overflow:auto;padding:0;
+    display:grid;grid-template-columns:264px minmax(0,1fr);align-items:stretch;
+    background:#f7f5ed;
+  }
+  body.admin-entry-mode.admin-authenticated .admin-desktop-sidebar{
+    grid-column:1;grid-row:1;position:sticky;top:0;z-index:8;height:100vh;min-height:100vh;
+    display:flex;flex-direction:column;overflow:hidden;padding:24px 14px 18px;
+    background:linear-gradient(180deg,#092b24 0%,#06231e 100%);color:#f8f5ed;
+  }
+  body.admin-entry-mode.admin-authenticated .organizer-view:not([hidden]){
+    grid-column:2;grid-row:1;min-width:0;min-height:100vh;padding:34px 38px 26px;
+    background:#f7f5ed;
+  }
+  body.admin-entry-mode.admin-authenticated .organizer-view>.eyebrow{display:none}
+  body.admin-entry-mode.admin-authenticated .organizer-view h2{font-size:38px}
+  body.admin-entry-mode.admin-authenticated .organizer-view .organizer-lead{font-size:14px}
+  .admin-sidebar-brand{display:flex;align-items:center;gap:12px;padding:2px 12px 21px;color:#f8f5ed;text-decoration:none;font:600 24px/1.05 Georgia,serif}
+  .admin-sidebar-brand img{width:56px;height:56px;object-fit:contain}
+  .admin-sidebar-brand b{color:#d9b879;font-weight:600}
+  .admin-sidebar-divider{height:1px;background:#ffffff35;margin:0 16px 22px}
+  .admin-sidebar-label{margin:0 18px 12px;color:#d9b879;font-size:11px;font-weight:800;letter-spacing:1.6px}
+  .admin-sidebar-nav{display:grid;gap:6px}
+  .admin-sidebar-link{width:100%;min-height:46px;border:0;border-radius:9px;padding:10px 12px;display:flex;align-items:center;gap:12px;background:transparent;color:#eef2eb;text-align:left;font:600 13px 'DM Sans',sans-serif}
+  .admin-sidebar-link svg{width:21px;height:21px;flex:0 0 21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .admin-sidebar-link span{flex:1}
+  .admin-sidebar-link:hover{background:#ffffff12}
+  .admin-sidebar-link.active{background:linear-gradient(110deg,#f0d69b,#e6c37e);color:#17352b;box-shadow:0 5px 16px #0002}
+  .admin-sidebar-count{border-radius:999px;background:#e9c77f;color:#18372d;font-size:10px;padding:4px 7px}
+  .admin-sidebar-bottom{margin-top:auto;position:relative;min-height:220px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding:16px 12px 4px}
+  .admin-sidebar-bottom p{z-index:1;margin:0;color:#c6b17e;font-size:8px;letter-spacing:1.2px;line-height:1.7}
+  .admin-sidebar-art{position:absolute;inset:0 0 28px;opacity:.55;overflow:hidden}
+  .admin-art-tower{position:absolute;bottom:3px;left:47%;width:26px;height:155px;border:1px solid #c6a85e;transform:translateX(-50%);clip-path:polygon(50% 0,66% 12%,61% 20%,76% 30%,68% 38%,78% 100%,22% 100%,32% 38%,24% 30%,39% 20%,34% 12%)}
+  .admin-art-tower:before{content:'';position:absolute;left:50%;top:0;width:1px;height:100%;background:#c6a85e}
+  .admin-art-moon{position:absolute;left:-35px;bottom:8px;width:120px;height:44px;border:1px solid #c6a85e;border-radius:50%}
+  .admin-art-cloud{position:absolute;right:-42px;bottom:18px;width:140px;height:45px;border:1px solid #c6a85e;border-radius:50%}
+  .admin-desktop-dashboard{display:block;max-width:none}
+  .admin-dashboard-legacy{display:none}
+  .admin-desktop-topbar{display:flex;align-items:center;justify-content:space-between;gap:22px;margin:0 0 26px}
+  .admin-desktop-heading{min-width:280px}
+  .admin-desktop-eyebrow{margin:0 0 7px;color:#9b7939;font-size:10px;font-weight:800;letter-spacing:2px}
+  .admin-desktop-heading h1{margin:0;color:#132f27;font:600 clamp(28px,2.3vw,37px)/1.1 Georgia,serif;letter-spacing:-.6px}
+  .admin-desktop-heading h1 span{color:#c49c4e}
+  .admin-desktop-heading>p:last-child{margin:7px 0 0;color:#68756c;font-size:13px}
+  .admin-desktop-tools{display:flex;align-items:center;justify-content:flex-end;gap:14px;min-width:0}
+  .admin-global-search{height:43px;width:min(340px,28vw);display:flex;align-items:center;gap:9px;padding:0 11px;border:1px solid #d9d5c8;border-radius:9px;background:#fff;color:#65736b}
+  .admin-global-search svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .admin-global-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#18372d;font:12px 'DM Sans',sans-serif}
+  .admin-global-search kbd{white-space:nowrap;padding:4px 6px;border:1px solid #dedbd1;border-radius:5px;color:#5e6c64;font-size:9px}
+  .admin-notification-button{width:40px;height:40px;position:relative;display:grid;place-items:center;border:0;background:transparent;color:#173b30}
+  .admin-notification-button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .admin-notification-button>span{position:absolute;right:2px;top:1px;min-width:8px;height:8px;border-radius:50%;background:#d84a36;font-size:0}
+  .admin-desktop-user{display:flex;align-items:center;gap:10px;min-width:0}
+  .admin-user-avatar{width:39px;height:39px;display:grid;place-items:center;flex:0 0 auto;border-radius:50%;background:#173e32;color:#f5e4bd;font:600 17px Georgia,serif}
+  .admin-desktop-user b,.admin-desktop-user small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:145px}
+  .admin-desktop-user b{font-size:11px;color:#1a3028}
+  .admin-desktop-user small{font-size:10px;color:#788078;margin-top:3px}
+  .admin-desktop-logout{border:1px solid #d6d5ca;border-radius:7px;background:transparent;color:#44564b;padding:9px 11px;font-size:11px;font-weight:700}
+  .admin-desktop-logout:hover{background:#eee9dc}
+  .admin-desktop-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+  .admin-desktop-stat{min-height:122px;display:flex;align-items:flex-start;gap:16px;padding:20px 18px;border:1px solid #e4dfd1;border-radius:13px;background:#fff;box-shadow:0 4px 14px #30261008}
+  .admin-desktop-stat .admin-stat-icon{width:43px;height:43px;display:grid;place-items:center;flex:0 0 auto;color:#173e32}
+  .admin-desktop-stat svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .admin-desktop-stat span{display:block;color:#54645a;font-size:12px;font-weight:700}
+  .admin-desktop-stat strong{display:block;margin:8px 0 3px;color:#142f27;font:600 36px/1 Oswald,sans-serif}
+  .admin-desktop-stat small{display:block;color:#768078;font-size:10px;line-height:1.45}
+  .admin-desktop-stat.stat-feature{background:linear-gradient(135deg,#07533f,#062c24);border-color:#07533f;color:#fff}
+  .admin-desktop-stat.stat-feature .admin-stat-icon,.admin-desktop-stat.stat-feature span,.admin-desktop-stat.stat-feature strong,.admin-desktop-stat.stat-feature small{color:#f8f5ed}
+  .admin-desktop-stat.stat-pending{background:linear-gradient(135deg,#f4dfb4,#ebcf91);border-color:#ead09a}
+  .admin-desktop-stat.stat-pending .admin-stat-icon{color:#6d5629}
+  .admin-desktop-insights{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(330px,.85fr);gap:16px;margin-bottom:18px}
+  .admin-desktop-panel{min-width:0;border:1px solid #e7dfd0;border-radius:13px;background:#fffdfa;box-shadow:0 4px 16px #30261008;padding:17px 19px}
+  .admin-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:13px}
+  .admin-panel-heading h2{margin:0;color:#152e26;font:600 20px Georgia,serif;text-transform:none;letter-spacing:-.3px}
+  .admin-panel-heading p{margin:5px 0 0;color:#7b8179;font-size:11px;line-height:1.5}
+  .admin-heading-icon{color:#0a674f;margin-right:7px;font:700 23px 'DM Sans',sans-serif}
+  .admin-period-label{padding:8px 10px;border:1px solid #ded9cc;border-radius:7px;color:#4e5c53;font-size:10px;white-space:nowrap}
+  .admin-chart-wrap{width:100%;height:220px;overflow:hidden}
+  .admin-chart-wrap svg{width:100%;height:100%;display:block}
+  .admin-chart-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:17px;margin-top:8px;color:#526158;font-size:10px}
+  .admin-chart-legend span,.admin-status-legend>div{display:flex;align-items:center;gap:7px}
+  .admin-chart-legend i,.admin-status-legend i{width:10px;height:10px;flex:0 0 auto;border-radius:50%;display:inline-block}
+  .legend-created{background:#075641}.legend-published{background:#d1a642}.legend-archived{background:#b9bbb5}.legend-other{background:#75877b}
+  .admin-status-content{min-height:220px;display:flex;align-items:center;justify-content:center;gap:24px;padding:7px 4px}
+  .admin-donut{width:190px;height:190px;display:grid;place-items:center;flex:0 0 190px;border-radius:50%;background:conic-gradient(#075641 0 75%,#d1a642 75% 90%,#b9bbb5 90% 100%);position:relative}
+  .admin-donut:before{content:'';position:absolute;inset:23px;border-radius:50%;background:#fffdfa}
+  .admin-donut>div{z-index:1;display:grid;justify-items:center;gap:4px}
+  .admin-donut strong{font:600 31px Georgia,serif;color:#152e26}
+  .admin-donut span{font-size:11px;color:#6c756d}
+  .admin-status-legend{display:grid;gap:17px;min-width:0;flex:1}
+  .admin-status-legend>div{font-size:10px;color:#47574d;min-width:0}
+  .admin-status-legend>div span{flex:1}
+  .admin-status-legend b{font-size:11px;color:#1d3329}
+  .admin-desktop-lower{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);gap:16px}
+  .admin-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .admin-quick-card{position:relative;min-height:137px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px 12px;border:1px solid #e8e1d4;border-radius:10px;background:#fffdfa;color:#17382e;text-align:left;transition:transform .15s,border-color .15s,box-shadow .15s}
+  .admin-quick-card:hover{transform:translateY(-2px);border-color:#cfb77e;box-shadow:0 7px 18px #2e2b1b0d}
+  .admin-quick-icon{color:#0a614b;font-size:22px;line-height:1}
+  .admin-quick-card>b{font:600 14px Georgia,serif;line-height:1.2}
+  .admin-quick-card>small{color:#737c73;font-size:10px;line-height:1.45}
+  .admin-quick-arrow{position:absolute;right:12px;top:13px;font-size:19px;color:#173b30}
+  .admin-quick-card em{position:absolute;right:11px;top:10px;border-radius:99px;background:#d84a36;color:#fff;font-size:9px;font-style:normal;padding:3px 6px}
+  .admin-recent-panel .admin-panel-heading button{border:0;background:transparent;color:#43584b;font-size:10px;font-weight:700;white-space:nowrap}
+  .admin-recent-panel .admin-panel-heading button:hover{color:#ac8437}
+  .admin-recent-list{display:grid}
+  .admin-recent-row{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eee9de}
+  .admin-recent-thumb{width:62px;height:51px;border-radius:7px;object-fit:cover;background:#e8e4d8}
+  .admin-recent-placeholder{display:grid;place-items:center;color:#c19a4b;font:600 16px Georgia,serif;background:#0b352a}
+  .admin-recent-info{min-width:0}
+  .admin-recent-info b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#20362b;font-size:11px}
+  .admin-recent-info small{display:block;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#788078;font-size:9px}
+  .admin-recent-status{justify-self:end;border-radius:999px;padding:6px 8px;background:#e8efe4;color:#336746;font-size:9px;white-space:nowrap}
+  .admin-recent-status.status-pending,.admin-recent-status.status-revision{background:#f6ecd5;color:#8b6621}
+  .admin-recent-status.status-archived{background:#ecece8;color:#667168}
+  .admin-desktop-message{min-height:12px;margin:10px 0 0;color:#68756c;font-size:10px}
+  .admin-desktop-footer{display:flex;justify-content:space-between;gap:16px;padding:13px 0 0;border-top:1px solid #e6dfd2;color:#a19987;font-size:9px;letter-spacing:.5px}
+  .admin-desktop-footer span:first-child{font-weight:800;letter-spacing:1.4px;color:#a38348}
+  .admin-sidebar-link[hidden],.admin-quick-card[hidden]{display:none!important}
+  .admin-dashboard-legacy{display:none}
+}
+@media(min-width:1100px) and (max-width:1399px){
+  .admin-desktop-stat-grid{gap:9px}
+  .admin-desktop-stat{padding:17px 12px;gap:10px}
+  .admin-desktop-stat .admin-stat-icon{width:32px}
+  .admin-desktop-stat .admin-stat-icon svg{width:26px;height:26px}
+  .admin-status-content{gap:12px}
+  .admin-donut{width:150px;height:150px;flex-basis:150px}
+  .admin-donut:before{inset:19px}
+  .admin-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1100px) and (max-width:1199px){
+  body.admin-entry-mode.admin-authenticated .organizer-dialog-body{grid-template-columns:225px minmax(0,1fr)}
+  body.admin-entry-mode.admin-authenticated .organizer-view:not([hidden]){padding:26px 23px 22px}
+  .admin-desktop-topbar{align-items:flex-start;flex-direction:column}
+  .admin-desktop-tools{width:100%;justify-content:flex-start}
+  .admin-desktop-insights,.admin-desktop-lower{grid-template-columns:1fr}
+}
+.admin-sidebar-link.active{background:linear-gradient(110deg,#f0d69b,#e6c37e);color:#17352b;box-shadow:0 5px 16px #0002}
+.admin-sidebar-link[hidden],.admin-quick-card[hidden]{display:none!important}
+.admin-status-other[hidden]{display:none!important}
+.admin-dashboard-legacy{display:block}
+@media(max-width:1099px){
+  .admin-desktop-sidebar,.admin-desktop-dashboard{display:none!important}
+}
+
+
+@media(min-width:1100px){
+ body.admin-entry-mode.admin-authenticated .organizer-view:not([hidden]){width:100%;max-width:none}
+ body.admin-entry-mode.admin-authenticated #organizerAdminHomeView{padding:30px 27px 20px}
+ body.admin-entry-mode.admin-authenticated #organizerAdminView,
+ body.admin-entry-mode.admin-authenticated #organizerAdminManageEventsView,
+ body.admin-entry-mode.admin-authenticated #organizerAdminUsersView,
+ body.admin-entry-mode.admin-authenticated #organizerAdminAuditView{padding:42px clamp(28px,3.2vw,54px)}
+ body.admin-entry-mode.admin-authenticated .admin-review-item,
+ body.admin-entry-mode.admin-authenticated .admin-manage-card,
+ body.admin-entry-mode.admin-authenticated .admin-user-card,
+ body.admin-entry-mode.admin-authenticated .admin-audit-card{max-width:1120px}
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -259,6 +431,35 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
       <div class="organizer-dialog-actions"><span id="organizerSignedEmail"></span><button type="button" id="organizerSignOut" hidden>Keluar</button><button type="button" class="organizer-dialog-close" id="organizerClose" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     </header>
     <div class="organizer-dialog-body">
+      <aside class="admin-desktop-sidebar" id="adminDesktopSidebar" aria-label="Navigasi administrator">
+        <a class="admin-sidebar-brand" href="./" aria-label="Eventara Budaya">
+          <img src="https://raw.githubusercontent.com/Lwisnu/eventara-budaya/main/public/resources/eventara-logo.png" alt="">
+          <span>Eventara<br><b>Budaya</b></span>
+        </a>
+        <div class="admin-sidebar-divider"></div>
+        <p class="admin-sidebar-label" id="adminSidebarRole">SUPERADMIN</p>
+        <nav class="admin-sidebar-nav">
+          <button type="button" class="admin-sidebar-link active" data-admin-view="dashboard" id="adminSideDashboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span>
+          </button>
+          <button type="button" class="admin-sidebar-link" data-admin-view="moderation" id="adminSideModeration">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l5 5v13H7zM15 3v5h5M10 13h7M10 17h7M3 7v14h13"/></svg><span>Verifikasi Pengajuan</span><b class="admin-sidebar-count" id="adminSidePendingCount" hidden>0</b>
+          </button>
+          <button type="button" class="admin-sidebar-link superadmin-only" data-admin-view="events" id="adminSideEvents">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h6"/></svg><span>Manajemen Acara</span>
+          </button>
+          <button type="button" class="admin-sidebar-link superadmin-only" data-admin-view="users" id="adminSideUsers">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM17 8h5M19.5 5.5v5"/></svg><span>Manajemen Admin</span>
+          </button>
+          <button type="button" class="admin-sidebar-link superadmin-only" data-admin-view="audit" id="adminSideAudit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg><span>Log Aktivitas</span>
+          </button>
+        </nav>
+        <div class="admin-sidebar-bottom">
+          <div class="admin-sidebar-art" aria-hidden="true"><span class="admin-art-moon"></span><span class="admin-art-tower"></span><span class="admin-art-cloud"></span></div>
+          <p>RUANG KENDALI DIGITAL<br>DAERAH ISTIMEWA YOGYAKARTA</p>
+        </div>
+      </aside>
       <section id="organizerAuthView" class="organizer-view organizer-auth-view">
         <div class="organizer-auth-content">
           <div class="organizer-auth-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="7" width="18" height="34" rx="2"/><path d="M20 14h8M20 21h8M20 28h8M9 18h5v23H9zM34 24h5v17h-5zM21 35h6"/></svg></div>
@@ -306,6 +507,96 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
         <button type="button" class="organizer-secondary" id="adminBackToDashboard">Kembali ke dashboard admin</button>
       </section>
       <section id="organizerAdminHomeView" class="organizer-view" hidden>
+        <div class="admin-desktop-dashboard" id="adminDesktopDashboard">
+          <div class="admin-desktop-topbar">
+            <div class="admin-desktop-heading">
+              <p class="admin-desktop-eyebrow">PUSAT KENDALI EVENTARA</p>
+              <h1 id="adminDesktopWelcome">Selamat datang, Superadmin <span aria-hidden="true">✦</span></h1>
+              <p id="adminDesktopSubtitle">Kelola konten, verifikasi pengajuan, dan pantau aktivitas Eventara Budaya.</p>
+            </div>
+            <div class="admin-desktop-tools">
+              <label class="admin-global-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg>
+                <input id="adminDesktopSearch" type="search" placeholder="Cari acara..." aria-label="Cari acara">
+                <kbd>Ctrl + K</kbd>
+              </label>
+              <button type="button" class="admin-notification-button" id="adminDesktopNotifications" aria-label="Buka antrean verifikasi">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+                <span id="adminDesktopNotificationCount" hidden>0</span>
+              </button>
+              <div class="admin-desktop-user">
+                <span class="admin-user-avatar" id="adminDesktopAvatar">S</span>
+                <span><b id="adminDesktopUserName">Superadmin</b><small id="adminDesktopUserRole">Superadmin</small></span>
+              </div>
+              <button type="button" class="admin-desktop-logout" id="adminDesktopLogout">Keluar</button>
+            </div>
+          </div>
+
+          <div class="admin-desktop-stat-grid">
+            <article class="admin-desktop-stat stat-feature">
+              <div class="admin-stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M7 2v4M17 2v4M3 9h18"/></svg></div>
+              <div><span>Total Acara</span><strong id="adminDesktopTotal">0</strong><small>Seluruh acara yang tercatat</small></div>
+            </article>
+            <article class="admin-desktop-stat stat-pending">
+              <div class="admin-stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l5 5v13H6zM15 3v5h5M10 13h6M10 17h4"/></svg></div>
+              <div><span>Menunggu Verifikasi</span><strong id="adminDesktopPending">0</strong><small>Perlu ditinjau administrator</small></div>
+            </article>
+            <article class="admin-desktop-stat stat-published">
+              <div class="admin-stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 12 3 3 7-7"/></svg></div>
+              <div><span>Telah Diterbitkan</span><strong id="adminDesktopPublished">0</strong><small>Aktif di katalog publik</small></div>
+            </article>
+            <article class="admin-desktop-stat stat-archived">
+              <div class="admin-stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></svg></div>
+              <div><span>Diarsipkan</span><strong id="adminDesktopArchived">0</strong><small>Tersimpan dan dapat dipulihkan</small></div>
+            </article>
+          </div>
+
+          <div class="admin-desktop-insights">
+            <section class="admin-desktop-panel admin-activity-panel">
+              <div class="admin-panel-heading">
+                <div><h2><span class="admin-heading-icon">▥</span> Aktivitas Acara</h2><p>Perbandingan acara dibuat, diterbitkan, dan diarsipkan.</p></div>
+                <span class="admin-period-label">30 Hari Terakhir</span>
+              </div>
+              <div class="admin-chart-wrap" id="adminDesktopChart" role="img" aria-label="Grafik aktivitas acara 30 hari terakhir"></div>
+              <div class="admin-chart-legend">
+                <span><i class="legend-created"></i>Acara Dibuat</span>
+                <span><i class="legend-published"></i>Diterbitkan</span>
+                <span><i class="legend-archived"></i>Diarsipkan</span>
+              </div>
+            </section>
+            <section class="admin-desktop-panel admin-status-panel">
+              <div class="admin-panel-heading"><div><h2><span class="admin-heading-icon">♧</span> Status Acara</h2><p>Distribusi status seluruh acara.</p></div></div>
+              <div class="admin-status-content">
+                <div class="admin-donut" id="adminDesktopDonut"><div><strong id="adminDesktopStatusTotal">0</strong><span>Total Acara</span></div></div>
+                <div class="admin-status-legend">
+                  <div><i class="legend-created"></i><span>Diterbitkan</span><b id="adminStatusPublished">0</b></div>
+                  <div><i class="legend-published"></i><span>Menunggu Verifikasi</span><b id="adminStatusPending">0</b></div>
+                  <div><i class="legend-archived"></i><span>Diarsipkan</span><b id="adminStatusArchived">0</b></div>
+                  <div class="admin-status-other" id="adminStatusOtherRow" hidden><i class="legend-other"></i><span>Status lainnya</span><b id="adminStatusOther">0</b></div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="admin-desktop-lower">
+            <section class="admin-desktop-panel admin-quick-panel">
+              <div class="admin-panel-heading"><div><h2><span class="admin-heading-icon">ϟ</span> Akses Cepat</h2><p>Pilih menu untuk mengelola sistem dengan lebih cepat.</p></div></div>
+              <div class="admin-quick-grid">
+                <button type="button" class="admin-quick-card" id="adminQuickModeration"><span class="admin-quick-icon">▣</span><b>Verifikasi Pengajuan</b><small>Tinjau dan putuskan pengajuan acara.</small><span class="admin-quick-arrow">→</span><em id="adminQuickPending" hidden>0</em></button>
+                <button type="button" class="admin-quick-card superadmin-only" id="adminQuickEvents"><span class="admin-quick-icon">▦</span><b>Manajemen Acara</b><small>Lihat, arsipkan, pulihkan, atau hapus acara.</small><span class="admin-quick-arrow">→</span></button>
+                <button type="button" class="admin-quick-card superadmin-only" id="adminQuickUsers"><span class="admin-quick-icon">♧</span><b>Manajemen Admin</b><small>Tambah dan kelola akses administrator.</small><span class="admin-quick-arrow">→</span></button>
+                <button type="button" class="admin-quick-card superadmin-only" id="adminQuickAudit"><span class="admin-quick-icon">⌁</span><b>Log Aktivitas</b><small>Lihat riwayat tindakan admin dan superadmin.</small><span class="admin-quick-arrow">→</span></button>
+              </div>
+            </section>
+            <section class="admin-desktop-panel admin-recent-panel">
+              <div class="admin-panel-heading"><div><h2><span class="admin-heading-icon">▦</span> Acara Terbaru</h2><p>Acara berdasarkan pembaruan terakhir.</p></div><button type="button" id="adminDesktopSeeAll">Lihat Semua <span>→</span></button></div>
+              <div class="admin-recent-list" id="adminDesktopRecentEvents"></div>
+            </section>
+          </div>
+          <p class="admin-desktop-message" id="adminDesktopMessage" role="status"></p>
+          <div class="admin-desktop-footer"><span>EVENTARA BUDAYA</span><span>Ruang untuk merayakan budaya · Daerah Istimewa Yogyakarta</span></div>
+        </div>
+        <div class="admin-dashboard-legacy">
         <p class="eyebrow">PUSAT KENDALI EVENTARA</p>
         <h2 id="adminHomeTitle">Dashboard Administrator</h2>
         <p class="admin-dashboard-lead" id="adminHomeLead">Ringkasan operasional dan pengelolaan platform Eventara Budaya.</p>
@@ -325,6 +616,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
         <p id="adminHomeMessage" class="organizer-feedback" role="status"></p>
         <button type="button" class="organizer-secondary" id="adminHomeBack">Kembali ke website publik</button>
       </section>
+        </div>
       <section id="organizerAdminManageEventsView" class="organizer-view" hidden>
         <p class="eyebrow">PENGELOLAAN KONTEN</p><h2>Manajemen acara</h2>
         <p class="admin-dashboard-lead">Kelola acara dari semua penyelenggara. Pengarsipan dapat dipulihkan; penghapusan permanen tidak dapat dibatalkan.</p>
@@ -624,7 +916,12 @@ let currentSubmissionKey='';
 let googleButtonReady=false;
 const organizerDialog=document.getElementById('organizerDialog');
 const organizerViews=['organizerAuthView','organizerProfileView','organizerDashboardView','organizerAdminView','organizerAdminHomeView','organizerAdminManageEventsView','organizerAdminUsersView','organizerAdminAuditView','organizerEventFormView'];
-function organizerShowView(id){organizerViews.forEach(viewId=>{document.getElementById(viewId).hidden=viewId!==id;});}
+function organizerShowView(id){
+  organizerViews.forEach(viewId=>{document.getElementById(viewId).hidden=viewId!==id;});
+  const activeMap={organizerAdminHomeView:'dashboard',organizerAdminView:'moderation',organizerAdminManageEventsView:'events',organizerAdminUsersView:'users',organizerAdminAuditView:'audit'};
+  const active=activeMap[id]||'';
+  document.querySelectorAll('.admin-sidebar-link').forEach(button=>button.classList.toggle('active',button.dataset.adminView===active));
+}
 function organizerSetMessage(id,message,type=''){const node=document.getElementById(id);if(!node)return;node.textContent=message;node.className='organizer-feedback'+(type?' '+type:'');}
 function organizerReady(){
   const apiReady=eventaraApiBase.startsWith('https://')&&!eventaraApiBase.includes('YOUR-WORKER');
@@ -688,6 +985,7 @@ document.getElementById('organizerClose').addEventListener('click',()=>{if(event
 organizerDialog.addEventListener('click',event=>{if(event.target===organizerDialog)organizerDialog.close();});
 document.getElementById('organizerSignOut').addEventListener('click',()=>{
   organizerIdToken='';organizerUser=null;organizerProfile=null;organizerEvents=[];organizerRole='organizer';editingEventId='';existingPosterUrl='';
+  document.body.classList.remove('admin-authenticated');
   document.getElementById('organizerSignedEmail').textContent='';
   document.getElementById('organizerSignOut').hidden=true;
   organizerShowView('organizerAuthView');
@@ -702,6 +1000,7 @@ async function loadOrganizerWorkspace(){
   if(eventaraAdminEntry&&organizerRole!=='admin'&&organizerRole!=='superadmin'){
     throw new Error('Akun Google ini belum memiliki hak akses administrator. Masuklah menggunakan akun Admin atau Superadmin yang telah terdaftar.');
   }
+  if(eventaraAdminEntry)document.body.classList.add('admin-authenticated');
   if(!organizerProfile&&organizerRole==='organizer'){
     document.getElementById('profileDisplayName').value=organizerUser?.name||'';
     organizerShowView('organizerProfileView');
@@ -836,7 +1135,9 @@ async function loadAdminDashboard(){
     document.getElementById('adminHomeEvents').hidden=!superadmin;
     document.getElementById('adminHomeUsers').hidden=!superadmin;
     document.getElementById('adminHomeAudit').hidden=!superadmin;
+    renderAdminDesktopDashboard();
     organizerSetMessage('adminHomeMessage','Data administrasi berhasil diperbarui.','success');
+    organizerSetMessage('adminDesktopMessage','Data diperbarui dari Cloudflare D1.','success');
   }catch(error){organizerSetMessage('adminHomeMessage',error.message||'Dashboard gagal dimuat.','error');}
 }
 async function openAdminManageEvents(){
@@ -995,6 +1296,145 @@ async function loadAdminAudit(){
     organizerSetMessage('adminAuditMessage',entries.length+' aktivitas ditampilkan.','success');
   }catch(error){organizerSetMessage('adminAuditMessage',error.message||'Log aktivitas gagal dimuat.','error');}
 }
+
+
+function adminLocalDayKey(value){
+  if(!value)return '';
+  const date=new Date(value);
+  if(!Number.isFinite(date.getTime()))return '';
+  return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
+}
+function renderAdminDesktopChart(events){
+  const host=document.getElementById('adminDesktopChart');if(!host)return;
+  const today=new Date();today.setHours(0,0,0,0);
+  const days=Array.from({length:30},(_,index)=>{const d=new Date(today);d.setDate(today.getDate()-29+index);return d;});
+  const keys=days.map(d=>adminLocalDayKey(d.toISOString()));
+  const series={created:Array(30).fill(0),published:Array(30).fill(0),archived:Array(30).fill(0)};
+  const add=(name,value)=>{const key=adminLocalDayKey(value);const index=keys.indexOf(key);if(index>=0)series[name][index]++;};
+  events.forEach(item=>{
+    add('created',item.createdAt);
+    const history=Array.isArray(item.history)?item.history:[];
+    if(history.length){
+      history.forEach(entry=>{
+        const action=String(entry.action||'').toLowerCase();
+        if(/disetujui|diterbitkan|event_approve|published/.test(action))add('published',entry.at);
+        if(/diarsipkan|event_archived|archived/.test(action))add('archived',entry.at);
+      });
+    }else{
+      add('published',item.publishedAt);
+      add('archived',item.archivedAt);
+    }
+  });
+  const width=760,height=230,left=42,right=14,top=12,bottom=31;
+  const chartWidth=width-left-right,chartHeight=height-top-bottom;
+  const maxValue=Math.max(4,...series.created,...series.published,...series.archived);
+  const yMax=Math.ceil(maxValue/4)*4;
+  const x=index=>left+(index/29)*chartWidth;
+  const y=value=>top+chartHeight-(value/yMax)*chartHeight;
+  const makePath=values=>values.map((value,index)=>(index===0?'M':'L')+x(index).toFixed(1)+' '+y(value).toFixed(1)).join(' ');
+  const grid=[0,1,2,3,4].map(step=>{
+    const val=yMax*step/4,yy=y(val);
+    return '<line x1="'+left+'" y1="'+yy+'" x2="'+(width-right)+'" y2="'+yy+'" stroke="#e9e6de" stroke-width="1"/><text x="'+(left-12)+'" y="'+(yy+4)+'" text-anchor="end" fill="#7a8179" font-size="10">'+Math.round(val)+'</text>';
+  }).join('');
+  const ticks=[0,6,12,18,24,29].map(index=>{
+    const d=days[index],label=d.getDate()+' '+d.toLocaleDateString('id-ID',{month:'short'});
+    return '<text x="'+x(index)+'" y="'+(height-7)+'" text-anchor="middle" fill="#70786f" font-size="10">'+label+'</text>';
+  }).join('');
+  const paths=[
+    {key:'created',color:'#075641',fill:true},
+    {key:'published',color:'#d1a642'},
+    {key:'archived',color:'#b9bbb5'}
+  ];
+  const lines=paths.map(item=>{
+    const path=makePath(series[item.key]);
+    const area=item.fill?'<path d="'+path+' L '+x(29)+' '+y(0)+' L '+x(0)+' '+y(0)+' Z" fill="#075641" opacity=".07"/>':'';
+    const lastValue=series[item.key][29];
+    return area+'<path d="'+path+'" fill="none" stroke="'+item.color+'" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+x(29)+'" cy="'+y(lastValue)+'" r="4.5" fill="'+item.color+'" stroke="#fffdfa" stroke-width="2"/>';
+  }).join('');
+  host.innerHTML='<svg viewBox="0 0 '+width+' '+height+'" preserveAspectRatio="none" aria-hidden="true">'+grid+lines+ticks+'</svg>';
+}
+function renderAdminDesktopRecentEvents(){
+  const list=document.getElementById('adminDesktopRecentEvents');if(!list)return;
+  const query=(document.getElementById('adminDesktopSearch')?.value||'').trim().toLowerCase();
+  const recent=adminManagedEvents.slice().sort((a,b)=>String(b.updatedAt||b.createdAt||'').localeCompare(String(a.updatedAt||a.createdAt||'')))
+    .filter(item=>!query||[item.title,item.organizerName,item.category,item.venue,item.address,item.district].join(' ').toLowerCase().includes(query)).slice(0,4);
+  list.replaceChildren();
+  if(!recent.length){list.appendChild(adminText('div','admin-empty',query?'Tidak ada acara yang cocok dengan pencarian.':'Belum ada acara yang tercatat.'));return;}
+  recent.forEach(item=>{
+    const row=adminText('article','admin-recent-row','');
+    const image=item.posterUrl||item.posterPath||'';
+    if(image){
+      const img=document.createElement('img');img.className='admin-recent-thumb';img.src=image;img.alt='Poster '+(item.title||'acara');img.loading='lazy';
+      img.onerror=()=>{const fallback=adminText('div','admin-recent-thumb admin-recent-placeholder','EB');img.replaceWith(fallback);};
+      row.appendChild(img);
+    }else row.appendChild(adminText('div','admin-recent-thumb admin-recent-placeholder','EB'));
+    const details=adminText('div','admin-recent-info','');
+    details.append(adminText('b','',item.title||'Tanpa nama'),adminText('small','',[item.venue||item.address||item.district||'Lokasi belum diisi',item.startDate||'Tanggal belum diatur].filter(Boolean).join(' · ')));
+    const status=adminText('span','admin-recent-status status-'+(item.status||'unknown'),adminStatusLabel(item.status));
+    row.append(details,status);list.appendChild(row);
+  });
+}
+function renderAdminDesktopDashboard(){
+  const total=adminManagedEvents.length;
+  const count=status=>adminManagedEvents.filter(item=>item.status===status).length;
+  const values={
+    adminDesktopTotal:total,adminDesktopPending:count('pending'),adminDesktopPublished:count('published'),adminDesktopArchived:count('archived'),
+    adminDesktopStatusTotal:total,adminStatusPublished:count('published'),adminStatusPending:count('pending'),adminStatusArchived:count('archived')
+  };
+  Object.entries(values).forEach(([id,value])=>{const node=document.getElementById(id);if(node)node.textContent=String(value);});
+  const other=Math.max(0,total-count('published')-count('pending')-count('archived'));
+  const otherRow=document.getElementById('adminStatusOtherRow');if(otherRow)otherRow.hidden=other===0;
+  const otherValue=document.getElementById('adminStatusOther');if(otherValue)otherValue.textContent=String(other);
+  const sum=Math.max(1,total),published=count('published')/sum*100,pending=count('pending')/sum*100,archived=count('archived')/sum*100;
+  const donut=document.getElementById('adminDesktopDonut');
+  if(donut)donut.style.background='conic-gradient(#075641 0 '+published+'%,#d1a642 '+published+'% '+(published+pending)+'%,#b9bbb5 '+(published+pending+archived)+'%,#75877b '+(published+pending+archived)+'% 100%)';
+  const isSuper=organizerRole==='superadmin';
+  const name=organizerUser?.name||organizerUser?.email?.split('@')[0]||(isSuper?'Superadmin':'Administrator');
+  const heading=document.getElementById('adminDesktopWelcome');
+  if(heading)heading.innerHTML='Selamat datang, '+(isSuper?'Superadmin':'Admin')+' <span aria-hidden="true">✦</span>';
+  const nameNode=document.getElementById('adminDesktopUserName');if(nameNode)nameNode.textContent=name;
+  const roleNode=document.getElementById('adminDesktopUserRole');if(roleNode)roleNode.textContent=isSuper?'Superadmin':'Administrator';
+  const avatar=document.getElementById('adminDesktopAvatar');if(avatar)avatar.textContent=String(name).trim().charAt(0).toUpperCase()||'E';
+  const roleLabel=document.getElementById('adminSidebarRole');if(roleLabel)roleLabel.textContent=isSuper?'SUPERADMIN':'ADMINISTRATOR';
+  ['adminSideEvents','adminSideUsers','adminSideAudit'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=!isSuper;});
+  ['adminQuickEvents','adminQuickUsers','adminQuickAudit'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=!isSuper;});
+  const pending=count('pending');
+  ['adminDesktopNotificationCount','adminSidePendingCount','adminQuickPending'].forEach(id=>{
+    const node=document.getElementById(id);if(!node)return;node.textContent=String(pending);node.hidden=pending===0;
+  });
+  const moderationText=document.getElementById('adminDesktopSubtitle');
+  if(moderationText)moderationText.textContent=isSuper?'Kelola konten, verifikasi pengajuan, dan pantau aktivitas Eventara Budaya.':'Ruang kerja untuk memverifikasi pengajuan dan memantau penerbitan acara.';
+  renderAdminDesktopChart(adminManagedEvents);
+  renderAdminDesktopRecentEvents();
+}
+function openAdminDesktopSidebarView(view){
+  if(view==='dashboard'){openAdminDashboard();return;}
+  if(view==='moderation'){organizerShowView('organizerAdminView');loadAdminQueue();return;}
+  if(view==='events'){openAdminManageEvents();return;}
+  if(view==='users'){openAdminUsers();return;}
+  if(view==='audit'){openAdminAudit();return;}
+}
+document.getElementById('adminSideDashboard').addEventListener('click',()=>openAdminDesktopSidebarView('dashboard'));
+document.getElementById('adminSideModeration').addEventListener('click',()=>openAdminDesktopSidebarView('moderation'));
+document.getElementById('adminSideEvents').addEventListener('click',()=>openAdminDesktopSidebarView('events'));
+document.getElementById('adminSideUsers').addEventListener('click',()=>openAdminDesktopSidebarView('users'));
+document.getElementById('adminSideAudit').addEventListener('click',()=>openAdminDesktopSidebarView('audit'));
+document.getElementById('adminQuickModeration').addEventListener('click',()=>openAdminDesktopSidebarView('moderation'));
+document.getElementById('adminQuickEvents').addEventListener('click',()=>openAdminDesktopSidebarView('events'));
+document.getElementById('adminQuickUsers').addEventListener('click',()=>openAdminDesktopSidebarView('users'));
+document.getElementById('adminQuickAudit').addEventListener('click',()=>openAdminDesktopSidebarView('audit'));
+document.getElementById('adminDesktopNotifications').addEventListener('click',()=>openAdminDesktopSidebarView('moderation'));
+document.getElementById('adminDesktopSeeAll').addEventListener('click',()=>openAdminDesktopSidebarView('events'));
+document.getElementById('adminDesktopLogout').addEventListener('click',()=>document.getElementById('organizerSignOut').click());
+document.getElementById('adminDesktopSearch').addEventListener('input',renderAdminDesktopRecentEvents);
+document.getElementById('adminDesktopSearch').addEventListener('keydown',event=>{
+  if(event.key==='Enter'){event.preventDefault();document.getElementById('adminEventSearch').value=event.currentTarget.value;openAdminDesktopSidebarView('events');}
+});
+window.addEventListener('keydown',event=>{
+  if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'&&document.body.classList.contains('admin-authenticated')){
+    event.preventDefault();document.getElementById('adminDesktopSearch')?.focus();
+  }
+});
 
 document.getElementById('openAdminPanel').addEventListener('click',openAdminDashboard);
 document.getElementById('refreshAdminQueue').addEventListener('click',loadAdminQueue);
