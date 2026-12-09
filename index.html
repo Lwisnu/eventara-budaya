@@ -1334,10 +1334,18 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   margin: 0 auto;
 }
 .upcoming-agenda-list {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
   gap: 13px;
   min-width: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.upcoming-agenda-list::-webkit-scrollbar { display: none; }
+.upcoming-agenda-card {
+  flex: 0 0 calc((100% - 39px) / 4);
+  scroll-snap-align: start;
 }
 .upcoming-agenda-card {
   position: relative;
@@ -1485,7 +1493,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 
 @media (min-width: 761px) and (max-width: 1099px) {
   .upcoming-agenda-section { padding: 15px 28px 17px; }
-  .upcoming-agenda-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .upcoming-agenda-card { flex-basis: calc((100% - 26px) / 3); }
   .upcoming-agenda-see-all { right: 2px; }
 }
 @media (max-width: 760px) {
@@ -2146,7 +2154,15 @@ function getUpcomingAgendaEvents(){
       const start=parseCatalogDate(item.startDate);
       if(!start)return false;
       start.setHours(0,0,0,0);
-      return start>=today;
+      if(start>today)return true;
+      if(start<today)return false;
+      const endTime=String(item.endTime||item.startTime||'').trim();
+      if(!endTime)return true;
+      const parts=endTime.split(':').map(Number);
+      if(parts.length<2||parts.some(part=>!Number.isFinite(part)))return true;
+      const endAt=new Date(start);
+      endAt.setHours(parts[0],parts[1],0,0);
+      return endAt>=new Date();
     })
     .sort((a,b)=>{
       const dateOrder=String(a.startDate||'').localeCompare(String(b.startDate||''));
@@ -2177,10 +2193,12 @@ function renderUpcomingAgenda(){
   }
   const fragment=document.createDocumentFragment();
   events.slice(0,8).forEach(item=>{
-    const card=document.createElement('button');
-    card.type='button';card.className='upcoming-agenda-card';
+    const card=document.createElement('article');
+    card.className='upcoming-agenda-card';
+    card.setAttribute('role','button');
+    card.setAttribute('tabindex','0');
     card.setAttribute('aria-label','Lihat detail '+String(item.title||'acara budaya'));
-    const imageWrap=document.createElement('span');imageWrap.className='upcoming-agenda-image';
+    const imageWrap=document.createElement('div');imageWrap.className='upcoming-agenda-image';
     const image=document.createElement('img');image.loading='lazy';
     image.alt='Poster '+String(item.title||'acara budaya');
     image.src=item.posterUrl||item.posterPath||fallbackEventImage;
@@ -2190,7 +2208,7 @@ function renderUpcomingAgenda(){
     const day=document.createElement('strong');day.textContent=date?String(date.getDate()):'–';
     const month=document.createElement('small');month.textContent=date?date.toLocaleDateString('id-ID',{month:'short'}).replace('.',''):'Jadwal';
     dateBadge.append(day,month);imageWrap.append(image,dateBadge);
-    const info=document.createElement('span');info.className='upcoming-agenda-info';
+    const info=document.createElement('div');info.className='upcoming-agenda-info';
     const title=document.createElement('h3');title.textContent=item.title||'Tanpa nama';
     const location=document.createElement('span');location.className='upcoming-agenda-location';
     location.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
@@ -2202,7 +2220,11 @@ function renderUpcomingAgenda(){
     ticket.textContent=isFree?'Gratis':'Berbayar';
     info.append(title,location,ticket);
     card.append(imageWrap,info);
-    card.addEventListener('click',()=>openPublicEventDetail(item));
+    const openAgendaDetail=()=>openPublicEventDetail(item);
+    card.addEventListener('click',openAgendaDetail);
+    card.addEventListener('keydown',event=>{
+      if(event.key==='Enter'||event.key===' '){event.preventDefault();openAgendaDetail();}
+    });
     fragment.appendChild(card);
   });
   list.appendChild(fragment);
