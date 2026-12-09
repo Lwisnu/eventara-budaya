@@ -403,6 +403,236 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   }
 }
 
+
+/* Eventara administrator mobile app layout */
+.admin-mobile-controls,.admin-mobile-menu-button,.admin-mobile-bottom-nav,
+.admin-mobile-drawer,.admin-mobile-drawer-backdrop,.admin-mobile-more-sheet,
+.admin-mobile-searchbar,.admin-mobile-profile-popover{display:none}
+@media(max-width:700px){
+  body.admin-entry-mode.admin-authenticated{background:#f7f5ed!important;overflow:hidden!important}
+  body.admin-entry-mode.admin-authenticated .organizer-dialog{
+    position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+    max-width:100vw!important;max-height:100dvh!important;margin:0!important;padding:0!important;
+    border:0!important;border-radius:0!important;overflow:hidden!important;background:#f7f5ed!important;
+  }
+  body.admin-entry-mode.admin-authenticated .organizer-dialog-shell{
+    display:flex!important;flex-direction:column!important;width:100%!important;
+    height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;
+  }
+  body.admin-entry-mode.admin-authenticated .organizer-dialog-header{
+    position:relative!important;top:auto!important;z-index:120!important;
+    flex:0 0 auto!important;min-height:66px!important;height:auto!important;
+    display:flex!important;align-items:center!important;gap:10px!important;
+    padding:8px 14px!important;background:linear-gradient(110deg,#062c24,#073a2e)!important;
+    color:#fff!important;border:0!important;box-shadow:0 2px 12px #001b1420!important;
+  }
+  body.admin-entry-mode.admin-authenticated .organizer-dialog-header .brand{
+    flex:1 1 auto!important;min-width:0!important;display:flex!important;align-items:center!important;
+    gap:7px!important;color:#fff!important;font:600 17px/1.02 Georgia,serif!important;
+    text-decoration:none!important;white-space:nowrap!important;
+  }
+  body.admin-entry-mode.admin-authenticated .organizer-dialog-header .brand-logo{
+    width:42px!important;height:42px!important;max-width:42px!important;object-fit:contain!important;
+  }
+  body.admin-entry-mode.admin-authenticated .organizer-dialog-header .brand b{color:#e0c184!important}
+  body.admin-entry-mode.admin-authenticated .organizer-dialog-actions{display:none!important}
+  .admin-mobile-menu-button{
+    width:32px;height:38px;flex:0 0 32px;display:grid!important;place-items:center;
+    border:0;background:transparent;color:#fff;padding:0;
+  }
+  .admin-mobile-menu-button svg,.admin-mobile-controls svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .admin-mobile-controls{display:flex!important;align-items:center;gap:12px;flex:0 0 auto}
+  .admin-mobile-controls>button{position:relative;width:30px;height:36px;display:grid;place-items:center;border:0;padding:0;background:transparent;color:#fff}
+  #adminMobileProfileButton>span{width:30px;height:30px;display:grid;place-items:center;border:1.5px solid #fff;border-radius:50%;background:#e7eee9;color:#0a352a;font:700 14px Georgia,serif}
+  #adminMobileBellButton>b{position:absolute;right:-2px;top:0;min-width:8px;height:8px;border-radius:50%;background:#ed5647;color:#fff;font-size:0}
+  .admin-mobile-searchbar{
+    position:absolute;left:12px;right:12px;top:calc(100% + 7px);z-index:130;
+    display:flex!important;align-items:center;gap:8px;padding:8px;
+    border:1px solid #e6dfd1;border-radius:10px;background:#fffdfa;box-shadow:0 8px 25px #102b211c;
+  }
+  .admin-mobile-searchbar[hidden],.admin-mobile-profile-popover[hidden],
+  .admin-mobile-drawer[hidden],.admin-mobile-drawer-backdrop[hidden],
+  .admin-mobile-more-sheet[hidden]{display:none!important}
+  .admin-mobile-searchbar input{flex:1;min-width:0;height:38px;border:0;outline:0;background:transparent;color:#17382e;padding:0 8px;font:14px 'DM Sans',sans-serif}
+  .admin-mobile-searchbar button{width:34px;height:34px;border:0;border-radius:7px;background:#f0eee7;color:#17382e;font-size:23px}
+  .admin-mobile-profile-popover{
+    position:absolute;right:12px;top:calc(100% + 8px);z-index:140;width:min(250px,calc(100vw - 24px));
+    padding:16px;border:1px solid #e5dfd1;border-radius:12px;background:#fffdfa;color:#18372d;
+    box-shadow:0 12px 30px #071f1830;
+  }
+  .admin-mobile-profile-popover b,.admin-mobile-profile-popover small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .admin-mobile-profile-popover b{font-size:13px}.admin-mobile-profile-popover small{margin-top:4px;color:#778078;font-size:11px}
+  .admin-mobile-profile-popover button{width:100%;margin-top:13px;padding:10px;border:0;border-radius:7px;background:#0b4938;color:white;font-weight:700}
+  body.admin-entry-mode.admin-authenticated .organizer-dialog-body{
+    position:relative!important;display:block!important;flex:1 1 auto!important;
+    width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+    margin:0!important;padding:0!important;overflow-x:hidden!important;overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
+    scrollbar-width:thin;background:#f7f5ed!important;
+  }
+  body.admin-entry-mode.admin-authenticated .admin-desktop-sidebar{display:none!important}
+  body.admin-entry-mode.admin-authenticated .admin-desktop-dashboard{display:block!important;width:100%!important;max-width:none!important}
+  body.admin-entry-mode.admin-authenticated .admin-dashboard-legacy{display:none!important}
+  body.admin-entry-mode.admin-authenticated #organizerAdminHomeView{
+    display:block;width:100%;min-height:0!important;height:auto!important;max-height:none!important;
+    box-sizing:border-box;margin:0;padding:18px 14px 104px!important;overflow:visible!important;
+    background:#f7f5ed!important;
+  }
+  body.admin-entry-mode.admin-authenticated .admin-desktop-topbar{
+    display:block!important;margin:0 0 16px!important;padding:3px 3px 0!important;
+  }
+  body.admin-entry-mode.admin-authenticated .admin-desktop-heading{min-width:0!important}
+  body.admin-entry-mode.admin-authenticated .admin-desktop-eyebrow{margin:0 0 5px;font-size:9px;letter-spacing:1.7px}
+  body.admin-entry-mode.admin-authenticated .admin-desktop-heading h1{
+    max-width:520px;font:600 clamp(27px,7vw,34px)/1.08 Georgia,serif;letter-spacing:-.6px;
+  }
+  body.admin-entry-mode.admin-authenticated .admin-desktop-heading h1 span{font-size:.85em}
+  body.admin-entry-mode.admin-authenticated .admin-desktop-heading>p:last-child{
+    max-width:520px;margin:8px 0 0;color:#4c5a52;font-size:14px;line-height:1.45;
+  }
+  body.admin-entry-mode.admin-authenticated .admin-desktop-tools{display:none!important}
+  body.admin-entry-mode.admin-authenticated .admin-desktop-stat-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:17px 0 13px!important;
+  }
+  body.admin-entry-mode.admin-authenticated .admin-desktop-stat{
+    min-width:0;min-height:112px!important;padding:13px 11px!important;gap:9px!important;
+    border-radius:15px!important;align-items:flex-start!important;
+  }
+  body.admin-entry-mode.admin-authenticated .admin-desktop-stat .admin-stat-icon{
+    width:34px!important;height:36px!important;flex:0 0 34px!important;
+  }
+  body.admin-entry-mode.admin-authenticated .admin-desktop-stat .admin-stat-icon svg{width:30px!important;height:30px!important}
+  body.admin-entry-mode.admin-authenticated .admin-desktop-stat>div:last-child{min-width:0}
+  body.admin-entry-mode.admin-authenticated .admin-desktop-stat span{
+    font-size:12px!important;line-height:1.2!important;font-weight:700!important;
+  }
+  body.admin-entry-mode.admin-authenticated .admin-desktop-stat strong{
+    margin:7px 0 3px!important;font:600 32px/1 Oswald,sans-serif!important;
+  }
+  body.admin-entry-mode.admin-authenticated .admin-desktop-stat small{
+    font-size:9px!important;line-height:1.3!important;
+  }
+  body.admin-entry-mode.admin-authenticated .admin-desktop-insights,
+  body.admin-entry-mode.admin-authenticated .admin-desktop-lower{
+    grid-template-columns:minmax(0,1fr)!important;gap:12px!important;margin:0 0 12px!important;
+  }
+  body.admin-entry-mode.admin-authenticated .admin-desktop-panel{
+    padding:14px 13px!important;border-radius:16px!important;min-width:0!important;
+  }
+  body.admin-entry-mode.admin-authenticated .admin-panel-heading{align-items:center!important;gap:8px!important;margin-bottom:10px!important}
+  body.admin-entry-mode.admin-authenticated .admin-panel-heading h2{font:600 19px Georgia,serif!important}
+  body.admin-entry-mode.admin-authenticated .admin-panel-heading p{font-size:10px!important;line-height:1.4!important}
+  body.admin-entry-mode.admin-authenticated .admin-period-label{font-size:9px!important;padding:7px 8px!important}
+  body.admin-entry-mode.admin-authenticated .admin-chart-wrap{height:175px!important;margin-top:6px!important}
+  body.admin-entry-mode.admin-authenticated .admin-chart-legend{gap:12px!important;margin-top:8px!important;font-size:10px!important}
+  body.admin-entry-mode.admin-authenticated .admin-chart-legend i{width:9px;height:9px}
+  body.admin-entry-mode.admin-authenticated .admin-status-content{min-height:175px!important;gap:18px!important}
+  body.admin-entry-mode.admin-authenticated .admin-donut{width:145px!important;height:145px!important;flex-basis:145px!important}
+  body.admin-entry-mode.admin-authenticated .admin-donut:before{inset:18px!important}
+  body.admin-entry-mode.admin-authenticated .admin-donut strong{font-size:27px!important}
+  body.admin-entry-mode.admin-authenticated .admin-status-legend{gap:12px!important}
+  body.admin-entry-mode.admin-authenticated .admin-status-legend>div{font-size:10px!important}
+  body.admin-entry-mode.admin-authenticated .admin-quick-grid{
+    display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;
+  }
+  body.admin-entry-mode.admin-authenticated .admin-quick-card{
+    min-width:0!important;min-height:110px!important;padding:11px 9px!important;gap:6px!important;
+    border-radius:12px!important;background:#fffdfa!important;
+  }
+  body.admin-entry-mode.admin-authenticated .admin-quick-card>b{font:700 11px/1.2 Georgia,serif!important}
+  body.admin-entry-mode.admin-authenticated .admin-quick-card>small{font-size:0!important;line-height:0!important}
+  body.admin-entry-mode.admin-authenticated .admin-quick-arrow{right:8px!important;top:8px!important;font-size:16px!important}
+  body.admin-entry-mode.admin-authenticated .admin-quick-icon{font-size:20px!important}
+  body.admin-entry-mode.admin-authenticated .admin-quick-card em{right:7px!important;top:7px!important;font-size:8px!important}
+  body.admin-entry-mode.admin-authenticated .admin-recent-panel .admin-panel-heading{align-items:center!important}
+  body.admin-entry-mode.admin-authenticated .admin-recent-list{display:grid!important}
+  body.admin-entry-mode.admin-authenticated .admin-recent-row{
+    grid-template-columns:58px minmax(0,1fr) auto!important;gap:9px!important;padding:10px 0!important;
+  }
+  body.admin-entry-mode.admin-authenticated .admin-recent-thumb{width:58px!important;height:52px!important}
+  body.admin-entry-mode.admin-authenticated .admin-recent-info b{font-size:10px!important}
+  body.admin-entry-mode.admin-authenticated .admin-recent-info small{font-size:9px!important}
+  body.admin-entry-mode.admin-authenticated .admin-recent-status{padding:5px 7px!important;font-size:8px!important}
+  body.admin-entry-mode.admin-authenticated .admin-desktop-message{margin:8px 0}
+  body.admin-entry-mode.admin-authenticated .admin-desktop-footer{display:none!important}
+  body.admin-entry-mode.admin-authenticated .organizer-view:not(#organizerAdminHomeView)[hidden]{display:none!important}
+  body.admin-entry-mode.admin-authenticated #organizerAdminView,
+  body.admin-entry-mode.admin-authenticated #organizerAdminManageEventsView,
+  body.admin-entry-mode.admin-authenticated #organizerAdminUsersView,
+  body.admin-entry-mode.admin-authenticated #organizerAdminAuditView{
+    display:block;height:auto!important;min-height:100%!important;max-height:none!important;
+    box-sizing:border-box;padding:22px 16px 112px!important;overflow:visible!important;
+    background:#f7f5ed!important;
+  }
+  body.admin-entry-mode.admin-authenticated .admin-mobile-bottom-nav{
+    position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:160!important;
+    display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+    min-height:74px;padding:7px 7px calc(7px + env(safe-area-inset-bottom));
+    border-top:1px solid #e5dfd3;background:#fffdf9f2;backdrop-filter:blur(14px);
+    box-shadow:0 -5px 20px #1b2c2010;
+  }
+  .admin-mobile-nav-link{
+    position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    border:0;border-radius:10px;background:transparent;color:#66736a;padding:5px 2px;
+  }
+  .admin-mobile-nav-link svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .admin-mobile-nav-link span{font:500 10px 'DM Sans',sans-serif;white-space:nowrap}
+  .admin-mobile-nav-link.active{background:#f5f0e4;color:#07513d}
+  .admin-mobile-nav-link.active svg{fill:#07513d12;stroke-width:2.2}
+  .admin-mobile-nav-link>b{position:absolute;top:1px;right:calc(50% - 19px);min-width:17px;height:17px;border-radius:99px;padding:0 4px;display:grid;place-items:center;background:#e84d3b;color:#fff;font-size:9px}
+  .admin-mobile-nav-link>b[hidden]{display:none!important}
+  .admin-mobile-drawer-backdrop{
+    position:fixed;inset:66px 0 0;z-index:170;display:block!important;background:#001a1470;
+  }
+  .admin-mobile-drawer{
+    position:fixed;left:0;top:66px;bottom:0;z-index:180;width:min(310px,86vw);
+    display:flex!important;flex-direction:column;gap:5px;padding:16px;
+    background:#073329;color:#fff;box-shadow:14px 0 35px #001b143d;
+  }
+  .admin-mobile-drawer>button{
+    min-height:47px;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:#f5f3eb;
+    text-align:left;font:600 13px 'DM Sans',sans-serif;
+  }
+  .admin-mobile-drawer>button:active,.admin-mobile-drawer>button:hover{background:#ffffff18}
+  .admin-mobile-drawer .mobile-superadmin-only[hidden]{display:none!important}
+  .admin-mobile-drawer-heading{display:flex;align-items:center;justify-content:space-between;padding:0 3px 13px;margin-bottom:8px;border-bottom:1px solid #ffffff30}
+  .admin-mobile-drawer-heading b{font:600 20px Georgia,serif;color:#e4c684}
+  .admin-mobile-drawer-heading button{border:0;background:transparent;color:inherit;font-size:27px}
+  .admin-mobile-drawer-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:14px;border-top:1px solid #ffffff30;font-size:10px;color:#e5d6b1}
+  .admin-mobile-drawer-foot button{border:1px solid #ffffff55;border-radius:7px;padding:9px 12px;background:transparent;color:#fff;font-weight:700}
+  .admin-mobile-more-sheet{
+    position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));z-index:190;
+    display:grid!important;gap:7px;padding:12px 18px 18px;border:1px solid #e6dfd3;border-bottom:0;
+    border-radius:18px 18px 0 0;background:#fffdf8;box-shadow:0 -12px 35px #14281d24;
+  }
+  .admin-mobile-sheet-grabber{width:38px;height:4px;margin:0 auto 4px;border-radius:9px;background:#d7d2c7}
+  .admin-mobile-more-sheet>button:not(.admin-mobile-drawer-heading button){
+    min-height:44px;padding:10px 12px;border:1px solid #eee8dd;border-radius:8px;
+    background:#fff;color:#183a2e;text-align:left;font-weight:600;
+  }
+  .admin-mobile-more-sheet .mobile-superadmin-only[hidden]{display:none!important}
+  .admin-mobile-more-sheet .admin-mobile-drawer-heading button{color:#17382e}
+}
+@media(min-width:420px) and (max-width:700px){
+  body.admin-entry-mode.admin-authenticated #organizerAdminHomeView{padding-left:18px!important;padding-right:18px!important}
+  body.admin-entry-mode.admin-authenticated .admin-desktop-stat{padding:15px!important}
+  body.admin-entry-mode.admin-authenticated .admin-quick-card{padding:12px!important}
+  body.admin-entry-mode.admin-authenticated .admin-quick-card>b{font-size:12px!important}
+}
+@media(max-width:390px){
+  body.admin-entry-mode.admin-authenticated .admin-desktop-stat{gap:6px!important;padding:10px 8px!important}
+  body.admin-entry-mode.admin-authenticated .admin-desktop-stat .admin-stat-icon{width:28px!important;flex-basis:28px!important}
+  body.admin-entry-mode.admin-authenticated .admin-desktop-stat .admin-stat-icon svg{width:25px!important;height:25px!important}
+  body.admin-entry-mode.admin-authenticated .admin-desktop-stat span{font-size:10px!important}
+  body.admin-entry-mode.admin-authenticated .admin-desktop-stat strong{font-size:28px!important}
+  body.admin-entry-mode.admin-authenticated .admin-status-content{gap:9px!important}
+  body.admin-entry-mode.admin-authenticated .admin-donut{width:118px!important;height:118px!important;flex-basis:118px!important}
+  body.admin-entry-mode.admin-authenticated .admin-donut:before{inset:15px!important}
+  body.admin-entry-mode.admin-authenticated .admin-quick-card>b{font-size:10px!important}
+  body.admin-entry-mode.admin-authenticated .admin-recent-row{grid-template-columns:48px minmax(0,1fr) auto!important}
+  body.admin-entry-mode.admin-authenticated .admin-recent-thumb{width:48px!important;height:46px!important}
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -495,8 +725,24 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 <dialog class="organizer-dialog" id="organizerDialog" aria-labelledby="organizerDialogTitle">
   <div class="organizer-dialog-shell">
     <header class="organizer-dialog-header">
+      <button type="button" class="admin-mobile-menu-button" id="adminMobileMenuButton" aria-label="Buka menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
       <a class="brand" href="#top" aria-label="Eventara Budaya"><img class="brand-logo" src="https://raw.githubusercontent.com/Lwisnu/eventara-budaya/main/public/resources/eventara-logo.png" alt=""><span>Eventara <b>Budaya</b></span></a>
       <div class="organizer-dialog-actions"><span id="organizerSignedEmail"></span><button type="button" id="organizerSignOut" hidden>Keluar</button><button type="button" class="organizer-dialog-close" id="organizerClose" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <div class="admin-mobile-controls">
+        <button type="button" id="adminMobileSearchButton" aria-label="Cari acara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg></button>
+        <button type="button" id="adminMobileBellButton" aria-label="Verifikasi pengajuan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg><b id="adminMobileBellCount" hidden>0</b></button>
+        <button type="button" id="adminMobileProfileButton" aria-label="Profil administrator"><span id="adminMobileAvatar">S</span></button>
+      </div>
+      <div class="admin-mobile-searchbar" id="adminMobileSearchbar" hidden>
+        <input id="adminMobileSearch" type="search" placeholder="Cari acara..." aria-label="Cari acara">
+        <button type="button" id="adminMobileSearchClose" aria-label="Tutup pencarian">×</button>
+      </div>
+      <div class="admin-mobile-profile-popover" id="adminMobileProfilePopover" hidden>
+        <b id="adminMobileProfileName">Administrator</b><small id="adminMobileProfileRole">Superadmin</small>
+        <button type="button" id="adminMobileLogout">Keluar</button>
+      </div>
     </header>
     <div class="organizer-dialog-body">
       <aside class="admin-desktop-sidebar" id="adminDesktopSidebar" aria-label="Navigasi administrator">
@@ -761,6 +1007,40 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
         </form>
       </section>
     </div>
+    <nav class="admin-mobile-bottom-nav" id="adminMobileBottomNav" aria-label="Navigasi administrator">
+      <button type="button" class="admin-mobile-nav-link active" data-admin-mobile-view="dashboard" id="adminMobileDashboard">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span>
+      </button>
+      <button type="button" class="admin-mobile-nav-link mobile-superadmin-only" data-admin-mobile-view="events" id="adminMobileEvents">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3"/></svg><span>Acara</span>
+      </button>
+      <button type="button" class="admin-mobile-nav-link" data-admin-mobile-view="moderation" id="adminMobileModeration">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l5 5v13H7zM15 3v5h5M10 13h7M10 17h7"/></svg><span>Verifikasi</span><b id="adminMobileNavPending" hidden>0</b>
+      </button>
+      <button type="button" class="admin-mobile-nav-link mobile-superadmin-only" data-admin-mobile-view="users" id="adminMobileUsers">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM17 8h5M19.5 5.5v5"/></svg><span>Admin</span>
+      </button>
+      <button type="button" class="admin-mobile-nav-link" id="adminMobileMore" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Lainnya</span>
+      </button>
+    </nav>
+    <div class="admin-mobile-drawer-backdrop" id="adminMobileDrawerBackdrop" hidden></div>
+    <aside class="admin-mobile-drawer" id="adminMobileDrawer" hidden>
+      <div class="admin-mobile-drawer-heading"><b>Menu Eventara</b><button type="button" id="adminMobileDrawerClose" aria-label="Tutup menu">×</button></div>
+      <button type="button" data-admin-mobile-view="dashboard" id="adminDrawerDashboard">Dashboard</button>
+      <button type="button" data-admin-mobile-view="moderation" id="adminDrawerModeration">Verifikasi Pengajuan</button>
+      <button type="button" class="mobile-superadmin-only" data-admin-mobile-view="events" id="adminDrawerEvents">Manajemen Acara</button>
+      <button type="button" class="mobile-superadmin-only" data-admin-mobile-view="users" id="adminDrawerUsers">Manajemen Admin</button>
+      <button type="button" class="mobile-superadmin-only" data-admin-mobile-view="audit" id="adminDrawerAudit">Log Aktivitas</button>
+      <div class="admin-mobile-drawer-foot"><span id="adminDrawerIdentity">Superadmin</span><button type="button" id="adminDrawerLogout">Keluar</button></div>
+    </aside>
+    <div class="admin-mobile-more-sheet" id="adminMobileMoreSheet" hidden>
+      <div class="admin-mobile-sheet-grabber"></div>
+      <div class="admin-mobile-drawer-heading"><b>Lainnya</b><button type="button" id="adminMobileMoreClose" aria-label="Tutup">×</button></div>
+      <button type="button" class="mobile-superadmin-only" data-admin-mobile-view="audit" id="adminMobileAudit">Log Aktivitas</button>
+      <button type="button" id="adminMobileWebsite">Kembali ke website publik</button>
+      <button type="button" id="adminMobileMoreLogout">Keluar dari akun</button>
+    </div>
   </div>
 </dialog>
 <script>
@@ -987,9 +1267,13 @@ const organizerViews=['organizerAuthView','organizerProfileView','organizerDashb
 function organizerShowView(id){
   organizerViews.forEach(viewId=>{document.getElementById(viewId).hidden=viewId!==id;});
   if(eventaraAdminEntry&&organizerIdToken)document.body.classList.add('admin-authenticated');
+  const adminBody=document.querySelector('.organizer-dialog-body');
+  if(adminBody&&window.matchMedia('(max-width:700px)').matches)adminBody.scrollTo({top:0,behavior:'auto'});
   const activeMap={organizerAdminHomeView:'dashboard',organizerAdminView:'moderation',organizerAdminManageEventsView:'events',organizerAdminUsersView:'users',organizerAdminAuditView:'audit'};
   const active=activeMap[id]||'';
   document.querySelectorAll('.admin-sidebar-link').forEach(button=>button.classList.toggle('active',button.dataset.adminView===active));
+  const mobileActive=active==='audit'?'more':active;
+  document.querySelectorAll('.admin-mobile-nav-link').forEach(button=>button.classList.toggle('active',button.dataset.adminMobileView===mobileActive||(button.id==='adminMobileMore'&&mobileActive==='more')));
 }
 function organizerSetMessage(id,message,type=''){const node=document.getElementById(id);if(!node)return;node.textContent=message;node.className='organizer-feedback'+(type?' '+type:'');}
 function organizerReady(){
@@ -1467,7 +1751,11 @@ function renderAdminDesktopDashboard(){
   const roleLabel=document.getElementById('adminSidebarRole');if(roleLabel)roleLabel.textContent=isSuper?'SUPERADMIN':'ADMINISTRATOR';
   ['adminSideEvents','adminSideUsers','adminSideAudit'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=!isSuper;});
   ['adminQuickEvents','adminQuickUsers','adminQuickAudit'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=!isSuper;});
+  syncAdminMobileRoleAndIdentity();
   const pendingCount=count('pending');
+  ['adminMobileBellCount','adminMobileNavPending'].forEach(id=>{
+    const node=document.getElementById(id);if(!node)return;node.textContent=String(pendingCount);node.hidden=pendingCount===0;
+  });
   ['adminDesktopNotificationCount','adminSidePendingCount','adminQuickPending'].forEach(id=>{
     const node=document.getElementById(id);if(!node)return;node.textContent=String(pendingCount);node.hidden=pendingCount===0;
   });
@@ -1496,6 +1784,84 @@ document.getElementById('adminDesktopNotifications').addEventListener('click',()
 document.getElementById('adminDesktopSeeAll').addEventListener('click',()=>openAdminDesktopSidebarView('events'));
 document.getElementById('adminDesktopLogout').addEventListener('click',()=>document.getElementById('organizerSignOut').click());
 document.getElementById('adminDesktopSearch').addEventListener('input',renderAdminDesktopRecentEvents);
+
+function setAdminMobileOverlay(name,open){
+  const targets={drawer:['adminMobileDrawer','adminMobileDrawerBackdrop','adminMobileMenuButton'],more:['adminMobileMoreSheet','adminMobileMore']};
+  const ids=targets[name]||[];
+  ids.forEach(id=>{
+    const node=document.getElementById(id);if(!node)return;
+    if(id==='adminMobileMenuButton'||id==='adminMobileMore')node.setAttribute('aria-expanded',String(open));
+    else node.hidden=!open;
+  });
+}
+function syncAdminMobileRoleAndIdentity(){
+  const isSuper=organizerRole==='superadmin';
+  document.querySelectorAll('.mobile-superadmin-only').forEach(node=>{node.hidden=!isSuper;});
+  const name=organizerUser?.name||organizerUser?.email?.split('@')[0]||(isSuper?'Superadmin':'Administrator');
+  ['adminMobileAvatar'].forEach(id=>{const n=document.getElementById(id);if(n)n.textContent=String(name).trim().charAt(0).toUpperCase()||'E';});
+  const profileName=document.getElementById('adminMobileProfileName');if(profileName)profileName.textContent=name;
+  const profileRole=document.getElementById('adminMobileProfileRole');if(profileRole)profileRole.textContent=isSuper?'Superadmin':'Administrator';
+  const drawerIdentity=document.getElementById('adminDrawerIdentity');if(drawerIdentity)drawerIdentity.textContent=name+' · '+(isSuper?'Superadmin':'Admin');
+}
+document.getElementById('adminMobileMenuButton').addEventListener('click',()=>{
+  const open=document.getElementById('adminMobileDrawer').hidden;
+  document.getElementById('adminMobileProfilePopover').hidden=true;
+  document.getElementById('adminMobileMoreSheet').hidden=true;
+  setAdminMobileOverlay('drawer',open);
+});
+document.getElementById('adminMobileDrawerClose').addEventListener('click',()=>setAdminMobileOverlay('drawer',false));
+document.getElementById('adminMobileDrawerBackdrop').addEventListener('click',()=>setAdminMobileOverlay('drawer',false));
+document.getElementById('adminMobileMore').addEventListener('click',()=>{
+  const open=document.getElementById('adminMobileMoreSheet').hidden;
+  document.getElementById('adminMobileDrawer').hidden=true;
+  document.getElementById('adminMobileDrawerBackdrop').hidden=true;
+  document.getElementById('adminMobileMenuButton').setAttribute('aria-expanded','false');
+  setAdminMobileOverlay('more',open);
+});
+document.getElementById('adminMobileMoreClose').addEventListener('click',()=>setAdminMobileOverlay('more',false));
+document.getElementById('adminMobileProfileButton').addEventListener('click',()=>{
+  const pop=document.getElementById('adminMobileProfilePopover');
+  pop.hidden=!pop.hidden;
+  document.getElementById('adminMobileDrawer').hidden=true;
+  document.getElementById('adminMobileDrawerBackdrop').hidden=true;
+  document.getElementById('adminMobileMoreSheet').hidden=true;
+});
+document.getElementById('adminMobileSearchButton').addEventListener('click',()=>{
+  const bar=document.getElementById('adminMobileSearchbar');
+  bar.hidden=!bar.hidden;
+  if(!bar.hidden)document.getElementById('adminMobileSearch').focus();
+});
+document.getElementById('adminMobileSearchClose').addEventListener('click',()=>{
+  document.getElementById('adminMobileSearchbar').hidden=true;
+  document.getElementById('adminMobileSearch').value='';
+  document.getElementById('adminDesktopSearch').value='';
+  renderAdminDesktopRecentEvents();
+});
+document.getElementById('adminMobileSearch').addEventListener('input',event=>{
+  document.getElementById('adminDesktopSearch').value=event.currentTarget.value;
+  renderAdminDesktopRecentEvents();
+});
+document.getElementById('adminMobileSearch').addEventListener('keydown',event=>{
+  if(event.key==='Enter'){
+    event.preventDefault();document.getElementById('adminMobileSearchbar').hidden=true;
+    if(organizerRole==='superadmin')openAdminDesktopSidebarView('events');
+    else openAdminDesktopSidebarView('moderation');
+  }
+});
+document.getElementById('adminMobileBellButton').addEventListener('click',()=>openAdminDesktopSidebarView('moderation'));
+document.getElementById('adminMobileLogout').addEventListener('click',()=>document.getElementById('organizerSignOut').click());
+document.getElementById('adminDrawerLogout').addEventListener('click',()=>document.getElementById('organizerSignOut').click());
+document.getElementById('adminMobileMoreLogout').addEventListener('click',()=>document.getElementById('organizerSignOut').click());
+document.getElementById('adminMobileWebsite').addEventListener('click',()=>document.getElementById('adminHomeBack').click());
+document.querySelectorAll('[data-admin-mobile-view]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    const view=button.dataset.adminMobileView;
+    setAdminMobileOverlay('drawer',false);setAdminMobileOverlay('more',false);
+    document.getElementById('adminMobileProfilePopover').hidden=true;
+    openAdminDesktopSidebarView(view);
+  });
+});
+
 document.getElementById('adminDesktopSearch').addEventListener('keydown',event=>{
   if(event.key==='Enter'){event.preventDefault();document.getElementById('adminEventSearch').value=event.currentTarget.value;openAdminDesktopSidebarView('events');}
 });
