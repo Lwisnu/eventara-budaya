@@ -917,7 +917,11 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 
 
 /* Desktop homepage hero: compact editorial header and unified discovery controls. */
+.hero-heading-desktop{display:none}
+.hero-heading-mobile{display:block}
 @media (min-width: 1100px) {
+  .hero-heading-desktop{display:block}
+  .hero-heading-mobile{display:none}
   .navbar {
     width: 100%;
     max-width: none;
@@ -1264,11 +1268,11 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 <button class="nav-search" id="navSearch" aria-label="Fokus pencarian"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.2 16.2 5 5"/></svg></button>
 <button class="nav-profile" id="navProfile" type="button" aria-label="Masuk ke akun Eventara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></button>
 </header>
-<section class="hero" aria-label="Agenda budaya Yogyakarta"><div class="hero-shade"></div><div class="hero-content"><p class="eyebrow">AGENDA BUDAYA YOGYAKARTA</p><h1>Temukan Budaya,<br>Temukan <span>Pengalaman.</span></h1><p class="hero-description">Jelajahi berbagai acara budaya di seluruh Yogyakarta, dalam satu tempat.</p></div>
+<section class="hero" aria-label="Agenda budaya Yogyakarta"><div class="hero-shade"></div><div class="hero-content"><p class="eyebrow">AGENDA BUDAYA YOGYAKARTA</p><h1 class="hero-heading-desktop">Temukan Budaya,<br>Temukan <span>Pengalaman.</span></h1><h1 class="hero-heading-mobile">Temukan<br><span>budaya,</span><br>temukan<br>pengalaman.</h1><p class="hero-description">Jelajahi berbagai acara budaya di seluruh Yogyakarta, dalam satu tempat.</p></div>
 <div class="hero-controls">
 <div class="hero-search-column">
 <form class="hero-search" id="searchForm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.2 16.2 5 5"/></svg><input id="eventSearch" type="search" placeholder="Cari acara budaya, pertunjukan, atau tempat..." aria-label="Cari acara budaya"><button class="search-submit" type="submit">Cari</button></form>
-<aside class="nearby-card" aria-label="Cari acara terdekat"><div class="nearby-card-heading"><span class="nearby-pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><p class="nearby-kicker">JELAJAHI SEKITARMU</p><h2>Cari acara terdekat</h2><p class="nearby-description">Berdasarkan lokasimu</p></div></div><button class="nearby-button" id="nearbyButton" aria-label="Gunakan lokasi saya"><span>Berdasarkan lokasimu</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="nearby-status" id="nearbyStatus" role="status" hidden></div></aside>
+<aside class="nearby-card" aria-label="Cari acara terdekat"><div class="nearby-card-heading"><span class="nearby-pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><p class="nearby-kicker">JELAJAHI SEKITARMU</p><h2>Cari acara terdekat</h2><p class="nearby-description">Berdasarkan lokasimu</p></div></div><button class="nearby-button" id="nearbyButton" aria-label="Gunakan lokasi saya"><span>Gunakan lokasi saya</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="nearby-status" id="nearbyStatus" role="status" hidden></div></aside>
 </div>
 <button class="filter-trigger" id="filterButton" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Semua Filter</span></button>
 </div>
