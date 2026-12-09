@@ -2769,7 +2769,7 @@ body{background:var(--ivory);color:var(--forest)}
         <p class="detail-category" id="detailCategory"></p>
         <h2 id="detailTitle"></h2>
         <span class="detail-ticket-badge" id="detailTicketBadge"></span>
-        <p class="detail-organizer-byline"><span>Diselenggarakan oleh</span><strong id="detailOrganizerHeader"></strong></p>
+        <p class="detail-organizer-byline" id="detailOrganizerByline"><span>Diselenggarakan oleh</span><strong id="detailOrganizerHeader"></strong></p>
       </div>
     </header>
     <div class="detail-content">
@@ -3188,9 +3188,10 @@ function getDetailEventStatus(item){
   if(isCatalogEventCompleted(item))return 'SELESAI';
   const date=String(item&&item.startDate||'').trim();
   const time=String(item&&item.startTime||'').trim();
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return 'DITERBITKAN';
-  const match=time.match(/^([01]\\d|2[0-3]):([0-5]\\d)(?::([0-5]\\d))?$/);
-  const startAt=new Date(date+'T'+(match?match[1]+':'+match[2]+':'+(match[3]||'00'):'00:00:00')+'+07:00');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return 'DITERBITKAN';
+  const match=time.match(/^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/);
+  if(!match)return 'DITERBITKAN';
+  const startAt=new Date(date+'T'+match[1]+':'+match[2]+':'+(match[3]||'00')+'+07:00');
   if(Number.isNaN(startAt.getTime()))return 'DITERBITKAN';
   const difference=startAt.getTime()-Date.now();
   if(difference<=0)return 'BERLANGSUNG';
@@ -3203,7 +3204,10 @@ function openArchiveDetail(id){
   document.getElementById('detailImage').alt='Dokumentasi '+data.title;
   Object.entries(detailFields).forEach(([key,fieldId])=>{document.getElementById(fieldId).textContent=data[key]||'Belum tersedia pada data statis.';});
   document.querySelector('.detail-status').textContent=data.status||'ARSIP';
-  document.getElementById('detailOrganizerHeader').textContent=data.organizer||'Informasi penyelenggara belum tersedia.';
+  const organizerByline=document.getElementById('detailOrganizerByline');
+  const hasOrganizer=!!(data.organizer&&!/belum tersedia/i.test(data.organizer));
+  document.getElementById('detailOrganizerHeader').textContent=hasOrganizer?data.organizer:'';
+  organizerByline.hidden=!hasOrganizer;
   document.getElementById('detailTicketFact').textContent=data.ticket||'Informasi tiket belum tersedia.';
   setDetailTicketBadge(data.ticket);
   const map=document.getElementById('detailMapLink');
@@ -3242,7 +3246,10 @@ function openPublicEventDetail(item){
     registration:item.registrationInfo||(item.ticketLink?'Pendaftaran tersedia melalui tautan berikut.':'Informasi pendaftaran belum tersedia.')
   };
   Object.entries(detailFields).forEach(([key,fieldId])=>{document.getElementById(fieldId).textContent=values[key]||'Belum tersedia.';});
-  document.getElementById('detailOrganizerHeader').textContent=values.organizer;
+  const organizerByline=document.getElementById('detailOrganizerByline');
+  const hasOrganizer=!!(item.organizerName&&String(item.organizerName).trim());
+  document.getElementById('detailOrganizerHeader').textContent=hasOrganizer?String(item.organizerName).trim():'';
+  organizerByline.hidden=!hasOrganizer;
   document.getElementById('detailTicketFact').textContent=values.ticketFact||'Informasi tiket belum tersedia.';
   setDetailTicketBadge(values.ticketFact);
   document.querySelector('.detail-status').textContent=getDetailEventStatus(item);
