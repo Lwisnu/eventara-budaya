@@ -154,9 +154,10 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 </section>
 <main>
 <section class="events-section" id="agenda">
-<div class="filter-panel" id="filterPanel"><label>Kategori<select id="categoryFilter"><option value="">Semua</option><option>Seni pertunjukan</option><option>Musik tradisional</option><option>Pameran &amp; seni rupa</option><option>Tradisi &amp; upacara</option><option>Festival &amp; kirab</option><option>Workshop budaya</option><option>Sastra &amp; diskusi</option></select></label><label>Waktu acara<select><option>Semua waktu</option><option>Hari ini</option><option>Minggu ini</option><option>Bulan ini</option></select></label><label>Wilayah<select><option>Semua wilayah</option><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label><label>Jenis tiket<select><option>Semua jenis</option><option>Gratis</option><option>Berbayar</option></select></label><button class="reset-filter" id="resetFilters">Reset filter</button></div>
-<div class="event-results-note"><span id="eventCount">0 acara ditemukan</span><span>•</span><span>Data contoh untuk prototipe</span></div>
-<div class="empty-state" id="emptyState"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="17" cy="17" r="12"/><path d="m26 26 9 9"/></svg><h3>Belum ada acara yang cocok</h3><p>Coba kata kunci atau filter yang berbeda.</p><button id="clearFilters">Hapus filter</button></div>
+<div class="filter-panel" id="filterPanel"><label>Kategori<select id="categoryFilter"><option value="">Semua</option><option>Seni pertunjukan</option><option>Musik tradisional</option><option>Pameran &amp; seni rupa</option><option>Tradisi &amp; upacara</option><option>Festival &amp; kirab</option><option>Workshop budaya</option><option>Sastra &amp; diskusi</option></select></label><label>Waktu acara<select id="dateFilter"><option>Semua waktu</option><option>Hari ini</option><option>Minggu ini</option><option>Bulan ini</option></select></label><label>Wilayah<select id="regionFilter"><option>Semua wilayah</option><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option></select></label><label>Jenis tiket<select id="ticketFilter"><option>Semua jenis</option><option>Gratis</option><option>Berbayar</option></select></label><button class="reset-filter" id="resetFilters">Reset filter</button></div>
+<div class="event-results-note"><span id="eventCount">Memuat acara…</span><span>•</span><span id="catalogSource">Menghubungkan ke katalog publik Eventara</span></div>
+<div class="event-grid" id="publicEventGrid" aria-live="polite"></div>
+<div class="empty-state" id="emptyState" style="display:none"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="17" cy="17" r="12"/><path d="m26 26 9 9"/></svg><h3>Belum ada acara yang cocok</h3><p>Coba kata kunci atau filter yang berbeda.</p><button id="clearFilters">Hapus filter</button></div>
 </section>
 <section class="archive-section" id="arsip">
 <div class="archive-heading"><div><p class="eyebrow">JEJAK KEGIATAN BUDAYA</p><h2>ARSIP <span>ACARA</span></h2><p>Dokumentasi acara budaya yang telah selesai atau dibatalkan.</p></div><span class="archive-count">2 acara</span></div>
@@ -208,7 +209,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
       <section class="detail-block"><h3>Alamat lengkap</h3><p id="detailAddress"></p></section>
       <section class="detail-block"><h3>TENTANG ACARA</h3><p id="detailDescription"></p><h4>Penyelenggara</h4><p id="detailOrganizer"></p></section>
       <section class="detail-block"><h3>TIKET &amp; PENDAFTARAN</h3><p id="detailTicket"></p><p id="detailRegistration"></p></section>
-      <div class="detail-notice">Informasi ini ditampilkan dari data statis yang tersedia di versi GitHub Pages. Konfirmasi detail acara kepada penyelenggara apabila ada informasi yang belum tercantum.</div>
+      <div class="detail-notice">Informasi acara ditampilkan berdasarkan data katalog Eventara. Konfirmasi detail kepada penyelenggara apabila terdapat perubahan.</div>
       <button class="detail-back" id="detailBack">Kembali ke agenda</button>
     </div>
   </div>
@@ -317,9 +318,9 @@ const menuButton=document.getElementById('menuButton'),navLinks=document.getElem
 document.getElementById('navSearch').addEventListener('click',()=>{document.getElementById('eventSearch').focus();document.getElementById('agenda').scrollIntoView({behavior:'smooth'});});
 document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('agenda').scrollIntoView({behavior:'smooth'});});
 const panel=document.getElementById('filterPanel'),filterButton=document.getElementById('filterButton');filterButton.addEventListener('click',()=>{const open=panel.classList.toggle('open');filterButton.setAttribute('aria-expanded',String(open));filterButton.querySelector('span').textContent=open?'Tutup filter':'Semua filter';document.getElementById('agenda').scrollIntoView({behavior:'smooth'});});
-function clearFilters(){document.getElementById('eventSearch').value='';document.getElementById('categoryFilter').value='';document.querySelectorAll('#filterPanel select').forEach(s=>s.selectedIndex=0);document.querySelectorAll('.category-item').forEach(b=>b.classList.remove('chosen'));document.getElementById('eventCount').textContent='0 acara ditemukan';}
+function clearFilters(){document.getElementById('eventSearch').value='';document.getElementById('categoryFilter').value='';document.querySelectorAll('#filterPanel select').forEach(s=>s.selectedIndex=0);document.querySelectorAll('.category-item').forEach(b=>b.classList.remove('chosen'));if(typeof catalogState!=='undefined'&&catalogState.error){loadPublicCatalog();}else if(typeof renderPublicCatalog==='function'){renderPublicCatalog();}}
 document.getElementById('resetFilters').addEventListener('click',clearFilters);document.getElementById('clearFilters').addEventListener('click',clearFilters);
-document.querySelectorAll('.category-item').forEach(button=>button.addEventListener('click',()=>{const selected=button.classList.contains('chosen');document.querySelectorAll('.category-item').forEach(b=>b.classList.remove('chosen'));if(!selected){button.classList.add('chosen');document.getElementById('categoryFilter').value=button.dataset.category;}else{document.getElementById('categoryFilter').value='';}document.getElementById('eventCount').textContent='0 acara ditemukan';document.getElementById('agenda').scrollIntoView({behavior:'smooth'});}));
+document.querySelectorAll('.category-item').forEach(button=>button.addEventListener('click',()=>{const selected=button.classList.contains('chosen');document.querySelectorAll('.category-item').forEach(b=>b.classList.remove('chosen'));if(!selected){button.classList.add('chosen');document.getElementById('categoryFilter').value=button.dataset.category;}else{document.getElementById('categoryFilter').value='';}renderPublicCatalog();document.getElementById('agenda').scrollIntoView({behavior:'smooth'});}));
 document.getElementById('nearbyButton').addEventListener('click',function(){const status=document.getElementById('nearbyStatus'),label=this.querySelector('span');status.hidden=false;if(!navigator.geolocation){status.textContent='Browser ini tidak mendukung akses lokasi. Gunakan filter wilayah di katalog.';return;}this.disabled=true;label.textContent='Mencari lokasi…';status.textContent='Meminta izin lokasi perangkat…';navigator.geolocation.getCurrentPosition(()=>{this.disabled=false;label.textContent='Lokasi ditemukan';status.textContent='Lokasi berhasil ditemukan. Versi statis belum terhubung ke koordinat acara, sehingga daftar terdekat belum dapat ditampilkan.';},error=>{this.disabled=false;label.textContent='Gunakan lokasi saya';status.textContent=error.code===error.PERMISSION_DENIED?'Izin lokasi tidak diberikan. Kamu tetap bisa mencari acara melalui katalog utama.':'Lokasi belum bisa didapatkan. Coba lagi atau gunakan filter wilayah.';},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});});
 
 // Static archive event details: populated only with information visible in the supplied Eventara reference.
@@ -357,9 +358,163 @@ document.querySelectorAll('.archive-card[data-event-id]').forEach(card=>{
   card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openArchiveDetail(card.dataset.eventId);}});
 });
 function closeArchiveDetail(){detailDialog.close();}
+
+function openPublicEventDetail(item){
+  const image=document.getElementById('detailImage');
+  image.src=item.posterUrl||item.posterPath||fallbackEventImage;
+  image.alt='Poster '+String(item.title||'acara');
+  image.onerror=()=>{image.src=fallbackEventImage;};
+  const date=item.startDate===item.endDate?formatCatalogDate(item.startDate):formatCatalogDate(item.startDate)+' – '+formatCatalogDate(item.endDate);
+  const time=[item.startTime,item.endTime].filter(Boolean).join(' – ')||'Waktu belum tersedia';
+  const location=catalogLocation(item)||'Lokasi menyusul';
+  const values={
+    category:String(item.category||'ACARA BUDAYA').toUpperCase(),
+    title:item.title||'Tanpa nama',
+    date,
+    location,
+    time,
+    format:'Format: '+(item.format||'Belum tersedia'),
+    address:item.address||location,
+    description:item.description||'Deskripsi belum tersedia.',
+    organizer:item.organizerName||'Informasi penyelenggara belum tersedia.',
+    ticket:(item.ticketType||'Gratis')==='Berbayar'?'Berbayar · '+(item.ticketPrice||'Harga belum tersedia'):'Gratis',
+    registration:item.registrationInfo||item.ticketLink||'Informasi pendaftaran belum tersedia.'
+  };
+  Object.entries(detailFields).forEach(([key,fieldId])=>{document.getElementById(fieldId).textContent=values[key]||'Belum tersedia.';});
+  document.querySelector('.detail-status').textContent='DITERBITKAN';
+  const map=document.getElementById('detailMapLink');
+  const mapUrl=typeof item.mapLink==='string'&&/^https:\/\//i.test(item.mapLink)?item.mapLink:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([item.address,location].filter(Boolean).join(', '));
+  if(item.mapLink||location){map.href=mapUrl;map.hidden=false;}else map.hidden=true;
+  detailDialog.showModal();detailDialog.scrollTop=0;
+}
 document.getElementById('detailClose').addEventListener('click',closeArchiveDetail);
 document.getElementById('detailBack').addEventListener('click',()=>{closeArchiveDetail();document.getElementById('arsip').scrollIntoView({behavior:'smooth'});});
 detailDialog.addEventListener('click',event=>{if(event.target===detailDialog)closeArchiveDetail();});
+
+/* Public catalogue: fetch approved events from the Cloudflare Worker API. */
+const catalogState={events:[],loading:false,error:''};
+const publicEventGrid=document.getElementById('publicEventGrid');
+const emptyState=document.getElementById('emptyState');
+const fallbackEventImage='https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=900&q=85';
+function parseCatalogDate(value){
+  const parts=String(value||'').split('-').map(Number);
+  if(parts.length!==3||parts.some(part=>!Number.isFinite(part)))return null;
+  return new Date(parts[0],parts[1]-1,parts[2]);
+}
+function formatCatalogDate(value){
+  const date=parseCatalogDate(value);
+  return date?date.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'Jadwal menyusul';
+}
+function catalogLocation(item){return [item.venue,item.district].filter(Boolean).join(', ');}
+function createCatalogMeta(text,icon){
+  const node=document.createElement('p');
+  const symbol=document.createElement('span');
+  symbol.className='public-event-meta-icon';
+  symbol.textContent=icon;
+  node.append(symbol,document.createTextNode(text));
+  return node;
+}
+function getFilteredCatalogEvents(){
+  const query=document.getElementById('eventSearch').value.trim().toLowerCase();
+  const category=document.getElementById('categoryFilter').value;
+  const period=document.getElementById('dateFilter').value;
+  const region=document.getElementById('regionFilter').value;
+  const ticket=document.getElementById('ticketFilter').value;
+  const today=new Date();today.setHours(0,0,0,0);
+  let periodStart=null,periodEnd=null;
+  if(period==='Hari ini'){periodStart=new Date(today);periodEnd=new Date(today);}
+  else if(period==='Minggu ini'){
+    periodStart=new Date(today);periodStart.setDate(today.getDate()-((today.getDay()+6)%7));
+    periodEnd=new Date(periodStart);periodEnd.setDate(periodStart.getDate()+6);
+  }else if(period==='Bulan ini'){
+    periodStart=new Date(today.getFullYear(),today.getMonth(),1);
+    periodEnd=new Date(today.getFullYear(),today.getMonth()+1,0);
+  }
+  return catalogState.events.filter(item=>{
+    const searchable=[item.title,item.category,item.venue,item.address,item.district,item.organizerName].join(' ').toLowerCase();
+    if(query&&!searchable.includes(query))return false;
+    if(category&&item.category!==category)return false;
+    if(region!=='Semua wilayah'&&item.district!==region&&!catalogLocation(item).includes(region.replace('Kab. ','')))return false;
+    if(ticket!=='Semua jenis'&&(item.ticketType||'Gratis')!==ticket)return false;
+    if(periodStart&&periodEnd){
+      const start=parseCatalogDate(item.startDate),end=parseCatalogDate(item.endDate||item.startDate);
+      if(!start||!end||start>periodEnd||end<periodStart)return false;
+    }
+    return true;
+  }).sort((a,b)=>String(a.startDate||'').localeCompare(String(b.startDate||'')));
+}
+function renderPublicCatalog(){
+  if(!publicEventGrid||!emptyState)return;
+  const count=document.getElementById('eventCount');
+  const source=document.getElementById('catalogSource');
+  const emptyTitle=emptyState.querySelector('h3');
+  const emptyMessage=emptyState.querySelector('p');
+  const emptyButton=document.getElementById('clearFilters');
+  if(catalogState.loading){
+    count.textContent='Memuat acara…';source.textContent='Menghubungkan ke katalog publik Eventara';
+    publicEventGrid.style.display='none';emptyState.style.display='block';
+    emptyTitle.textContent='Memuat agenda budaya';emptyMessage.textContent='Mengambil acara yang telah disetujui admin.';emptyButton.style.display='none';
+    return;
+  }
+  if(catalogState.error){
+    count.textContent='Katalog belum tersedia';source.textContent='Layanan publik tidak dapat dihubungi';
+    publicEventGrid.style.display='none';emptyState.style.display='block';
+    emptyTitle.textContent='Acara belum dapat dimuat';emptyMessage.textContent=catalogState.error;emptyButton.textContent='Coba lagi';emptyButton.style.display='inline-block';
+    return;
+  }
+  const filtered=getFilteredCatalogEvents();
+  count.textContent=filtered.length+' acara ditemukan';
+  source.textContent=catalogState.events.length?'Acara terbit dari penyelenggara':'Belum ada acara yang diterbitkan';
+  publicEventGrid.replaceChildren();
+  if(!filtered.length){
+    publicEventGrid.style.display='none';emptyState.style.display='block';
+    emptyTitle.textContent=catalogState.events.length?'Belum ada acara yang cocok':'Belum ada acara yang diterbitkan';
+    emptyMessage.textContent=catalogState.events.length?'Coba kata kunci atau filter yang berbeda.':'Acara akan tampil di sini setelah disetujui admin.';
+    emptyButton.textContent='Hapus filter';emptyButton.style.display=catalogState.events.length?'inline-block':'none';
+    return;
+  }
+  const fragment=document.createDocumentFragment();
+  filtered.forEach(item=>{
+    const card=document.createElement('button');card.type='button';card.className='event-card';card.setAttribute('aria-label','Lihat detail '+String(item.title||'acara'));
+    const imageWrap=document.createElement('div');imageWrap.className='event-image-wrap';
+    const image=document.createElement('img');image.loading='lazy';image.alt='Poster '+String(item.title||'acara');image.src=item.posterUrl||item.posterPath||fallbackEventImage;
+    image.onerror=()=>{if(image.src!==fallbackEventImage)image.src=fallbackEventImage;};
+    const categoryChip=document.createElement('span');categoryChip.className='event-category';categoryChip.textContent=String(item.category||'Acara budaya').toUpperCase();
+    const arrow=document.createElement('span');arrow.className='event-arrow';arrow.textContent='→';
+    imageWrap.append(image,categoryChip,arrow);
+    const info=document.createElement('div');info.className='event-info';
+    const title=document.createElement('h3');title.textContent=item.title||'Tanpa nama';
+    const dateText=item.startDate===item.endDate?formatCatalogDate(item.startDate):formatCatalogDate(item.startDate)+' – '+formatCatalogDate(item.endDate);
+    info.append(title,createCatalogMeta(dateText,'▦'),createCatalogMeta(catalogLocation(item)||'Lokasi menyusul','⌖'));
+    card.append(imageWrap,info);
+    card.addEventListener('click',()=>openPublicEventDetail(item));
+    fragment.appendChild(card);
+  });
+  publicEventGrid.appendChild(fragment);
+  publicEventGrid.style.display='grid';emptyState.style.display='none';
+}
+async function loadPublicCatalog(){
+  const base=String((window.EVENTARA_CONFIG||{}).API_BASE_URL||'').replace(/\/$/,'');
+  if(!base){catalogState.error='Alamat API Cloudflare belum diatur di config.js.';catalogState.loading=false;renderPublicCatalog();return;}
+  catalogState.loading=true;catalogState.error='';renderPublicCatalog();
+  try{
+    const response=await fetch(base+'/api/public/events',{method:'GET',headers:{Accept:'application/json'}});
+    const payload=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(payload.error||'Layanan katalog merespons HTTP '+response.status+'.');
+    if(!Array.isArray(payload.events))throw new Error('Format data katalog tidak sesuai.');
+    catalogState.events=payload.events;
+    catalogState.loading=false;catalogState.error='';
+    renderPublicCatalog();
+  }catch(error){
+    catalogState.loading=false;
+    catalogState.error=error instanceof Error?error.message:'Katalog gagal dimuat. Periksa koneksi lalu coba lagi.';
+    renderPublicCatalog();
+  }
+}
+document.getElementById('eventSearch').addEventListener('input',renderPublicCatalog);
+document.querySelectorAll('#filterPanel select').forEach(select=>select.addEventListener('change',renderPublicCatalog));
+
+loadPublicCatalog();
 
 /* Organizer portal client: Google ID token is verified again by the Cloudflare Worker. */
 const eventaraConfig=window.EVENTARA_CONFIG||{};
