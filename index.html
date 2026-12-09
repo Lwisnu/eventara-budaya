@@ -2121,6 +2121,15 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   .iven-explore-meta { font-size: 10px; }
 }
 
+
+/* Eventara public icon system: consistent outline icons across event information. */
+.category-item svg{width:27px;height:27px;stroke-width:1.8;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.public-event-meta-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 16px;width:16px;height:16px;color:#B58B43}
+.public-event-meta-icon svg{width:15px;height:15px;display:block;stroke-width:1.8}
+.detail-icon{display:inline-flex;align-items:center;justify-content:center;width:22px;flex:0 0 22px;color:var(--gold)}
+.detail-icon svg{display:block;width:19px;height:19px;stroke-width:1.8;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.detail-map-link>span{display:inline-flex;align-items:center;justify-content:center}
+.detail-map-link>span svg{width:19px;height:19px;display:block}
 </style>
 <script src="./config.js"></script>
 </head>
@@ -2167,13 +2176,13 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 
 <section class="category-strip" aria-label="Kategori acara">
 <div class="category-heading">Jelajahi Kategori</div>
-<button class="category-item" data-category="Seni pertunjukan"><svg viewBox="0 0 40 40"><path d="M10 8c0 7-4 8-4 13s4 6 4 11M30 8c0 7 4 8 4 13s-4 6-4 11M14 10c1 5 3 7 6 7s5-2 6-7M15 25c1 3 2 5 5 5s4-2 5-5M11 34h18"/></svg><span>Seni pertunjukan</span></button>
-<button class="category-item" data-category="Musik tradisional"><svg viewBox="0 0 40 40"><path d="M23 7v23M23 7c5 4 8 5 11 5"/><ellipse cx="17" cy="31" rx="6" ry="4"/></svg><span>Musik tradisional</span></button>
-<button class="category-item" data-category="Pameran & seni rupa"><svg viewBox="0 0 40 40"><path d="M20 5a15 15 0 1 0 0 30h2c3 0 4-3 2-5-2-2-1-5 2-5h4c5 0 7-4 5-9A15 15 0 0 0 20 5Z"/><circle cx="12" cy="17" r="1.5"/><circle cx="19" cy="11" r="1.5"/><circle cx="28" cy="14" r="1.5"/></svg><span>Pameran &amp; seni rupa</span></button>
-<button class="category-item" data-category="Tradisi & upacara"><svg viewBox="0 0 40 40"><path d="M4 20h32M7 20c1-8 7-13 13-13s12 5 13 13M10 23l-2 11M30 23l2 11M17 26v3M23 26v3"/></svg><span>Tradisi &amp; upacara</span></button>
-<button class="category-item" data-category="Festival & kirab"><svg viewBox="0 0 40 40"><path d="M20 4l3 10 10 3-10 3-3 10-3-10-10-3 10-3 3-10ZM31 27l1.5 4.5L37 33l-4.5 1.5L31 39l-1.5-4.5L25 33l4.5-1.5L31 27Z"/></svg><span>Festival &amp; kirab</span></button>
-<button class="category-item" data-category="Workshop budaya"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15"/><path d="M20 10v11h8"/></svg><span>Workshop budaya</span></button>
-<button class="category-item" data-category="Sastra & diskusi"><svg viewBox="0 0 40 40"><path d="M4 8h10c4 0 6 3 6 6v21c0-4-3-6-7-6H4V8ZM36 8H26c-4 0-6 3-6 6v21c0-4 3-6 7-6h9V8Z"/></svg><span>Sastra &amp; diskusi</span></button>
+<button class="category-item" data-category="Seni pertunjukan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c0 3-2 4-2 7s2 4 2 7m16-14c0 3 2 4 2 7s-2 4-2 7M7 8c1 2 3 3 5 3s4-1 5-3M7 17c1-2 3-3 5-3s4 1 5 3"/></svg><span>Seni pertunjukan</span></button>
+<button class="category-item" data-category="Musik tradisional"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Musik tradisional</span></button>
+<button class="category-item" data-category="Pameran & seni rupa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.7 1.7 0 0 1 1.3-2.8H19a2 2 0 0 0 2-2A10 10 0 0 0 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/></svg><span>Pameran &amp; seni rupa</span></button>
+<button class="category-item" data-category="Tradisi & upacara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18M5 11a7 7 0 0 1 14 0M6 14v6m12-6v6M10 14v3m4-3v3"/></svg><span>Tradisi &amp; upacara</span></button>
+<button class="category-item" data-category="Festival & kirab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/><path d="m19 2 .8 2.2L22 5l-2.2.8L19 8l-.8-2.2L16 5l2.2-.8L19 2Z"/></svg><span>Festival &amp; kirab</span></button>
+<button class="category-item" data-category="Workshop budaya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Workshop budaya</span></button>
+<button class="category-item" data-category="Sastra & diskusi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5ZM4 5.5V22m4-14h8m-8 4h8"/></svg><span>Sastra &amp; diskusi</span></button>
 </section>
 <section class="recommendation-section" id="event-rekomendasi" aria-labelledby="recommendationTitle">
   <div class="recommendation-heading">
@@ -2251,12 +2260,12 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
       <p class="eyebrow" id="detailCategory"></p>
       <h2 id="detailTitle"></h2>
       <div class="detail-facts">
-        <p><span class="detail-icon">▦</span><span id="detailDate"></span></p>
-        <p><span class="detail-icon">⌖</span><span id="detailLocation"></span></p>
-        <p><span class="detail-icon">◷</span><span id="detailTime"></span></p>
-        <p><span class="detail-icon">▣</span><span id="detailFormat"></span></p>
+        <p><span class="detail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span id="detailDate"></span></p>
+        <p><span class="detail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span id="detailLocation"></span></p>
+        <p><span class="detail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span id="detailTime"></span></p>
+        <p><span class="detail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span><span id="detailFormat"></span></p>
       </div>
-      <a class="detail-map-link" id="detailMapLink" href="#" target="_blank" rel="noopener noreferrer"><span>⌖</span> Lihat lokasi di Google Maps <b>→</b></a>
+      <a class="detail-map-link" id="detailMapLink" href="#" target="_blank" rel="noopener noreferrer"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span> Lihat lokasi di Google Maps <b>→</b></a>
       <section class="detail-block"><h3>Alamat lengkap</h3><p id="detailAddress"></p></section>
       <section class="detail-block"><h3>TENTANG ACARA</h3><p id="detailDescription"></p><h4>Penyelenggara</h4><p id="detailOrganizer"></p></section>
       <section class="detail-block"><h3>TIKET &amp; PENDAFTARAN</h3><p id="detailTicket"></p><p id="detailRegistration"></p></section>
@@ -2681,11 +2690,32 @@ function formatCatalogDate(value){
   return date?date.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'Jadwal menyusul';
 }
 function catalogLocation(item){return [item.venue,item.district].filter(Boolean).join(', ');}
+const EVENTARA_ICON_PATHS={
+calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+pin:'<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ticket:'<path d="M3 8a2 2 0 0 0 0 4v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4a2 2 0 0 1 0-4V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2Z"/><path d="M13 5v2m0 3v2m0 3v2"/>',
+landmark:'<path d="m3 10 9-7 9 7M5 10h14M6 10v9m4-9v9m4-9v9m4-9v9M3 21h18"/>',
+users:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+clipboard:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1ZM9 11h6M9 15h6"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
+navigation:'<path d="m3 11 18-8-8 18-2-8-8-2Z"/>',
+theater:'<path d="M4 5c0 3-2 4-2 7s2 4 2 7m16-14c0 3 2 4 2 7s-2 4-2 7M7 8c1 2 3 3 5 3s4-1 5-3M7 17c1-2 3-3 5-3s4 1 5 3"/>',
+music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+palette:'<path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.7 1.7 0 0 1 1.3-2.8H19a2 2 0 0 0 2-2A10 10 0 0 0 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+tradition:'<path d="M3 11h18M5 11a7 7 0 0 1 14 0M6 14v6m12-6v6M10 14v3m4-3v3"/>',
+sparkles:'<path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/><path d="m19 2 .8 2.2L22 5l-2.2.8L19 8l-.8-2.2L16 5l2.2-.8L19 2Z"/>',
+hammer:'<path d="m14 6 4-4 4 4-4 4M16 8 8 16m-3-3 6 6-3 3-6-6 3-3ZM14 10l-4-4"/>',
+book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5ZM4 5.5V22m4-14h8m-8 4h8"/>',
+image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
+star:'<path d="m12 2 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8L2.2 9.2l6.8-1L12 2Z"/>'
+};
+function eventIcon(name){const paths=EVENTARA_ICON_PATHS[name]||EVENTARA_ICON_PATHS.info;return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>';}
 function createCatalogMeta(text,icon){
   const node=document.createElement('p');
   const symbol=document.createElement('span');
   symbol.className='public-event-meta-icon';
-  symbol.textContent=icon;
+  symbol.innerHTML=eventIcon(icon);
   node.append(symbol,document.createTextNode(text));
   return node;
 }
@@ -2814,14 +2844,14 @@ function renderIvenExplore(){
     category.textContent=item.category||'Acara budaya';
     const title=document.createElement('strong');title.textContent=item.title||'Tanpa nama';
     const date=document.createElement('span');date.className='iven-explore-meta';
-    date.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>';
+    date.innerHTML=eventIcon('calendar');
     const dateText=document.createElement('span');
     dateText.textContent=item.startDate===item.endDate||!item.endDate
       ?formatCatalogDate(item.startDate)
       :formatCatalogDate(item.startDate)+' – '+formatCatalogDate(item.endDate);
     date.appendChild(dateText);
     const location=document.createElement('span');location.className='iven-explore-meta';
-    location.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+    location.innerHTML=eventIcon('pin');
     const locationText=document.createElement('span');locationText.textContent=catalogLocation(item)||'Lokasi menyusul';
     location.appendChild(locationText);
     copy.append(category,title,date,location);
@@ -2877,7 +2907,7 @@ function renderPublicCatalog(){
     const info=document.createElement('div');info.className='event-info';
     const title=document.createElement('h3');title.textContent=item.title||'Tanpa nama';
     const dateText=item.startDate===item.endDate?formatCatalogDate(item.startDate):formatCatalogDate(item.startDate)+' – '+formatCatalogDate(item.endDate);
-    info.append(title,createCatalogMeta(dateText,'▦'),createCatalogMeta(catalogLocation(item)||'Lokasi menyusul','⌖'));
+    info.append(title,createCatalogMeta(dateText,'calendar'),createCatalogMeta(catalogLocation(item)||'Lokasi menyusul','pin'));
     card.append(imageWrap,info);
     card.addEventListener('click',()=>openPublicEventDetail(item));
     fragment.appendChild(card);
@@ -2971,11 +3001,11 @@ function renderRecommendations(){
     const title=document.createElement('span');title.className='recommendation-card-copy-title';
     title.textContent=item.title||'Tanpa nama';
     const date=document.createElement('span');date.className='recommendation-card-meta';
-    date.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>';
+    date.innerHTML=eventIcon('calendar');
     const dateText=document.createElement('span');dateText.textContent=recommendationDateLabel(item);
     date.appendChild(dateText);
     const location=document.createElement('span');location.className='recommendation-card-meta';
-    location.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+    location.innerHTML=eventIcon('pin');
     const locationText=document.createElement('span');locationText.textContent=catalogLocation(item)||'Lokasi menyusul';
     location.appendChild(locationText);
     const cta=document.createElement('span');cta.className='recommendation-card-cta';cta.textContent='Lihat Detail →';
@@ -3054,7 +3084,7 @@ function renderUpcomingAgenda(){
     const info=document.createElement('div');info.className='upcoming-agenda-info';
     const title=document.createElement('h3');title.textContent=item.title||'Tanpa nama';
     const location=document.createElement('span');location.className='upcoming-agenda-location';
-    location.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+    location.innerHTML=eventIcon('pin');
     const locationText=document.createElement('span');locationText.textContent=catalogLocation(item)||'Lokasi menyusul';
     location.appendChild(locationText);
     const ticket=document.createElement('span');
