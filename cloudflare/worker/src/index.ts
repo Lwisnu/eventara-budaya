@@ -630,7 +630,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     const rows = await allEvents(env);
     return response({ events: await Promise.all(rows.map(row => toEvent(row, url.origin, env))) });
   }
-  const archiveMatch = path.match(/^\\/api\\/admin\\/events\\/([^/]+)\\/archive$/);
+  const archiveMatch = path.match(/^\/api\\/admin\\/events\\/([^/]+)\\/archive$/);
   if (method === "POST" && archiveMatch) {
     if (!user) return failure("Autentikasi diperlukan.", 401);
     const denied = await requireRole(user, env, "superadmin");
@@ -660,7 +660,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     return response({ id, status: "archived", archivedAt: timestamp });
   }
 
-  const restoreMatch = path.match(/^\\/api\\/admin\\/events\\/([^/]+)\\/restore$/);
+  const restoreMatch = path.match(/^\/api\\/admin\\/events\\/([^/]+)\\/restore$/);
   if (method === "POST" && restoreMatch) {
     if (!user) return failure("Autentikasi diperlukan.", 401);
     const denied = await requireRole(user, env, "superadmin");
@@ -691,7 +691,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     return response({ id, status: previousStatus });
   }
 
-  const deleteMatch = path.match(/^\\/api\\/admin\\/events\\/([^/]+)\\/delete$/);
+  const deleteMatch = path.match(/^\/api\\/admin\\/events\\/([^/]+)\\/delete$/);
   if (method === "POST" && deleteMatch) {
     if (!user) return failure("Autentikasi diperlukan.", 401);
     const denied = await requireRole(user, env, "superadmin");
