@@ -2852,7 +2852,7 @@ body{background:var(--ivory);color:var(--forest)}
           <div class="organizer-step" data-organizer-step="2" hidden>
             <h3>Waktu dan lokasi</h3>
             <label>Format acara *<select id="eventFormat"><option>Luring</option><option>Daring</option><option>Hibrida</option></select></label>
-            <div class="organizer-two-fields"><label>Tanggal mulai *<input id="eventStartDate" type="date" required></label><label>Tanggal selesai *<input id="eventEndDate" type="date" required></label><label>Jam mulai<input id="eventStartTime" type="time"></label><label>Jam selesai<input id="eventEndTime" type="time"></label></div>
+            <div class="organizer-two-fields"><label>Tanggal mulai *<input id="eventStartDate" type="date" required></label><label>Tanggal selesai *<input id="eventEndDate" type="date" required></label><label>Jam mulai<input id="eventStartTime" type="time"></label><label>Jam selesai *<input id="eventEndTime" type="time" required></label></div>
             <label>Nama tempat / platform *<input id="eventVenue" required maxlength="250" placeholder="Nama tempat atau platform daring"></label>
             <label>Alamat lengkap<textarea id="eventAddress" rows="2" maxlength="500" placeholder="Alamat acara"></textarea></label>
             <label>Kota / kabupaten *<select id="eventDistrict"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option><option>Luar DIY</option></select></label>
@@ -3010,16 +3010,13 @@ function formatCatalogDate(value){
 /* Treat an event as completed only after its listed end date/time has passed.
    When no end time is supplied, the event remains active through the end of endDate. */
 function getCatalogEventEndAt(item){
-  const endDate=parseCatalogDate(item&& (item.endDate||item.startDate));
-  if(!endDate)return null;
-  const rawEndTime=String(item.endTime||'').trim();
-  const match=rawEndTime.match(/^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/);
-  if(match){
-    endDate.setHours(Number(match[1]),Number(match[2]),Number(match[3]||0),0);
-  }else{
-    endDate.setHours(23,59,59,999);
-  }
-  return endDate;
+  const dateValue=String(item&& (item.endDate||item.startDate)||'').trim();
+  const timeValue=String(item&&item.endTime||'').trim();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dateValue))return null;
+  const match=timeValue.match(/^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/);
+  if(!match)return null;
+  const endAt=new Date(dateValue+'T'+match[1]+':'+match[2]+':'+(match[3]||'00')+'+07:00');
+  return Number.isNaN(endAt.getTime())?null:endAt;
 }
 function isCatalogEventCompleted(item,now=new Date()){
   const endAt=getCatalogEventEndAt(item);
@@ -4289,7 +4286,14 @@ function validateOrganizerStep(){
   if(missing){missing.focus();missing.reportValidity();return false;}
   if(organizerStep===2){
     const start=document.getElementById('eventStartDate').value,end=document.getElementById('eventEndDate').value;
+    const startTime=document.getElementById('eventStartTime').value;
+    const endTime=document.getElementById('eventEndTime').value;
     if(start&&end&&end<start){organizerSetMessage('organizerFormMessage','Tanggal selesai tidak boleh lebih awal daripada tanggal mulai.','error');return false;}
+    if(start&&end&&start===end&&startTime&&endTime&&endTime<startTime){
+      document.getElementById('eventEndTime').focus();
+      organizerSetMessage('organizerFormMessage','Jam selesai tidak boleh lebih awal daripada jam mulai pada tanggal yang sama.','error');
+      return false;
+    }
   }
   if(organizerStep===3&&document.getElementById('eventTicketType').value==='Berbayar'&&!document.getElementById('eventTicketPrice').value.trim()){
     document.getElementById('eventTicketPrice').focus();organizerSetMessage('organizerFormMessage','Isi harga tiket untuk acara berbayar.','error');return false;
