@@ -105,6 +105,39 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
  .admin-review-note{width:100%;min-height:70px;border:1px solid #d8d9d0;border-radius:7px;padding:12px;font:inherit;resize:vertical}
  .admin-review-actions{display:flex;gap:8px;flex-wrap:wrap}
  .admin-review-actions button{margin:0;min-height:42px}
+
+ .admin-dashboard-lead{color:#68756c;font-size:13px;line-height:1.65;margin:8px 0 22px}
+ .admin-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 28px}
+ .admin-stat-card{background:#fff;border:1px solid #e3e0d6;border-radius:9px;padding:18px;min-width:0}
+ .admin-stat-card span{display:block;color:#68756c;font-size:11px}
+ .admin-stat-card strong{display:block;color:#173d32;font:600 34px Oswald,sans-serif;margin-top:7px}
+ .admin-section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 12px}
+ .admin-section-title h3{margin:0;color:#173d32;font:600 23px Oswald,sans-serif}
+ .admin-nav-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+ .admin-nav-button{border:1px solid #d9d9cf;border-radius:9px;background:#fff;color:#173d32;padding:17px;text-align:left;display:flex;flex-direction:column;gap:7px;min-height:92px}
+ .admin-nav-button strong{font:600 18px Oswald,sans-serif}
+ .admin-nav-button span{font-size:11px;line-height:1.45;color:#69766d}
+ .admin-toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+ .admin-toolbar input,.admin-toolbar select,.admin-user-form input{min-height:42px;border:1px solid #d6d9d0;border-radius:6px;background:#fff;color:#173d32;padding:9px 12px;font:inherit}
+ .admin-toolbar input{flex:1;min-width:180px}
+ .admin-toolbar select{min-width:165px}
+ .admin-manage-card,.admin-user-card,.admin-audit-card{background:#fff;border:1px solid #e3e0d6;border-radius:9px;padding:17px;margin:11px 0;color:#173d32}
+ .admin-manage-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+ .admin-manage-head h3{font:600 21px Oswald,sans-serif;margin:0 0 5px}
+ .admin-manage-meta,.admin-manage-note{font-size:11px;color:#68756c;line-height:1.6;margin:5px 0}
+ .admin-status-pill{display:inline-flex;align-items:center;border-radius:4px;padding:6px 8px;background:#f0eddf;color:#80652f;font-size:10px;font-weight:700;white-space:nowrap}
+ .admin-manage-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+ .admin-manage-actions button,.admin-user-card button{min-height:36px;padding:8px 12px}
+ .admin-user-form{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+ .admin-user-form input{flex:1;min-width:210px}
+ .admin-user-card{display:flex;justify-content:space-between;align-items:center;gap:12px}
+ .admin-user-card strong{display:block;font-size:13px;overflow-wrap:anywhere}
+ .admin-user-card span{display:block;font-size:11px;color:#68756c;margin-top:4px}
+ .admin-audit-card strong{display:block;font-size:13px}
+ .admin-audit-card p{font-size:11px;color:#68756c;line-height:1.6;margin:5px 0}
+ .admin-empty{padding:22px;border:1px dashed #d5d7ce;border-radius:8px;color:#68756c;text-align:center;font-size:13px}
+ @media(max-width:700px){.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-nav-grid{grid-template-columns:1fr}.admin-user-card{align-items:flex-start;flex-direction:column}.admin-manage-head{flex-direction:column}}
+
  .organizer-secondary[hidden]{display:none!important}
 @media(max-width:600px){
  .organizer-dialog{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}
@@ -124,7 +157,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
  .organizer-fineprint{font-size:14px;margin:26px 0 34px;line-height:1.7}
  .organizer-auth-notice{padding:19px 16px;font-size:13px}
  .organizer-auth-footer{padding:26px 28px 30px;gap:14px;font-size:12px}
- .organizer-dialog-body:has(#organizerProfileView:not([hidden])),.organizer-dialog-body:has(#organizerDashboardView:not([hidden])),.organizer-dialog-body:has(#organizerEventFormView:not([hidden])){overflow-y:auto}
+ .organizer-dialog-body:has(#organizerProfileView:not([hidden])),.organizer-dialog-body:has(#organizerDashboardView:not([hidden])),.organizer-dialog-body:has(#organizerEventFormView:not([hidden])),.organizer-dialog-body:has(#organizerAdminHomeView:not([hidden])),.organizer-dialog-body:has(#organizerAdminManageEventsView:not([hidden])),.organizer-dialog-body:has(#organizerAdminUsersView:not([hidden])),.organizer-dialog-body:has(#organizerAdminAuditView:not([hidden])),.organizer-dialog-body:has(#organizerAdminView:not([hidden])){overflow-y:auto}
 }
 
 .admin-entry-mode .site-shell{display:none}
@@ -270,6 +303,60 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
         <div id="adminQueueList" class="organizer-submission-list"></div>
         <p id="adminQueueMessage" class="organizer-feedback" role="status"></p>
         <button type="button" class="organizer-secondary" id="adminBackToDashboard">Kembali ke dashboard penyelenggara</button>
+      </section>
+      <section id="organizerAdminHomeView" class="organizer-view" hidden>
+        <p class="eyebrow">PUSAT KENDALI EVENTARA</p>
+        <h2 id="adminHomeTitle">Dashboard Administrator</h2>
+        <p class="admin-dashboard-lead" id="adminHomeLead">Ringkasan operasional dan pengelolaan platform Eventara Budaya.</p>
+        <div class="admin-stat-grid">
+          <div class="admin-stat-card"><span>Total acara</span><strong id="adminStatTotal">—</strong></div>
+          <div class="admin-stat-card"><span>Menunggu verifikasi</span><strong id="adminStatPending">—</strong></div>
+          <div class="admin-stat-card"><span>Telah diterbitkan</span><strong id="adminStatPublished">—</strong></div>
+          <div class="admin-stat-card"><span>Diarsipkan</span><strong id="adminStatArchived">—</strong></div>
+        </div>
+        <div class="admin-section-title"><h3>Menu administrasi</h3><button type="button" id="refreshAdminDashboard" class="organizer-secondary">Muat ulang</button></div>
+        <div class="admin-nav-grid">
+          <button type="button" class="admin-nav-button" id="adminHomeModeration"><strong>Verifikasi pengajuan</strong><span>Tinjau, setujui, minta revisi, atau tolak pengajuan acara.</span></button>
+          <button type="button" class="admin-nav-button" id="adminHomeEvents" hidden><strong>Manajemen acara</strong><span>Lihat semua status, arsipkan, pulihkan, atau hapus konten.</span></button>
+          <button type="button" class="admin-nav-button" id="adminHomeUsers" hidden><strong>Manajemen admin</strong><span>Tambah, aktifkan, dan nonaktifkan akun administrator.</span></button>
+          <button type="button" class="admin-nav-button" id="adminHomeAudit" hidden><strong>Log aktivitas</strong><span>Periksa riwayat tindakan administrator dan superadmin.</span></button>
+        </div>
+        <p id="adminHomeMessage" class="organizer-feedback" role="status"></p>
+        <button type="button" class="organizer-secondary" id="adminHomeBack">Kembali ke website publik</button>
+      </section>
+      <section id="organizerAdminManageEventsView" class="organizer-view" hidden>
+        <p class="eyebrow">PENGELOLAAN KONTEN</p><h2>Manajemen acara</h2>
+        <p class="admin-dashboard-lead">Kelola acara dari semua penyelenggara. Pengarsipan dapat dipulihkan; penghapusan permanen tidak dapat dibatalkan.</p>
+        <div class="admin-toolbar">
+          <input id="adminEventSearch" type="search" placeholder="Cari nama acara, penyelenggara, atau lokasi" aria-label="Cari acara">
+          <select id="adminEventStatus" aria-label="Filter status">
+            <option value="all">Semua status</option><option value="published">Diterbitkan</option><option value="pending">Menunggu verifikasi</option><option value="revision">Perlu revisi</option><option value="rejected">Ditolak</option><option value="draft">Draf</option><option value="cancelled">Dibatalkan</option><option value="archived">Diarsipkan</option>
+          </select>
+          <button type="button" id="refreshAdminEvents" class="organizer-secondary">Muat ulang</button>
+        </div>
+        <p id="adminEventsMessage" class="organizer-feedback" role="status"></p>
+        <div id="adminManageEventList"></div>
+        <button type="button" class="organizer-secondary" id="adminEventsBack">Kembali ke dashboard</button>
+      </section>
+      <section id="organizerAdminUsersView" class="organizer-view" hidden>
+        <p class="eyebrow">PENGENDALIAN AKSES</p><h2>Manajemen admin</h2>
+        <p class="admin-dashboard-lead">Hanya Superadmin yang dapat memberikan atau mencabut akses administrator. Akun Superadmin ditentukan melalui konfigurasi rahasia Worker.</p>
+        <form id="adminUserForm" class="admin-user-form">
+          <input id="adminUserEmail" type="email" required maxlength="254" placeholder="Alamat email Google calon admin" aria-label="Email calon admin">
+          <button type="submit" id="grantAdminButton" class="organizer-primary">Tambah admin</button>
+        </form>
+        <div class="admin-section-title"><h3>Daftar administrator</h3><button type="button" id="refreshAdminUsers" class="organizer-secondary">Muat ulang</button></div>
+        <p id="adminUsersMessage" class="organizer-feedback" role="status"></p>
+        <div id="adminUserList"></div>
+        <button type="button" class="organizer-secondary" id="adminUsersBack">Kembali ke dashboard</button>
+      </section>
+      <section id="organizerAdminAuditView" class="organizer-view" hidden>
+        <p class="eyebrow">AKUNTABILITAS</p><h2>Log aktivitas</h2>
+        <p class="admin-dashboard-lead">Riwayat tindakan administratif yang tercatat oleh Cloudflare Worker.</p>
+        <div class="admin-section-title"><h3>Aktivitas terbaru</h3><button type="button" id="refreshAdminAudit" class="organizer-secondary">Muat ulang</button></div>
+        <p id="adminAuditMessage" class="organizer-feedback" role="status"></p>
+        <div id="adminAuditList"></div>
+        <button type="button" class="organizer-secondary" id="adminAuditBack">Kembali ke dashboard</button>
       </section>
       <section id="organizerEventFormView" class="organizer-view" hidden>
         <div class="organizer-form-heading"><div><p class="eyebrow">PENGAJUAN ACARA</p><h2 id="organizerEventFormTitle">Ajukan acara baru</h2><p class="organizer-lead">Lengkapi empat tahap berikut. Data dikirim ke admin untuk verifikasi.</p></div><span id="organizerStepLabel">Langkah 1 dari 4</span></div>
@@ -534,7 +621,7 @@ let editingEventId='';
 let existingPosterUrl='';
 let googleButtonReady=false;
 const organizerDialog=document.getElementById('organizerDialog');
-const organizerViews=['organizerAuthView','organizerProfileView','organizerDashboardView','organizerAdminView','organizerEventFormView'];
+const organizerViews=['organizerAuthView','organizerProfileView','organizerDashboardView','organizerAdminView','organizerAdminHomeView','organizerAdminManageEventsView','organizerAdminUsersView','organizerAdminAuditView','organizerEventFormView'];
 function organizerShowView(id){organizerViews.forEach(viewId=>{document.getElementById(viewId).hidden=viewId!==id;});}
 function organizerSetMessage(id,message,type=''){const node=document.getElementById(id);if(!node)return;node.textContent=message;node.className='organizer-feedback'+(type?' '+type:'');}
 function organizerReady(){
@@ -616,6 +703,11 @@ async function loadOrganizerWorkspace(){
   if(!organizerProfile&&organizerRole==='organizer'){
     document.getElementById('profileDisplayName').value=organizerUser?.name||'';
     organizerShowView('organizerProfileView');
+    return;
+  }
+  if(eventaraAdminEntry){
+    organizerShowView('organizerAdminHomeView');
+    await loadAdminDashboard();
     return;
   }
   renderOrganizerDashboard();
@@ -714,9 +806,212 @@ async function loadAdminQueue(){
     organizerSetMessage('adminQueueMessage',pending.length+' pengajuan menunggu verifikasi.','success');
   }catch(error){organizerSetMessage('adminQueueMessage',error.message||'Antrean admin gagal dimuat.','error');}
 }
-document.getElementById('openAdminPanel').addEventListener('click',async()=>{organizerShowView('organizerAdminView');await loadAdminQueue();});
+
+let adminManagedEvents=[];
+function adminStatusLabel(status){
+  return ({draft:'DRAF',pending:'MENUNGGU VERIFIKASI',revision:'PERLU REVISI',published:'DITERBITKAN',rejected:'DITOLAK',cancelled:'DIBATALKAN',archived:'DIARSIPKAN',cancellation_requested:'MENUNGGU PEMBATALAN'})[status]||String(status||'STATUS').toUpperCase();
+}
+function openAdminDashboard(){
+  if(organizerRole!=='admin'&&organizerRole!=='superadmin')return;
+  organizerShowView('organizerAdminHomeView');
+  loadAdminDashboard();
+}
+async function loadAdminDashboard(){
+  organizerSetMessage('adminHomeMessage','Memuat ringkasan administrasi…');
+  try{
+    const payload=await organizerApi('/api/admin/events');
+    adminManagedEvents=Array.isArray(payload.events)?payload.events:[];
+    const count=status=>adminManagedEvents.filter(item=>item.status===status).length;
+    document.getElementById('adminStatTotal').textContent=String(adminManagedEvents.length);
+    document.getElementById('adminStatPending').textContent=String(count('pending'));
+    document.getElementById('adminStatPublished').textContent=String(count('published'));
+    document.getElementById('adminStatArchived').textContent=String(count('archived'));
+    const superadmin=organizerRole==='superadmin';
+    document.getElementById('adminHomeTitle').textContent=superadmin?'Dashboard Superadmin':'Dashboard Admin';
+    document.getElementById('adminHomeLead').textContent=superadmin
+      ?'Kendali penuh atas konten, akses administrator, dan aktivitas Eventara Budaya.'
+      :'Ruang kerja untuk memverifikasi pengajuan dan memantau penerbitan acara.';
+    document.getElementById('adminHomeEvents').hidden=!superadmin;
+    document.getElementById('adminHomeUsers').hidden=!superadmin;
+    document.getElementById('adminHomeAudit').hidden=!superadmin;
+    organizerSetMessage('adminHomeMessage','Data administrasi berhasil diperbarui.','success');
+  }catch(error){organizerSetMessage('adminHomeMessage',error.message||'Dashboard gagal dimuat.','error');}
+}
+async function openAdminManageEvents(){
+  if(organizerRole!=='superadmin')return;
+  organizerShowView('organizerAdminManageEventsView');
+  await loadAdminManageEvents();
+}
+async function loadAdminManageEvents(){
+  const list=document.getElementById('adminManageEventList');
+  list.replaceChildren();
+  organizerSetMessage('adminEventsMessage','Memuat seluruh acara…');
+  try{
+    const payload=await organizerApi('/api/admin/events');
+    adminManagedEvents=Array.isArray(payload.events)?payload.events:[];
+    renderAdminManageEvents();
+    organizerSetMessage('adminEventsMessage',adminManagedEvents.length+' acara ditemukan.','success');
+  }catch(error){organizerSetMessage('adminEventsMessage',error.message||'Daftar acara gagal dimuat.','error');}
+}
+function renderAdminManageEvents(){
+  const list=document.getElementById('adminManageEventList');
+  if(!list)return;
+  const query=document.getElementById('adminEventSearch').value.trim().toLowerCase();
+  const status=document.getElementById('adminEventStatus').value;
+  const items=adminManagedEvents.filter(item=>{
+    const text=[item.title,item.organizerName,item.category,item.venue,item.address,item.district].join(' ').toLowerCase();
+    return (!query||text.includes(query))&&(status==='all'||item.status===status);
+  }).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+  list.replaceChildren();
+  if(!items.length){const empty=adminText('div','admin-empty','Tidak ada acara yang sesuai dengan pencarian atau filter.');list.appendChild(empty);return;}
+  items.forEach(item=>{
+    const card=adminText('article','admin-manage-card','');
+    const head=adminText('div','admin-manage-head','');
+    const titleArea=adminText('div','','');
+    titleArea.append(adminText('h3','',item.title||'Tanpa nama'),adminText('p','admin-manage-meta',[item.category,item.startDate,item.organizerName].filter(Boolean).join(' · ')));
+    const statusPill=adminText('span','admin-status-pill',adminStatusLabel(item.status));
+    head.append(titleArea,statusPill);
+    const place=adminText('p','admin-manage-meta',[item.venue,item.address,item.district].filter(Boolean).join(' · ')||'Lokasi belum diisi');
+    const created=adminText('p','admin-manage-meta','Diperbarui: '+(item.updatedAt||'—'));
+    card.append(head,place,created);
+    if(item.status==='archived'&&item.archiveNote)card.appendChild(adminText('p','admin-manage-note','Alasan arsip: '+item.archiveNote));
+    const actions=adminText('div','admin-manage-actions','');
+    if(organizerRole==='superadmin'){
+      if(item.status==='archived'){
+        const restore=document.createElement('button');restore.type='button';restore.className='organizer-secondary';restore.textContent='Pulihkan';
+        restore.addEventListener('click',()=>restoreAdminEvent(item));
+        actions.appendChild(restore);
+      }else{
+        const archive=document.createElement('button');archive.type='button';archive.className='organizer-secondary';archive.textContent='Arsipkan';
+        archive.addEventListener('click',()=>archiveAdminEvent(item));
+        actions.appendChild(archive);
+      }
+      const remove=document.createElement('button');remove.type='button';remove.className='organizer-secondary';remove.textContent='Hapus permanen';remove.addEventListener('click',()=>deleteAdminEvent(item));actions.appendChild(remove);
+    }
+    card.appendChild(actions);
+    list.appendChild(card);
+  });
+}
+async function archiveAdminEvent(item){
+  const note=window.prompt('Alasan mengarsipkan acara "'+item.title+'":','Acara uji coba / tidak lagi ditampilkan');
+  if(note===null)return;
+  if(note.trim().length<5){organizerSetMessage('adminEventsMessage','Alasan arsip minimal 5 karakter.','error');return;}
+  try{
+    await organizerApi('/api/admin/events/'+encodeURIComponent(item.id)+'/archive',{method:'POST',body:JSON.stringify({note:note.trim()})});
+    organizerSetMessage('adminEventsMessage','Acara berhasil dipindahkan ke arsip.','success');
+    await loadAdminManageEvents();await loadAdminDashboard();
+  }catch(error){organizerSetMessage('adminEventsMessage',error.message||'Pengarsipan gagal.','error');}
+}
+async function restoreAdminEvent(item){
+  const note=window.prompt('Catatan pemulihan (opsional):','Dipulihkan oleh superadmin');
+  if(note===null)return;
+  try{
+    await organizerApi('/api/admin/events/'+encodeURIComponent(item.id)+'/restore',{method:'POST',body:JSON.stringify({note:note.trim()})});
+    organizerSetMessage('adminEventsMessage','Acara berhasil dipulihkan.','success');
+    await loadAdminManageEvents();await loadAdminDashboard();
+  }catch(error){organizerSetMessage('adminEventsMessage',error.message||'Pemulihan gagal.','error');}
+}
+async function deleteAdminEvent(item){
+  const note=window.prompt('Alasan menghapus permanen "'+item.title+'":');
+  if(note===null)return;
+  if(note.trim().length<5){organizerSetMessage('adminEventsMessage','Alasan penghapusan minimal 5 karakter.','error');return;}
+  const confirmation=window.prompt('Untuk menghapus permanen, ketik persis nama acara berikut:\n'+item.title);
+  if(confirmation===null)return;
+  if(confirmation!==item.title){organizerSetMessage('adminEventsMessage','Nama acara tidak cocok. Penghapusan dibatalkan.','error');return;}
+  if(!window.confirm('Penghapusan permanen tidak dapat dibatalkan. Lanjutkan?'))return;
+  try{
+    await organizerApi('/api/admin/events/'+encodeURIComponent(item.id)+'/delete',{method:'POST',body:JSON.stringify({note:note.trim(),confirmTitle:confirmation})});
+    organizerSetMessage('adminEventsMessage','Acara berhasil dihapus permanen.','success');
+    await loadAdminManageEvents();await loadAdminDashboard();
+  }catch(error){organizerSetMessage('adminEventsMessage',error.message||'Penghapusan gagal.','error');}
+}
+async function openAdminUsers(){
+  if(organizerRole!=='superadmin')return;
+  organizerShowView('organizerAdminUsersView');
+  await loadAdminUsers();
+}
+async function loadAdminUsers(){
+  const list=document.getElementById('adminUserList');
+  list.replaceChildren();
+  organizerSetMessage('adminUsersMessage','Memuat daftar administrator…');
+  try{
+    const payload=await organizerApi('/api/admin/users?includeInactive=true');
+    const admins=Array.isArray(payload.admins)?payload.admins:[];
+    if(!admins.length){list.appendChild(adminText('div','admin-empty','Belum ada admin tambahan.'));organizerSetMessage('adminUsersMessage','Daftar diperbarui.','success');return;}
+    admins.forEach(item=>{
+      const card=adminText('article','admin-user-card','');
+      const details=adminText('div','','');
+      details.append(adminText('strong','',item.email),adminText('span','',item.active?'Aktif':'Nonaktif'));
+      const button=document.createElement('button');button.type='button';button.className='organizer-secondary';button.textContent=item.active?'Nonaktifkan':'Aktifkan';
+      if(item.email===organizerUser?.email)button.disabled=true;
+      button.addEventListener('click',()=>changeAdminUser(item));
+      card.append(details,button);list.appendChild(card);
+    });
+    organizerSetMessage('adminUsersMessage',admins.length+' akun administrator tercatat.','success');
+  }catch(error){organizerSetMessage('adminUsersMessage',error.message||'Daftar admin gagal dimuat.','error');}
+}
+async function grantAdminUser(event){
+  event.preventDefault();
+  if(organizerRole!=='superadmin')return;
+  const email=document.getElementById('adminUserEmail').value.trim();
+  const button=document.getElementById('grantAdminButton');button.disabled=true;
+  try{
+    await organizerApi('/api/admin/users',{method:'POST',body:JSON.stringify({action:'grant',email})});
+    document.getElementById('adminUserForm').reset();
+    organizerSetMessage('adminUsersMessage','Akses admin berhasil diberikan kepada '+email+'.','success');
+    await loadAdminUsers();await loadAdminDashboard();
+  }catch(error){organizerSetMessage('adminUsersMessage',error.message||'Pemberian akses admin gagal.','error');}
+  finally{button.disabled=false;}
+}
+async function changeAdminUser(item){
+  const action=item.active?'revoke':'grant';
+  const label=item.active?'menonaktifkan':'mengaktifkan';
+  if(!window.confirm('Yakin '+label+' akses admin untuk '+item.email+'?'))return;
+  try{
+    await organizerApi('/api/admin/users',{method:'POST',body:JSON.stringify({action,email:item.email})});
+    organizerSetMessage('adminUsersMessage','Status administrator berhasil diperbarui.','success');
+    await loadAdminUsers();await loadAdminDashboard();
+  }catch(error){organizerSetMessage('adminUsersMessage',error.message||'Perubahan akses gagal.','error');}
+}
+async function openAdminAudit(){
+  if(organizerRole!=='superadmin')return;
+  organizerShowView('organizerAdminAuditView');
+  await loadAdminAudit();
+}
+async function loadAdminAudit(){
+  const list=document.getElementById('adminAuditList');list.replaceChildren();
+  organizerSetMessage('adminAuditMessage','Memuat log aktivitas…');
+  try{
+    const payload=await organizerApi('/api/admin/audit');
+    const entries=Array.isArray(payload.entries)?payload.entries:[];
+    if(!entries.length){list.appendChild(adminText('div','admin-empty','Belum ada aktivitas administratif.'));organizerSetMessage('adminAuditMessage','Log aktivitas diperbarui.','success');return;}
+    entries.forEach(item=>{
+      const card=adminText('article','admin-audit-card','');
+      card.append(adminText('strong','',item.action||'Aktivitas'),adminText('p','',(item.actorEmail||'Akun admin')+' · '+(item.createdAt||'—')),adminText('p','',[item.target,item.details].filter(Boolean).join(' · ')));
+      list.appendChild(card);
+    });
+    organizerSetMessage('adminAuditMessage',entries.length+' aktivitas ditampilkan.','success');
+  }catch(error){organizerSetMessage('adminAuditMessage',error.message||'Log aktivitas gagal dimuat.','error');}
+}
+
+document.getElementById('openAdminPanel').addEventListener('click',openAdminDashboard);
 document.getElementById('refreshAdminQueue').addEventListener('click',loadAdminQueue);
-document.getElementById('adminBackToDashboard').addEventListener('click',()=>organizerShowView('organizerDashboardView'));
+document.getElementById('adminBackToDashboard').addEventListener('click',()=>openAdminDashboard());
+document.getElementById('adminHomeModeration').addEventListener('click',async()=>{organizerShowView('organizerAdminView');await loadAdminQueue();});
+document.getElementById('adminHomeEvents').addEventListener('click',openAdminManageEvents);
+document.getElementById('adminHomeUsers').addEventListener('click',openAdminUsers);
+document.getElementById('adminHomeAudit').addEventListener('click',openAdminAudit);
+document.getElementById('adminHomeBack').addEventListener('click',()=>{window.location.href='./';});
+document.getElementById('refreshAdminDashboard').addEventListener('click',loadAdminDashboard);
+document.getElementById('adminEventsBack').addEventListener('click',openAdminDashboard);
+document.getElementById('adminUsersBack').addEventListener('click',openAdminDashboard);
+document.getElementById('adminAuditBack').addEventListener('click',openAdminDashboard);
+document.getElementById('refreshAdminEvents').addEventListener('click',loadAdminManageEvents);
+document.getElementById('adminEventSearch').addEventListener('input',renderAdminManageEvents);
+document.getElementById('adminEventStatus').addEventListener('change',renderAdminManageEvents);
+document.getElementById('refreshAdminUsers').addEventListener('click',loadAdminUsers);
+document.getElementById('refreshAdminAudit').addEventListener('click',loadAdminAudit);
+document.getElementById('adminUserForm').addEventListener('submit',grantAdminUser);
 function resetOrganizerEventForm(){
   editingEventId='';existingPosterUrl='';
   document.getElementById('organizerEventForm').reset();
