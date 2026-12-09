@@ -1,4 +1,3 @@
-PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS organizer_profiles (
  id TEXT PRIMARY KEY, display_name TEXT NOT NULL, type TEXT NOT NULL DEFAULT 'individual',
  description TEXT NOT NULL DEFAULT '', city TEXT NOT NULL DEFAULT '', website TEXT NOT NULL DEFAULT '',
