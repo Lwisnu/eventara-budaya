@@ -808,38 +808,111 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 
 
 
-/* Homepage category buttons: consistent ivory default state. */
-.category-strip .category-item {
-  background: #F7F3E9;
-  color: #173F35;
-  border: 1px solid #E7DDC8;
-  border-radius: 9px;
-  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.09);
-  transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease, color .2s ease;
-}
-.category-strip .category-item svg,
-.category-strip .category-item span {
-  color: #173F35;
-}
-.category-strip .category-item:not(.chosen):hover {
-  background: #EFE8D9;
-  border-color: #D9C9A8;
-  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.11);
-}
-.category-strip .category-item.chosen,
-.category-strip .category-item.chosen:hover {
-  background: #173F35;
-  color: #F7F3E9;
-  border-color: #173F35;
-  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.16);
-}
-.category-strip .category-item.chosen svg,
-.category-strip .category-item.chosen span {
-  color: #F7F3E9;
-}
-.category-strip .category-item:focus-visible {
-  outline: 3px solid #D9B879;
-  outline-offset: 2px;
+/* Desktop homepage category section: ivory cards, centered heading, unchanged filter buttons. */
+@media (min-width: 1100px) {
+  #top .category-strip {
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 29px max(4.5%, calc((100vw - 1320px) / 2 + 36px)) 27px;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 12px;
+    background: #F7F3E9;
+    color: #173F35;
+    border-bottom: 1px solid #E7DDC8;
+  }
+  #top .category-strip .category-heading {
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding: 0 0 3px;
+    border: 0;
+    text-align: center;
+    color: #173F35;
+    font-family: Georgia, serif;
+    font-size: 25px;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+  #top .category-strip .category-heading::before {
+    content: "";
+    display: inline-block;
+    width: 25px;
+    height: 22px;
+    margin: 0 10px -4px 0;
+    background: currentColor;
+    opacity: .9;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2 3 8l9 5 9-5-9-6ZM3 12l9 6 9-6M3 16l9 6 9-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2 3 8l9 5 9-5-9-6ZM3 12l9 6 9-6M3 16l9 6 9-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  #top .category-strip .category-heading::after {
+    content: "Temukan kategori sesuai minat budayamu.";
+    display: block;
+    margin-top: 4px;
+    color: #65756B;
+    font: 400 12px/1.4 'DM Sans', sans-serif;
+    letter-spacing: 0;
+  }
+  #top .category-strip .category-item,
+  #top .category-strip .category-item:not(.chosen):hover,
+  #top .category-strip .category-item:not(.chosen):focus {
+    min-width: 0;
+    min-height: 54px;
+    height: auto;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 11px;
+    border: 1px solid #E7DDC8 !important;
+    border-radius: 12px;
+    background: #F7F3E9 !important;
+    color: #173F35 !important;
+    box-shadow: 0 2px 6px rgba(35, 45, 35, .10);
+    transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, color .18s ease;
+  }
+  #top .category-strip .category-item svg {
+    width: 31px;
+    height: 31px;
+    flex: 0 0 31px;
+    color: #173F35 !important;
+    stroke: currentColor;
+  }
+  #top .category-strip .category-item span {
+    min-width: 0;
+    color: #173F35 !important;
+    font-size: 13px;
+    line-height: 1.25;
+    font-weight: 700;
+    text-align: left;
+  }
+  #top .category-strip .category-item:not(.chosen):hover {
+    background: #EFE8D9 !important;
+    border-color: #D9C9A8 !important;
+    box-shadow: 0 4px 10px rgba(35, 45, 35, .12);
+  }
+  #top .category-strip .category-item.chosen,
+  #top .category-strip .category-item.chosen:hover,
+  #top .category-strip .category-item.chosen:focus {
+    background: #173F35 !important;
+    border-color: #173F35 !important;
+    color: #F7F3E9 !important;
+    box-shadow: 0 3px 9px rgba(0, 0, 0, .16);
+  }
+  #top .category-strip .category-item.chosen svg,
+  #top .category-strip .category-item.chosen span {
+    color: #F7F3E9 !important;
+  }
+  #top .category-strip .category-item:focus-visible {
+    outline: 3px solid #D9B879;
+    outline-offset: 2px;
+  }
 }
 
 </style>
@@ -858,7 +931,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 <div class="hero-index" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="hero-bottom-note">BUDAYA HIDUP DI SINI <span>•</span> DAERAH ISTIMEWA YOGYAKARTA</div></section>
 
 <section class="category-strip" aria-label="Kategori acara">
-<div class="category-heading">KATEGORI<br>ACARA</div>
+<div class="category-heading">Jelajahi Kategori</div>
 <button class="category-item" data-category="Seni pertunjukan"><svg viewBox="0 0 40 40"><path d="M10 8c0 7-4 8-4 13s4 6 4 11M30 8c0 7 4 8 4 13s-4 6-4 11M14 10c1 5 3 7 6 7s5-2 6-7M15 25c1 3 2 5 5 5s4-2 5-5M11 34h18"/></svg><span>Seni pertunjukan</span></button>
 <button class="category-item" data-category="Musik tradisional"><svg viewBox="0 0 40 40"><path d="M23 7v23M23 7c5 4 8 5 11 5"/><ellipse cx="17" cy="31" rx="6" ry="4"/></svg><span>Musik tradisional</span></button>
 <button class="category-item" data-category="Pameran & seni rupa"><svg viewBox="0 0 40 40"><path d="M20 5a15 15 0 1 0 0 30h2c3 0 4-3 2-5-2-2-1-5 2-5h4c5 0 7-4 5-9A15 15 0 0 0 20 5Z"/><circle cx="12" cy="17" r="1.5"/><circle cx="19" cy="11" r="1.5"/><circle cx="28" cy="14" r="1.5"/></svg><span>Pameran &amp; seni rupa</span></button>
