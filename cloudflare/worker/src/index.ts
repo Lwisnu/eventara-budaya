@@ -318,6 +318,37 @@ function cleanEvent(input: EventInput) {
   };
 }
 
+function cleanEvent(input: EventInput) {
+  const links = Array.isArray(input.supportingLinks)
+    ? input.supportingLinks.filter((value): value is string => typeof value === "string" && /^https?:\/\//i.test(value.trim())).map(value => value.trim()).slice(0, 12)
+    : [];
+  const latitude = Number(input.latitude);
+  const longitude = Number(input.longitude);
+  return {
+    title: textValue(input.title, 200),
+    category: textValue(input.category, 100),
+    description: textValue(input.description, 10000),
+    cultural_relevance: textValue(input.culturalRelevance, 3000),
+    supporting_links_json: JSON.stringify(links),
+    format: ["Luring", "Daring", "Hibrida"].includes(String(input.format)) ? String(input.format) : "Luring",
+    start_date: textValue(input.startDate, 20),
+    end_date: textValue(input.endDate, 20),
+    start_time: textValue(input.startTime, 20),
+    end_time: textValue(input.endTime, 20),
+    venue: textValue(input.venue, 250),
+    address: textValue(input.address, 500),
+    district: textValue(input.district, 120),
+    map_link: /^https?:\/\//i.test(String(input.mapLink || "")) ? textValue(input.mapLink, 1000) : "",
+    latitude: Number.isFinite(latitude) && input.latitude !== "" && latitude >= -90 && latitude <= 90 ? latitude : null,
+    longitude: Number.isFinite(longitude) && input.longitude !== "" && longitude >= -180 && longitude <= 180 ? longitude : null,
+    ticket_type: input.ticketType === "Berbayar" ? "Berbayar" : "Gratis",
+    ticket_price: textValue(input.ticketPrice, 100),
+    ticket_link: /^https?:\/\//i.test(String(input.ticketLink || "")) ? textValue(input.ticketLink, 1000) : "",
+    registration_info: textValue(input.registrationInfo, 2000),
+    responsibility_letter_name: textValue(input.responsibilityLetterName, 200),
+  };
+}
+
 function eventValues(record: Record<string, unknown>) {
   const columns = Object.keys(record);
   return { columns, values: columns.map(column => record[column]) };
