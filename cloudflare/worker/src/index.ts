@@ -34,6 +34,7 @@ type EventRow = {
   cancellation_requested: number; cancellation_reason: string;
   cancellation_requested_at: string; cancellation_admin_note: string;
   cancelled_at: string; history_json: string;
+  archived_at: string; archived_by: string; archive_note: string; archived_from_status: string;
 };
 
 type ProfileRow = {
@@ -136,6 +137,10 @@ async function toEvent(row: EventRow, origin: string, env: Env) {
     cancellationRequestedAt: row.cancellation_requested_at,
     cancellationAdminNote: row.cancellation_admin_note,
     cancelledAt: row.cancelled_at,
+    archivedAt: row.archived_at || "",
+    archivedBy: row.archived_by || "",
+    archiveNote: row.archive_note || "",
+    archivedFromStatus: row.archived_from_status || "",
     history: parseJson<Array<{ at: string; action: string; note?: string }>>(row.history_json, []),
     posterUrl: await signedMediaUrl(row, origin, env),
   };
@@ -625,6 +630,86 @@ async function route(request: Request, env: Env): Promise<Response> {
     const rows = await allEvents(env);
     return response({ events: await Promise.all(rows.map(row => toEvent(row, url.origin, env))) });
   }
+  const archiveMatch = path.match(/^\\/api\\/admin\\/events\\/([^/]+)\\/archive$/);
+  if (method === "POST" && archiveMatch) {
+    if (!user) return failure("Autentikasi diperlukan.", 401);
+    const denied = await requireRole(user, env, "superadmin");
+    if (denied) return denied;
+    const id = decodeURIComponent(archiveMatch[1]);
+    const existing = await findEvent(env, id);
+    if (!existing) return failure("Acara tidak ditemukan.", 404);
+    if (existing.status === "archived") return failure("Acara sudah berada di arsip.", 409);
+    if (existing.cancellation_requested) return failure("Selesaikan permohonan pembatalan sebelum mengarsipkan acara.", 409);
+    const body = await readBody(request);
+    const note = textValue(body.note, 500);
+    if (note.length < 5) return failure("Alasan pengarsipan wajib diisi minimal 5 karakter.", 400);
+    const timestamp = now();
+    const history = eventHistory(existing);
+    history.push({ at: timestamp, action: "Diarsipkan oleh superadmin", note });
+    const ok = await updateEvent(env, existing.id, {
+      status: "archived",
+      archived_from_status: existing.status,
+      archived_at: timestamp,
+      archived_by: user.email,
+      archive_note: note,
+      updated_at: timestamp,
+      history_json: JSON.stringify(history.slice(-40)),
+    });
+    if (!ok) return failure("Acara gagal diarsipkan.", 500);
+    await audit(env, user, "event_archived", existing.id, note);
+    return response({ id, status: "archived", archivedAt: timestamp });
+  }
+
+  const restoreMatch = path.match(/^\\/api\\/admin\\/events\\/([^/]+)\\/restore$/);
+  if (method === "POST" && restoreMatch) {
+    if (!user) return failure("Autentikasi diperlukan.", 401);
+    const denied = await requireRole(user, env, "superadmin");
+    if (denied) return denied;
+    const id = decodeURIComponent(restoreMatch[1]);
+    const existing = await findEvent(env, id);
+    if (!existing) return failure("Acara tidak ditemukan.", 404);
+    if (existing.status !== "archived") return failure("Acara ini tidak berada di arsip.", 409);
+    const allowedStatuses = ["draft", "pending", "revision", "published", "rejected", "cancelled"];
+    const previousStatus = allowedStatuses.includes(existing.archived_from_status)
+      ? existing.archived_from_status : "published";
+    const body = await readBody(request);
+    const note = textValue(body.note, 500) || "Dipulihkan oleh superadmin";
+    const timestamp = now();
+    const history = eventHistory(existing);
+    history.push({ at: timestamp, action: "Dipulihkan dari arsip", note });
+    const ok = await updateEvent(env, existing.id, {
+      status: previousStatus,
+      archived_at: "",
+      archived_by: "",
+      archive_note: "",
+      archived_from_status: "",
+      updated_at: timestamp,
+      history_json: JSON.stringify(history.slice(-40)),
+    });
+    if (!ok) return failure("Acara gagal dipulihkan.", 500);
+    await audit(env, user, "event_restored", existing.id, note);
+    return response({ id, status: previousStatus });
+  }
+
+  const deleteMatch = path.match(/^\\/api\\/admin\\/events\\/([^/]+)\\/delete$/);
+  if (method === "POST" && deleteMatch) {
+    if (!user) return failure("Autentikasi diperlukan.", 401);
+    const denied = await requireRole(user, env, "superadmin");
+    if (denied) return denied;
+    const id = decodeURIComponent(deleteMatch[1]);
+    const existing = await findEvent(env, id);
+    if (!existing) return failure("Acara tidak ditemukan.", 404);
+    const body = await readBody(request);
+    const confirmation = textValue(body.confirmTitle, 200);
+    const note = textValue(body.note, 500);
+    if (confirmation !== existing.title) return failure("Nama acara tidak cocok. Penghapusan dibatalkan.", 400);
+    if (note.length < 5) return failure("Alasan penghapusan wajib diisi minimal 5 karakter.", 400);
+    const result = await env.DB.prepare("DELETE FROM events WHERE id = ?").bind(existing.id).run();
+    if ((result.meta.changes || 0) < 1) return failure("Acara gagal dihapus.", 500);
+    await audit(env, user, "event_deleted", existing.id, existing.title + " | " + note);
+    return response({ id, deleted: true });
+  }
+
 
   if (method === "GET" && path === "/api/admin/overview") {
     if (!user) return failure("Autentikasi diperlukan.", 401);
@@ -634,12 +719,16 @@ async function route(request: Request, env: Env): Promise<Response> {
       allEvents(env),
       env.DB.prepare("SELECT email, active FROM admins").all<{ email: string; active: number }>(),
     ]);
+    const profileCount = await env.DB.prepare("SELECT COUNT(*) AS total FROM organizer_profiles").first<{ total: number }>();
     return response({
       events: rows.length,
       pending: rows.filter(row => row.status === "pending").length,
       published: rows.filter(row => row.status === "published").length,
       revision: rows.filter(row => row.status === "revision").length,
       rejected: rows.filter(row => row.status === "rejected").length,
+      cancelled: rows.filter(row => row.status === "cancelled").length,
+      archived: rows.filter(row => row.status === "archived").length,
+      organizers: Number(profileCount?.total || 0),
       admins: (adminRows.results || []).filter(row => row.active).length,
     });
   }
@@ -648,11 +737,14 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (!user) return failure("Autentikasi diperlukan.", 401);
     const denied = await requireRole(user, env, "superadmin");
     if (denied) return denied;
-    const result = await env.DB.prepare(
-      "SELECT email, active, created_at, updated_at FROM admins WHERE active = 1 ORDER BY email"
-    ).all<{ email: string; active: number; created_at: string; updated_at: string }>();
+    const includeInactive = url.searchParams.get("includeInactive") === "true";
+    const query = includeInactive
+      ? "SELECT email, active, created_at, updated_at, granted_by, revoked_by FROM admins ORDER BY active DESC, email"
+      : "SELECT email, active, created_at, updated_at, granted_by, revoked_by FROM admins WHERE active = 1 ORDER BY email";
+    const result = await env.DB.prepare(query).all<{ email: string; active: number; created_at: string; updated_at: string; granted_by: string; revoked_by: string }>();
     return response({ admins: (result.results || []).map(row => ({
       email: row.email, active: Boolean(row.active), createdAt: row.created_at, updatedAt: row.updated_at,
+      grantedBy: row.granted_by, revokedBy: row.revoked_by,
     })) });
   }
 
