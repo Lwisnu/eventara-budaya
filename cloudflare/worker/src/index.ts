@@ -371,6 +371,13 @@ async function updateEvent(env: Env, id: string, record: Record<string, unknown>
   return (result.meta.changes || 0) > 0;
 }
 
+async function updateEventIfStatus(env: Env, id: string, expectedStatus: string, record: Record<string, unknown>) {
+  const { columns, values } = eventValues(record);
+  const sql = `UPDATE events SET ${columns.map(column => column + " = ?").join(",")} WHERE id = ? AND status = ? AND cancellation_requested = 0`;
+  const result = await env.DB.prepare(sql).bind(...values, id, expectedStatus).run();
+  return (result.meta.changes || 0) > 0;
+}
+
 async function findEvent(env: Env, id: string) {
   return await env.DB.prepare("SELECT * FROM events WHERE id = ? OR legacy_event_id = ? LIMIT 1")
     .bind(id, id).first<EventRow>();
@@ -671,12 +678,12 @@ async function route(request: Request, env: Env): Promise<Response> {
     const status = action === "approve" ? "published" : action === "revision" ? "revision" : "rejected";
     const history = eventHistory(existing);
     history.push({ at: timestamp, action: action === "approve" ? "Disetujui dan diterbitkan" : action === "revision" ? "Perlu revisi" : "Ditolak", note });
-    const ok = await updateEvent(env, existing.id, {
+    const ok = await updateEventIfStatus(env, existing.id, "pending", {
       status, admin_note: note, updated_at: timestamp,
       published_at: action === "approve" ? timestamp : existing.published_at,
       history_json: JSON.stringify(history.slice(-40)),
     });
-    if (!ok) return failure("Keputusan admin gagal disimpan.", 500);
+    if (!ok) return failure("Pengajuan baru saja diproses oleh administrator lain. Muat ulang antrean.", 409);
     await audit(env, user, "event_" + action, id, "Status: " + status);
     return response({ id, status });
   }
@@ -715,7 +722,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     const timestamp = now();
     const history = eventHistory(existing);
     history.push({ at: timestamp, action: "Diarsipkan oleh superadmin", note });
-    const ok = await updateEvent(env, existing.id, {
+    const ok = await updateEventIfStatus(env, existing.id, existing.status, {
       status: "archived",
       archived_from_status: existing.status,
       archived_at: timestamp,
@@ -724,7 +731,7 @@ async function route(request: Request, env: Env): Promise<Response> {
       updated_at: timestamp,
       history_json: JSON.stringify(history.slice(-40)),
     });
-    if (!ok) return failure("Acara gagal diarsipkan.", 500);
+    if (!ok) return failure("Status acara berubah sebelum pengarsipan selesai. Muat ulang daftar acara.", 409);
     await audit(env, user, "event_archived", existing.id, note);
     return response({ id, status: "archived", archivedAt: timestamp });
   }
@@ -746,7 +753,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     const timestamp = now();
     const history = eventHistory(existing);
     history.push({ at: timestamp, action: "Dipulihkan dari arsip", note });
-    const ok = await updateEvent(env, existing.id, {
+    const ok = await updateEventIfStatus(env, existing.id, "archived", {
       status: previousStatus,
       archived_at: "",
       archived_by: "",
@@ -755,7 +762,7 @@ async function route(request: Request, env: Env): Promise<Response> {
       updated_at: timestamp,
       history_json: JSON.stringify(history.slice(-40)),
     });
-    if (!ok) return failure("Acara gagal dipulihkan.", 500);
+    if (!ok) return failure("Acara sudah berubah sebelum dipulihkan. Muat ulang arsip.", 409);
     await audit(env, user, "event_restored", existing.id, note);
     return response({ id, status: previousStatus });
   }
