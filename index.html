@@ -336,6 +336,73 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
  body.admin-entry-mode.admin-authenticated .admin-audit-card{max-width:1120px}
 }
 
+
+/* Stable desktop admin shell: fixed navigation + a single vertical scroll container */
+@media(min-width:1100px){
+  body.admin-entry-mode.admin-authenticated .organizer-dialog{
+    position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;
+    max-width:none!important;max-height:100vh!important;margin:0!important;padding:0!important;
+    overflow:hidden!important;border:0!important;border-radius:0!important;
+  }
+  body.admin-entry-mode.admin-authenticated .organizer-dialog-shell{
+    display:block!important;width:100vw!important;height:100vh!important;min-height:100vh!important;
+    overflow:hidden!important;
+  }
+  body.admin-entry-mode.admin-authenticated .organizer-dialog-header{display:none!important}
+  body.admin-entry-mode.admin-authenticated .organizer-dialog-body{
+    display:block!important;position:relative!important;
+    width:100vw!important;height:100vh!important;min-height:0!important;
+    max-height:100vh!important;box-sizing:border-box!important;
+    margin:0!important;padding:0 0 0 264px!important;
+    overflow-x:hidden!important;overflow-y:auto!important;
+    overscroll-behavior-y:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+    scrollbar-gutter:stable;
+    background:#f7f5ed!important;
+  }
+  body.admin-entry-mode.admin-authenticated .admin-desktop-sidebar{
+    display:flex!important;position:fixed!important;left:0!important;top:0!important;
+    bottom:0!important;width:264px!important;height:100vh!important;min-height:100vh!important;
+    max-height:100vh!important;box-sizing:border-box!important;
+    z-index:1000!important;overflow-y:auto!important;overflow-x:hidden!important;
+  }
+  body.admin-entry-mode.admin-authenticated .organizer-view:not([hidden]){
+    display:block!important;position:relative!important;
+    width:100%!important;max-width:none!important;min-width:0!important;
+    min-height:100vh!important;height:auto!important;max-height:none!important;
+    box-sizing:border-box!important;margin:0!important;
+    padding:34px 38px 48px!important;
+    overflow:visible!important;
+    background:#f7f5ed!important;
+  }
+  body.admin-entry-mode.admin-authenticated .organizer-view:not([hidden])>*{max-width:100%}
+  body.admin-entry-mode.admin-authenticated #organizerAdminAuditView,
+  body.admin-entry-mode.admin-authenticated #organizerAdminUsersView,
+  body.admin-entry-mode.admin-authenticated #organizerAdminManageEventsView,
+  body.admin-entry-mode.admin-authenticated #organizerAdminView{
+    min-height:calc(100vh - 82px)!important;padding-bottom:56px!important;
+  }
+  body.admin-entry-mode.admin-authenticated .admin-desktop-dashboard{min-height:calc(100vh - 82px)}
+  body.admin-entry-mode.admin-authenticated .admin-desktop-footer{margin-top:20px}
+  body.admin-entry-mode.admin-authenticated .admin-sidebar-bottom{min-height:190px}
+  body.admin-entry-mode.admin-authenticated .admin-sidebar-link{flex:0 0 auto}
+  body.admin-entry-mode.admin-authenticated .organizer-dialog-body::-webkit-scrollbar{width:10px}
+  body.admin-entry-mode.admin-authenticated .organizer-dialog-body::-webkit-scrollbar-track{background:#eeeadd}
+  body.admin-entry-mode.admin-authenticated .organizer-dialog-body::-webkit-scrollbar-thumb{background:#b9b19f;border:2px solid #eeeadd;border-radius:99px}
+}
+@media(min-width:1100px) and (max-width:1399px){
+  body.admin-entry-mode.admin-authenticated .organizer-dialog-body{padding-left:238px!important}
+  body.admin-entry-mode.admin-authenticated .admin-desktop-sidebar{width:238px!important;padding-left:12px!important;padding-right:12px!important}
+  body.admin-entry-mode.admin-authenticated .organizer-view:not([hidden]){padding-left:26px!important;padding-right:26px!important}
+}
+@media(max-width:1099px){
+  body.admin-entry-mode.admin-authenticated .organizer-dialog,
+  body.admin-entry-mode.admin-authenticated .organizer-dialog-shell,
+  body.admin-entry-mode.admin-authenticated .organizer-dialog-body{
+    position:relative;height:auto;max-height:none;overflow:visible;
+  }
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -919,6 +986,7 @@ const organizerDialog=document.getElementById('organizerDialog');
 const organizerViews=['organizerAuthView','organizerProfileView','organizerDashboardView','organizerAdminView','organizerAdminHomeView','organizerAdminManageEventsView','organizerAdminUsersView','organizerAdminAuditView','organizerEventFormView'];
 function organizerShowView(id){
   organizerViews.forEach(viewId=>{document.getElementById(viewId).hidden=viewId!==id;});
+  if(eventaraAdminEntry&&organizerIdToken)document.body.classList.add('admin-authenticated');
   const activeMap={organizerAdminHomeView:'dashboard',organizerAdminView:'moderation',organizerAdminManageEventsView:'events',organizerAdminUsersView:'users',organizerAdminAuditView:'audit'};
   const active=activeMap[id]||'';
   document.querySelectorAll('.admin-sidebar-link').forEach(button=>button.classList.toggle('active',button.dataset.adminView===active));
