@@ -807,6 +807,41 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 }
 
 
+
+/* Homepage category buttons: consistent ivory default state. */
+.category-strip .category-item {
+  background: #F7F3E9;
+  color: #173F35;
+  border: 1px solid #E7DDC8;
+  border-radius: 9px;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.09);
+  transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease, color .2s ease;
+}
+.category-strip .category-item svg,
+.category-strip .category-item span {
+  color: #173F35;
+}
+.category-strip .category-item:not(.chosen):hover {
+  background: #EFE8D9;
+  border-color: #D9C9A8;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.11);
+}
+.category-strip .category-item.chosen,
+.category-strip .category-item.chosen:hover {
+  background: #173F35;
+  color: #F7F3E9;
+  border-color: #173F35;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.16);
+}
+.category-strip .category-item.chosen svg,
+.category-strip .category-item.chosen span {
+  color: #F7F3E9;
+}
+.category-strip .category-item:focus-visible {
+  outline: 3px solid #D9B879;
+  outline-offset: 2px;
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
