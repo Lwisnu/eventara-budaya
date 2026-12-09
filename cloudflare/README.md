@@ -52,14 +52,18 @@ npm run dev
 
 ## Staging sequence
 
-The Cloudflare staging D1 ID is already set in `wrangler.toml`. Before deploying:
+The Cloudflare staging D1 ID is already set in `wrangler.toml`. A manually triggered GitHub Actions workflow is prepared to check the Worker, apply both D1 migrations, and deploy the staging Worker.
 
-1. Configure a Cloudflare API token and account ID as GitHub Actions secrets (do not paste tokens into chat or commit them).
-2. Apply both D1 migrations to the staging database.
-3. Run the Worker typecheck and API checks.
-4. Deploy the Worker to the staging name `eventara-budaya-api-staging`.
+Before running it:
+
+1. Create a placeholder Worker named `eventara-budaya-api-staging` from the Cloudflare dashboard. This lets the deployment token be limited to editing that one existing Worker instead of granting account-wide Worker creation rights.
+2. Create a Cloudflare API token with **D1 Edit** for this account and **Workers Scripts Edit / Editor** scoped to the staging Worker. Do not grant unrelated permissions.
+3. Save that token as the GitHub repository Actions secret `CLOUDFLARE_API_TOKEN`. Never paste the token into chat or commit it.
+4. Open GitHub Actions on the repository's default branch and run **Deploy Eventara Worker (staging)**. It checks the code, applies migrations to the configured staging D1 database, then deploys the Worker.
 5. Set the deployed Worker URL in the Pages branch `config.js`.
 6. Test Google login, organizer profile creation, event submission, poster preview, and admin review against staging.
+
+The default-branch workflow only checks out `cloudflare-migration` for deployment. It does not deploy the AppDeploy frontend or change the `main` application source.
 
 No production data is imported or modified. The active AppDeploy production site remains the rollback target until staging is fully verified.
 
