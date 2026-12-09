@@ -127,6 +127,8 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
  .organizer-dialog-body:has(#organizerProfileView:not([hidden])),.organizer-dialog-body:has(#organizerDashboardView:not([hidden])),.organizer-dialog-body:has(#organizerEventFormView:not([hidden])){overflow-y:auto}
 }
 
+.admin-entry-mode .site-shell{display:none}
+.admin-entry-mode{background:#071d1a}
 </style>
 <script src="./config.js"></script>
 </head>
@@ -226,9 +228,9 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
       <section id="organizerAuthView" class="organizer-view organizer-auth-view">
         <div class="organizer-auth-content">
           <div class="organizer-auth-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="7" width="18" height="34" rx="2"/><path d="M20 14h8M20 21h8M20 28h8M9 18h5v23H9zM34 24h5v17h-5zM21 35h6"/></svg></div>
-          <p class="eyebrow">RUANG PENYELENGGARA</p>
+          <p class="eyebrow" id="organizerLoginEyebrow">RUANG PENYELENGGARA</p>
           <h2 id="organizerDialogTitle">Acara budaya layak ditemukan.</h2>
-          <p class="organizer-lead">Masuk atau buat akun untuk mengajukan acara, mengelola banyak kegiatan, dan memantau proses verifikasi.</p>
+          <p class="organizer-lead" id="organizerLoginLead">Masuk atau buat akun untuk mengajukan acara, mengelola banyak kegiatan, dan memantau proses verifikasi.</p>
           <div class="organizer-auth-card">
             <div id="googleSignInButton"><button type="button" class="organizer-google-placeholder" disabled><span class="google-mark">G</span>Masuk / Daftar dengan Google</button></div>
             <p id="organizerAuthMessage" class="organizer-feedback" role="status">Login Google akan aktif setelah konfigurasi Google OAuth dan Cloudflare Worker selesai.</p>
@@ -517,6 +519,8 @@ document.querySelectorAll('#filterPanel select').forEach(select=>select.addEvent
 loadPublicCatalog();
 
 /* Organizer portal client: Google ID token is verified again by the Cloudflare Worker. */
+const eventaraAdminEntry=new URLSearchParams(window.location.search).get('portal')==='admin';
+if(eventaraAdminEntry)document.body.classList.add('admin-entry-mode');
 const eventaraConfig=window.EVENTARA_CONFIG||{};
 const eventaraApiBase=String(eventaraConfig.API_BASE_URL||'').replace(/\/$/,'');
 const eventaraGoogleClientId=String(eventaraConfig.GOOGLE_CLIENT_ID||'');
@@ -572,17 +576,26 @@ function loadGoogleIdentityLibrary(){
 async function handleGoogleCredential(response){
   if(!response||!response.credential){organizerSetMessage('organizerAuthMessage','Google tidak mengembalikan token login. Coba lagi.','error');return;}
   organizerIdToken=response.credential;
-  organizerSetMessage('organizerAuthMessage','Memverifikasi akun dan memuat ruang penyelenggara…');
-  try{await loadOrganizerWorkspace();}
+  organizerSetMessage('organizerAuthMessage',eventaraAdminEntry?'Memverifikasi hak akses administrator…':'Memverifikasi akun dan memuat ruang penyelenggara…');
+  try{
+    await loadOrganizerWorkspace();
+    if(eventaraAdminEntry)organizerSetMessage('organizerDashboardMessage','Login administrator berhasil. Hak akses: '+(organizerRole==='superadmin'?'SUPERADMIN':'ADMIN')+'.','success');
+  }
   catch(error){organizerIdToken='';organizerSetMessage('organizerAuthMessage',error.message||'Login gagal.','error');}
 }
 function organizerOpen(){
+  if(eventaraAdminEntry){
+    document.getElementById('organizerLoginEyebrow').textContent='AKSES ADMINISTRATOR';
+    document.getElementById('organizerDialogTitle').textContent='Ruang administrasi Eventara.';
+    document.getElementById('organizerLoginLead').textContent='Masuk menggunakan akun Google yang telah diberi peran Admin atau Superadmin. Hak akses diperiksa oleh server.';
+    document.querySelector('.organizer-auth-notice').querySelector('span').textContent='Akun penyelenggara biasa tidak dapat mengakses ruang administrator.';
+  }
   if(!organizerDialog.open)organizerDialog.showModal();
   if(organizerIdToken){loadOrganizerWorkspace().catch(error=>{organizerIdToken='';organizerShowView('organizerAuthView');organizerSetMessage('organizerAuthMessage',error.message,'error');});}
   else{organizerShowView('organizerAuthView');loadGoogleIdentityLibrary();initializeGoogleSignIn();}
 }
 document.getElementById('openOrganizer').addEventListener('click',organizerOpen);
-document.getElementById('organizerClose').addEventListener('click',()=>organizerDialog.close());
+document.getElementById('organizerClose').addEventListener('click',()=>{if(eventaraAdminEntry){window.location.href='./';return;}organizerDialog.close();});
 organizerDialog.addEventListener('click',event=>{if(event.target===organizerDialog)organizerDialog.close();});
 document.getElementById('organizerSignOut').addEventListener('click',()=>{
   organizerIdToken='';organizerUser=null;organizerProfile=null;organizerEvents=[];organizerRole='organizer';editingEventId='';existingPosterUrl='';
@@ -597,6 +610,9 @@ async function loadOrganizerWorkspace(){
   organizerUser=payload.user||null;organizerProfile=payload.profile||null;organizerEvents=Array.isArray(payload.events)?payload.events:[];organizerRole=payload.role||'organizer';
   document.getElementById('organizerSignedEmail').textContent=organizerUser?.email||'';
   document.getElementById('organizerSignOut').hidden=false;
+  if(eventaraAdminEntry&&organizerRole!=='admin'&&organizerRole!=='superadmin'){
+    throw new Error('Akun Google ini belum memiliki hak akses administrator. Masuklah menggunakan akun Admin atau Superadmin yang telah terdaftar.');
+  }
   if(!organizerProfile&&organizerRole==='organizer'){
     document.getElementById('profileDisplayName').value=organizerUser?.name||'';
     organizerShowView('organizerProfileView');
@@ -850,6 +866,8 @@ document.getElementById('organizerEventForm').addEventListener('submit',async ev
   }catch(error){organizerSetMessage('organizerFormMessage',error.message||'Pengajuan gagal dikirim.','error');}
   finally{button.disabled=false;button.textContent='Kirim untuk verifikasi';}
 });
+
+if(eventaraAdminEntry)organizerOpen();
 
 </script>
 </body></html>
