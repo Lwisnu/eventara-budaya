@@ -3022,6 +3022,25 @@ function isCatalogEventCompleted(item,now=new Date()){
   const endAt=getCatalogEventEndAt(item);
   return !!endAt && endAt.getTime()<=now.getTime();
 }
+
+let catalogCompletionTimer=null;
+function scheduleCatalogCompletionRefresh(){
+  if(catalogCompletionTimer){clearTimeout(catalogCompletionTimer);catalogCompletionTimer=null;}
+  if(!Array.isArray(catalogState.events)||!catalogState.events.length)return;
+  const now=new Date();
+  const nextEnd=catalogState.events
+    .filter(item=>item&&item.status==='published')
+    .map(getCatalogEventEndAt)
+    .filter(endAt=>endAt&&endAt.getTime()>now.getTime())
+    .sort((a,b)=>a.getTime()-b.getTime())[0];
+  if(!nextEnd)return;
+  const delay=Math.min(Math.max(nextEnd.getTime()-now.getTime()+250,250),2147483647);
+  catalogCompletionTimer=setTimeout(()=>{
+    catalogCompletionTimer=null;
+    renderPublicCatalog();
+    scheduleCatalogCompletionRefresh();
+  },delay);
+}
 function catalogLocation(item){return [item.venue,item.district].filter(Boolean).join(', ');}
 const EVENTARA_ICON_PATHS={
 calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
@@ -3552,13 +3571,26 @@ async function loadPublicCatalog(){
   if(!base){catalogState.error='Alamat API Cloudflare belum diatur di config.js.';catalogState.loading=false;renderPublicCatalog();return;}
   catalogState.loading=true;catalogState.error='';renderPublicCatalog();
   try{
-    const response=await fetch(base+'/api/public/events',{method:'GET',headers:{Accept:'application/json'}});
+    const [response,archiveResponse]=await Promise.all([
+      fetch(base+'/api/public/events',{method:'GET',headers:{Accept:'application/json'}}),
+      fetch(base+'/api/public/events/archive',{method:'GET',headers:{Accept:'application/json'}}).catch(()=>null)
+    ]);
     const payload=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(payload.error||'Layanan katalog merespons HTTP '+response.status+'.');
     if(!Array.isArray(payload.events))throw new Error('Format data katalog tidak sesuai.');
-    catalogState.events=payload.events;
+    const archivePayload=archiveResponse&&archiveResponse.ok
+      ?await archiveResponse.json().catch(()=>({}))
+      :{};
+    const archiveEvents=Array.isArray(archivePayload.events)?archivePayload.events:[];
+    const uniqueEvents=new Map();
+    [...payload.events,...archiveEvents].forEach(item=>{
+      const key=String(item.id||item.eventId||[item.title,item.startDate,item.venue].join('|'));
+      if(!uniqueEvents.has(key))uniqueEvents.set(key,item);
+    });
+    catalogState.events=[...uniqueEvents.values()];
     catalogState.loading=false;catalogState.error='';
     renderPublicCatalog();
+    scheduleCatalogCompletionRefresh();
   }catch(error){
     catalogState.loading=false;
     catalogState.error=error instanceof Error?error.message:'Katalog gagal dimuat. Periksa koneksi lalu coba lagi.';
