@@ -5111,6 +5111,8 @@ detailDialog.addEventListener('click',event=>{if(event.target===detailDialog)clo
 /* Public catalogue: fetch approved events from the Cloudflare Worker API. */
 const catalogState={events:[],loading:false,error:''};
 let goRecommendationEvents=[];
+let goRecommendationLoading=false;
+let goRecommendationError='';
 let nearbySearchLocation=null;
 function getCatalogEventDistanceKm(item){
   if(!nearbySearchLocation||!item||item.latitude===null||item.latitude===undefined||item.latitude===''||item.longitude===null||item.longitude===undefined||item.longitude==='')return null;
@@ -5621,13 +5623,13 @@ function createRecommendationEmptyState(){
 function renderRecommendations(){
   const track=document.getElementById('recommendationTrack');
   if(!track)return;
-  if(catalogState.loading){
+  if(goRecommendationLoading){
     track.classList.remove('is-empty');
     track.replaceChildren();
     const state=document.createElement('p');state.className='recommendation-state';state.textContent='Memuat event rekomendasi…';
     track.appendChild(state);stopRecommendationAuto();return;
   }
-  if(catalogState.error){
+  if(goRecommendationError){
     track.classList.remove('is-empty');
     track.replaceChildren();
     const state=document.createElement('p');state.className='recommendation-state';state.textContent='Event rekomendasi belum dapat dimuat. Silakan coba lagi beberapa saat lagi.';
@@ -5888,6 +5890,9 @@ document.getElementById('upcomingAgendaNext').addEventListener('click',()=>{
 });
 
 async function loadGoRecommendationEvents(base){
+  goRecommendationLoading=true;
+  goRecommendationError='';
+  renderRecommendations();
   try{
     const response=await fetch(base+'/api/public/promotions/go',{method:'GET',headers:{Accept:'application/json'}});
     if(!response.ok)throw new Error('Paket Go merespons HTTP '+response.status+'.');
@@ -5896,14 +5901,16 @@ async function loadGoRecommendationEvents(base){
   }catch(error){
     console.warn('Paket Go tidak dapat dimuat:',error);
     goRecommendationEvents=[];
+    goRecommendationError=error instanceof Error?error.message:'Paket Go belum dapat dimuat.';
+  }finally{
+    goRecommendationLoading=false;
+    renderRecommendations();
   }
-  // Paket Go is independent: its response must never hold the main event catalog hostage.
-  renderRecommendations();
 }
 
 async function loadPublicCatalog(){
   const base=String((window.EVENTARA_CONFIG||{}).API_BASE_URL||'').replace(/\/$/,'');
-  if(!base){catalogState.error='Alamat API Cloudflare belum diatur di config.js.';catalogState.loading=false;renderPublicCatalog();return;}
+  if(!base){catalogState.error='Alamat API Cloudflare belum diatur di config.js.';catalogState.loading=false;goRecommendationLoading=false;goRecommendationError='Alamat API Cloudflare belum diatur di config.js.';renderPublicCatalog();return;}
   catalogState.loading=true;catalogState.error='';renderPublicCatalog();
 
   // Start the Go request independently. It is deliberately not part of the core Promise.all.
