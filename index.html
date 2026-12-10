@@ -4530,6 +4530,28 @@ body{background:var(--ivory);color:var(--forest)}
         <p id="adminPremiumMessage" class="organizer-feedback" role="status"></p>
         <div class="admin-section-title"><h3>Daftar promosi</h3><button type="button" id="refreshAdminPremium" class="organizer-secondary">Muat ulang</button></div>
         <div id="adminPremiumList" class="admin-premium-list"></div>
+        <div class="admin-section-title" style="margin-top:28px"><h3>Paket Go · Event Rekomendasi</h3></div>
+        <p class="admin-dashboard-lead">Paket Go ditayangkan hanya di katalog Event Rekomendasi. Paket ini terpisah dari Premium dan tidak menampilkan poster di Hero.</p>
+        <form id="adminGoForm" class="admin-premium-form">
+          <label>Acara untuk Paket Go
+            <select id="adminGoEvent" required><option value="">Pilih acara yang sudah diterbitkan</option></select>
+          </label>
+          <div class="admin-premium-dates">
+            <label>Mulai ditampilkan
+              <input id="adminGoStartsAt" type="datetime-local" required>
+            </label>
+            <label>Akhir masa tayang
+              <input id="adminGoEndsAt" type="datetime-local" required>
+            </label>
+          </div>
+          <div class="admin-premium-form-actions">
+            <button type="submit" class="organizer-primary" id="adminGoSave">Aktifkan / Perbarui Paket Go</button>
+            <button type="button" class="organizer-secondary" id="adminGoReset">Kosongkan formulir</button>
+          </div>
+        </form>
+        <p id="adminGoMessage" class="organizer-feedback" role="status"></p>
+        <div class="admin-section-title"><h3>Daftar Paket Go</h3><button type="button" id="refreshAdminGo" class="organizer-secondary">Muat ulang</button></div>
+        <div id="adminGoList" class="admin-premium-list"></div>
         <button type="button" class="organizer-secondary" id="adminPremiumBack">Kembali ke dashboard</button>
       </section>
       <section id="organizerAdminUsersView" class="organizer-view" hidden>
@@ -5088,6 +5110,7 @@ detailDialog.addEventListener('click',event=>{if(event.target===detailDialog)clo
 
 /* Public catalogue: fetch approved events from the Cloudflare Worker API. */
 const catalogState={events:[],loading:false,error:''};
+let goRecommendationEvents=[];
 let nearbySearchLocation=null;
 function getCatalogEventDistanceKm(item){
   if(!nearbySearchLocation||!item||item.latitude===null||item.latitude===undefined||item.latitude===''||item.longitude===null||item.longitude===undefined||item.longitude==='')return null;
@@ -5535,9 +5558,9 @@ function renderPublicCatalog(){
   publicEventGrid.style.display='grid';emptyState.style.display='none';
 }
 function getRecommendationEvents(){
-  if(!Array.isArray(catalogState.events))return [];
+  if(!Array.isArray(goRecommendationEvents))return [];
   const now=new Date();
-  const events=catalogState.events.filter(item=>{
+  const events=goRecommendationEvents.filter(item=>{
     if(!item||item.status!=='published'||!parseCatalogDate(item.startDate))return false;
     if(isCatalogEventCompleted(item,now))return false;
     return !nearbySearchLocation||getCatalogEventDistanceKm(item)!==null;
@@ -5870,9 +5893,10 @@ async function loadPublicCatalog(){
   if(!base){catalogState.error='Alamat API Cloudflare belum diatur di config.js.';catalogState.loading=false;renderPublicCatalog();return;}
   catalogState.loading=true;catalogState.error='';renderPublicCatalog();
   try{
-    const [response,archiveResponse]=await Promise.all([
+    const [response,archiveResponse,goResponse]=await Promise.all([
       fetch(base+'/api/public/events',{method:'GET',headers:{Accept:'application/json'}}),
-      fetch(base+'/api/public/events/archive',{method:'GET',headers:{Accept:'application/json'}}).catch(()=>null)
+      fetch(base+'/api/public/events/archive',{method:'GET',headers:{Accept:'application/json'}}).catch(()=>null),
+      fetch(base+'/api/public/promotions/go',{method:'GET',headers:{Accept:'application/json'}}).catch(()=>null)
     ]);
     const payload=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(payload.error||'Layanan katalog merespons HTTP '+response.status+'.');
@@ -5887,6 +5911,8 @@ async function loadPublicCatalog(){
       if(!uniqueEvents.has(key))uniqueEvents.set(key,item);
     });
     catalogState.events=[...uniqueEvents.values()];
+    const goPayload=goResponse&&goResponse.ok?await goResponse.json().catch(()=>({})):{};
+    goRecommendationEvents=Array.isArray(goPayload.events)?goPayload.events:[];
     catalogState.loading=false;catalogState.error='';
     renderPublicCatalog();
     scheduleCatalogCompletionRefresh();
@@ -6715,6 +6741,10 @@ document.getElementById('adminPremiumBack').addEventListener('click',openAdminDa
 document.getElementById('adminPremiumReset').addEventListener('click',resetAdminPremiumForm);
 document.getElementById('adminPremiumEvent').addEventListener('change',prefillAdminPremiumForm);
 document.getElementById('adminPremiumForm').addEventListener('submit',saveAdminPremiumPromotion);
+document.getElementById('adminGoForm').addEventListener('submit',saveAdminGoPromotion);
+document.getElementById('adminGoReset').addEventListener('click',resetAdminGoForm);
+document.getElementById('refreshAdminGo').addEventListener('click',loadAdminPremiumPromotions);
+document.getElementById('adminGoEvent').addEventListener('change',prefillAdminGoForm);
 document.getElementById('adminEventSearch').addEventListener('input',renderAdminManageEvents);
 document.getElementById('adminEventStatus').addEventListener('change',renderAdminManageEvents);
 document.getElementById('refreshAdminUsers').addEventListener('click',loadAdminUsers);
@@ -6722,6 +6752,7 @@ document.getElementById('refreshAdminAudit').addEventListener('click',loadAdminA
 document.getElementById('adminUserForm').addEventListener('submit',grantAdminUser);
 let adminPremiumEvents=[];
 let adminPremiumPromotions=[];
+let adminGoPromotions=[];
 function openAdminPremiumPromotions(){
   if(organizerRole!=='superadmin')return;
   organizerShowView('organizerAdminPremiumView');
@@ -6754,8 +6785,15 @@ async function loadAdminPremiumPromotions(){
   organizerSetMessage('adminPremiumMessage','Memuat acara dan promosi Premium…');
   try{
     const payload=await organizerApi('/api/admin/promotions/premium');
+    const goPayload=await organizerApi('/api/admin/promotions/go');
     adminPremiumEvents=Array.isArray(payload.events)?payload.events:[];
     adminPremiumPromotions=Array.isArray(payload.promotions)?payload.promotions:[];
+    adminGoPromotions=Array.isArray(goPayload.promotions)?goPayload.promotions:[];
+    const goSelect=document.getElementById('adminGoEvent');
+    goSelect.replaceChildren();
+    const goPlaceholder=document.createElement('option');goPlaceholder.value='';goPlaceholder.textContent='Pilih acara yang sudah diterbitkan';goSelect.appendChild(goPlaceholder);
+    adminPremiumEvents.forEach(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=(item.title||'Tanpa nama')+' · '+(item.startDate||'Jadwal menyusul');goSelect.appendChild(option);});
+    renderAdminGoPromotions();
     select.replaceChildren();
     const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Pilih acara yang sudah diterbitkan';select.appendChild(placeholder);
     adminPremiumEvents.forEach(item=>{
@@ -6841,6 +6879,64 @@ async function disableAdminPremiumPromotion(promotion,title){
     await loadAdminPremiumPromotions();
     organizerSetMessage('adminPremiumMessage','Promosi berhasil dinonaktifkan.','success');
   }catch(error){organizerSetMessage('adminPremiumMessage',error.message||'Promosi gagal dinonaktifkan.','error');}
+}
+
+
+function resetAdminGoForm(){
+  document.getElementById('adminGoForm').reset();
+  document.getElementById('adminGoEvent').value='';
+  organizerSetMessage('adminGoMessage','');
+}
+function prefillAdminGoForm(){
+  const eventId=document.getElementById('adminGoEvent').value;
+  const promotion=adminGoPromotions.find(item=>item.eventId===eventId);
+  document.getElementById('adminGoStartsAt').value=promotion?adminDatetimeLocalValue(promotion.startsAt):'';
+  document.getElementById('adminGoEndsAt').value=promotion?adminDatetimeLocalValue(promotion.endsAt):'';
+}
+function renderAdminGoPromotions(){
+  const list=document.getElementById('adminGoList');if(!list)return;
+  list.replaceChildren();
+  if(!adminGoPromotions.length){list.appendChild(adminText('div','admin-empty','Belum ada acara dalam Paket Go.'));return;}
+  const now=Date.now();
+  adminGoPromotions.forEach(promotion=>{
+    const event=adminPremiumEvents.find(item=>item.id===promotion.eventId);
+    const card=adminText('article','admin-manage-card admin-premium-card','');
+    const head=adminText('div','admin-manage-head','');
+    const title=adminText('div','','');
+    title.append(adminText('h3','',event?.title||'Acara tidak ditemukan'),adminText('p','admin-manage-meta','Paket Go · '+(event?.organizerName||'Penyelenggara')));
+    const active=promotion.enabled&&Date.parse(promotion.startsAt)<=now&&Date.parse(promotion.endsAt)>now;
+    head.append(title,adminText('span','admin-status-pill',active?'PAKET GO AKTIF':promotion.enabled?'TERJADWAL / KEDALUWARSA':'DINONAKTIFKAN'));
+    const dates=adminText('p','admin-manage-meta','Masa tayang: '+new Date(promotion.startsAt).toLocaleString('id-ID')+' sampai '+new Date(promotion.endsAt).toLocaleString('id-ID'));
+    const actions=adminText('div','admin-manage-actions','');
+    const edit=document.createElement('button');edit.type='button';edit.className='organizer-secondary';edit.textContent='Edit Paket Go';
+    edit.addEventListener('click',()=>{document.getElementById('adminGoEvent').value=promotion.eventId;prefillAdminGoForm();document.getElementById('adminGoForm').scrollIntoView({behavior:'smooth',block:'start'});});
+    actions.appendChild(edit);
+    if(promotion.enabled){const disable=document.createElement('button');disable.type='button';disable.className='organizer-secondary';disable.textContent='Nonaktifkan';disable.addEventListener('click',()=>disableAdminGoPromotion(promotion,event?.title||'acara ini'));actions.appendChild(disable);}
+    card.append(head,dates,actions);list.appendChild(card);
+  });
+}
+async function saveAdminGoPromotion(event){
+  event.preventDefault();if(organizerRole!=='superadmin')return;
+  const eventId=document.getElementById('adminGoEvent').value;
+  const startsValue=document.getElementById('adminGoStartsAt').value;
+  const endsValue=document.getElementById('adminGoEndsAt').value;
+  const startsAt=new Date(startsValue),endsAt=new Date(endsValue);
+  if(!eventId||!startsValue||!endsValue||Number.isNaN(startsAt.getTime())||Number.isNaN(endsAt.getTime())||endsAt<=startsAt){organizerSetMessage('adminGoMessage','Pilih acara dan tentukan masa tayang yang valid.','error');return;}
+  const button=document.getElementById('adminGoSave');button.disabled=true;organizerSetMessage('adminGoMessage','Menyimpan Paket Go…');
+  try{
+    await organizerApi('/api/admin/events/'+encodeURIComponent(eventId)+'/go',{method:'POST',body:JSON.stringify({enabled:true,startsAt:startsAt.toISOString(),endsAt:endsAt.toISOString()})});
+    await loadAdminPremiumPromotions();document.getElementById('adminGoEvent').value=eventId;prefillAdminGoForm();
+    organizerSetMessage('adminGoMessage','Paket Go berhasil diaktifkan atau diperbarui.','success');
+  }catch(error){organizerSetMessage('adminGoMessage',error.message||'Paket Go gagal disimpan.','error');}
+  finally{button.disabled=false;}
+}
+async function disableAdminGoPromotion(promotion,title){
+  if(!window.confirm('Nonaktifkan Paket Go untuk "'+title+'"? Acara akan dihapus dari Event Rekomendasi.'))return;
+  organizerSetMessage('adminGoMessage','Menonaktifkan Paket Go…');
+  try{
+    await organizerApi('/api/admin/events/'+encodeURIComponent(promotion.eventId)+'/go',{method:'POST',body:JSON.stringify({enabled:false})});
+    await loadAdminPremiumPromotions();organizerSetMessage('adminGoMessage','Paket Go berhasil dinonaktifkan.','success');
+  }catch(error){organizerSetMessage('adminGoMessage',error.message||'Paket Go gagal dinonaktifkan.','error');}
 }
 
 function newOrganizerSubmissionKey(){
