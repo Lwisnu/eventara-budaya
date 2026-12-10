@@ -3970,6 +3970,480 @@ body{background:var(--ivory);color:var(--forest)}
 }
 #nearbyStatus[hidden]{display:none!important}
 .nearby-button:disabled{opacity:.75;cursor:wait}
+
+
+/* ===== Isolated Hero Search Bar redesign: desktop, tablet and mobile ===== */
+@media (min-width: 1101px) {
+  .site-shell > .hero .hero-controls {
+    left: max(5%, calc((100vw - 1320px) / 2 + 44px));
+    right: max(5%, calc((100vw - 1320px) / 2 + 44px));
+    bottom: 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 48fr) minmax(0, 34fr) minmax(0, 18fr);
+    align-items: center;
+    gap: 22px;
+  }
+  .site-shell > .hero .hero-search-column {
+    display: contents !important;
+  }
+  .site-shell > .hero .hero-search {
+    width: 100%;
+    min-width: 0;
+    height: 68px;
+    min-height: 68px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 16px 0 20px;
+    border: 1px solid #e6e1d5;
+    border-radius: 15px;
+    background: #F7F6F0;
+    box-shadow: 0 5px 16px rgba(0,0,0,.10);
+    backdrop-filter: none;
+  }
+  .site-shell > .hero .hero-search > svg {
+    width: 24px;
+    height: 24px;
+    flex: 0 0 auto;
+    color: #0B332B;
+  }
+  .site-shell > .hero .hero-search input {
+    min-width: 0;
+    height: 100%;
+    color: #173F35;
+    font-size: 15px;
+  }
+  .site-shell > .hero .hero-search input::placeholder {
+    color: #68746C;
+    opacity: 1;
+  }
+  .site-shell > .hero .search-submit {
+    flex: 0 0 auto;
+    min-width: 112px;
+    height: 48px;
+    min-height: 48px;
+    margin: 0;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 11px;
+    background: #DDBB72;
+    color: #173F35;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .site-shell > .hero .nearby-card {
+    width: 100%;
+    min-width: 0;
+    height: 68px;
+    min-height: 68px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0 13px;
+    border: 1px solid #e6e1d5;
+    border-radius: 15px;
+    background: #F7F6F0;
+    color: #173F35;
+    box-shadow: 0 5px 16px rgba(0,0,0,.10);
+    backdrop-filter: none;
+  }
+  .site-shell > .hero .nearby-card-heading {
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .site-shell > .hero .nearby-pin {
+    width: 32px;
+    height: 36px;
+    flex: 0 0 32px;
+    border: 0;
+    border-radius: 0;
+    color: #0B332B;
+  }
+  .site-shell > .hero .nearby-pin svg {
+    width: 27px;
+    height: 27px;
+  }
+  .site-shell > .hero .nearby-kicker {
+    display: none;
+  }
+  .site-shell > .hero .nearby-card h2 {
+    margin: 0;
+    color: #173F35;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.18;
+    font-weight: 700;
+    text-transform: none;
+    white-space: nowrap;
+  }
+  .site-shell > .hero .nearby-description {
+    display: block;
+    margin: 3px 0 0;
+    color: #68746C;
+    font-size: 11px;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .site-shell > .hero .nearby-button {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 126px;
+    height: 48px;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin: 0;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 11px;
+    background: #DDBB72;
+    color: #173F35;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .site-shell > .hero .nearby-button svg {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 auto;
+  }
+  .site-shell > .hero .filter-trigger {
+    width: 100%;
+    height: 68px;
+    min-height: 68px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 0;
+    padding: 0 12px;
+    border: 1px solid #DDBB72;
+    border-radius: 15px;
+    background: #0B332B;
+    color: #F7F6F0;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .site-shell > .hero .filter-trigger svg {
+    width: 21px;
+    height: 21px;
+    color: #DDBB72;
+    flex: 0 0 auto;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .site-shell > .hero .hero-controls {
+    left: 4%;
+    right: 4%;
+    bottom: 22px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(116px, .62fr);
+    align-items: center;
+    gap: 13px;
+  }
+  .site-shell > .hero .hero-search-column {
+    display: contents !important;
+  }
+  .site-shell > .hero .hero-search,
+  .site-shell > .hero .nearby-card,
+  .site-shell > .hero .filter-trigger {
+    height: 60px;
+    min-height: 60px;
+    box-sizing: border-box;
+    margin: 0;
+    border-radius: 12px;
+  }
+  .site-shell > .hero .hero-search {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 10px;
+    border: 1px solid #e6e1d5;
+    background: #F7F6F0;
+    box-shadow: 0 4px 12px rgba(0,0,0,.09);
+    backdrop-filter: none;
+  }
+  .site-shell > .hero .hero-search > svg {
+    width: 20px;
+    height: 20px;
+    color: #0B332B;
+    flex: 0 0 auto;
+  }
+  .site-shell > .hero .hero-search input {
+    min-width: 0;
+    color: #173F35;
+    font-size: 12px;
+  }
+  .site-shell > .hero .hero-search input::placeholder {
+    color: #68746C;
+    opacity: 1;
+  }
+  .site-shell > .hero .search-submit {
+    min-width: 68px;
+    height: 42px;
+    min-height: 42px;
+    margin: 0;
+    padding: 0 10px;
+    border-radius: 9px;
+    background: #DDBB72;
+    color: #173F35;
+    font-size: 12px;
+  }
+  .site-shell > .hero .nearby-card {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 9px;
+    border: 1px solid #e6e1d5;
+    background: #F7F6F0;
+    color: #173F35;
+    box-shadow: 0 4px 12px rgba(0,0,0,.09);
+    backdrop-filter: none;
+  }
+  .site-shell > .hero .nearby-card-heading {
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .site-shell > .hero .nearby-pin {
+    width: 25px;
+    height: 30px;
+    flex: 0 0 25px;
+    border: 0;
+    color: #0B332B;
+  }
+  .site-shell > .hero .nearby-pin svg {
+    width: 22px;
+    height: 22px;
+  }
+  .site-shell > .hero .nearby-kicker {
+    display: none;
+  }
+  .site-shell > .hero .nearby-card h2 {
+    margin: 0;
+    color: #173F35;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.15;
+    text-transform: none;
+    white-space: normal;
+  }
+  .site-shell > .hero .nearby-description {
+    display: block;
+    margin: 2px 0 0;
+    color: #68746C;
+    font-size: 9px;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .site-shell > .hero .nearby-button {
+    min-width: 92px;
+    height: 42px;
+    min-height: 42px;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0 7px;
+    border: 0;
+    border-radius: 9px;
+    background: #DDBB72;
+    color: #173F35;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .site-shell > .hero .nearby-button svg {
+    width: 14px;
+    height: 14px;
+  }
+  .site-shell > .hero .filter-trigger {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 8px;
+    border: 1px solid #DDBB72;
+    background: #0B332B;
+    color: #F7F6F0;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .site-shell > .hero .filter-trigger svg {
+    width: 17px;
+    height: 17px;
+    color: #DDBB72;
+  }
+}
+
+@media (max-width: 760px) {
+  .site-shell > .hero .hero-controls {
+    left: auto;
+    right: auto;
+    bottom: auto;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+    margin: 18px 22px 0;
+  }
+  .site-shell > .hero .hero-search-column {
+    display: contents !important;
+  }
+  .site-shell > .hero .hero-search,
+  .site-shell > .hero .nearby-card,
+  .site-shell > .hero .filter-trigger {
+    width: 100%;
+    height: 60px;
+    min-height: 60px;
+    box-sizing: border-box;
+    margin: 0;
+    border-radius: 12px;
+  }
+  .site-shell > .hero .hero-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 11px;
+    border: 1px solid #e6e1d5;
+    background: #F7F6F0;
+    box-shadow: 0 3px 10px rgba(0,0,0,.08);
+    backdrop-filter: none;
+  }
+  .site-shell > .hero .hero-search > svg {
+    width: 20px;
+    height: 20px;
+    color: #0B332B;
+    flex: 0 0 auto;
+  }
+  .site-shell > .hero .hero-search input {
+    min-width: 0;
+    color: #173F35;
+    font-size: 12px;
+  }
+  .site-shell > .hero .hero-search input::placeholder {
+    color: #68746C;
+    opacity: 1;
+  }
+  .site-shell > .hero .search-submit {
+    min-width: 70px;
+    height: 42px;
+    min-height: 42px;
+    margin: 0;
+    padding: 0 11px;
+    border-radius: 9px;
+    background: #DDBB72;
+    color: #173F35;
+    font-size: 12px;
+  }
+  .site-shell > .hero .nearby-card {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 10px;
+    border: 1px solid #e6e1d5;
+    background: #F7F6F0;
+    color: #173F35;
+    box-shadow: 0 3px 10px rgba(0,0,0,.08);
+    backdrop-filter: none;
+  }
+  .site-shell > .hero .nearby-card-heading {
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .site-shell > .hero .nearby-pin {
+    width: 27px;
+    height: 30px;
+    flex: 0 0 27px;
+    border: 0;
+    color: #0B332B;
+  }
+  .site-shell > .hero .nearby-pin svg {
+    width: 22px;
+    height: 22px;
+  }
+  .site-shell > .hero .nearby-kicker {
+    display: none;
+  }
+  .site-shell > .hero .nearby-card h2 {
+    margin: 0;
+    color: #173F35;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.15;
+    text-transform: none;
+    white-space: nowrap;
+  }
+  .site-shell > .hero .nearby-description {
+    display: block;
+    margin: 2px 0 0;
+    color: #68746C;
+    font-size: 9px;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .site-shell > .hero .nearby-button {
+    min-width: 96px;
+    height: 42px;
+    min-height: 42px;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 9px;
+    background: #DDBB72;
+    color: #173F35;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .site-shell > .hero .nearby-button svg {
+    width: 14px;
+    height: 14px;
+  }
+  .site-shell > .hero .filter-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 0 12px;
+    border: 1px solid #DDBB72;
+    background: #0B332B;
+    color: #F7F6F0;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .site-shell > .hero .filter-trigger svg {
+    width: 19px;
+    height: 19px;
+    color: #DDBB72;
+  }
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -3994,7 +4468,7 @@ body{background:var(--ivory);color:var(--forest)}
 <div class="hero-controls">
 <div class="hero-search-column">
 <form class="hero-search" id="searchForm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.2 16.2 5 5"/></svg><input id="eventSearch" type="search" placeholder="Cari acara budaya, pertunjukan, atau tempat..." aria-label="Cari acara budaya"><button class="search-submit" type="submit">Cari</button></form>
-<aside class="nearby-card" aria-label="Cari acara terdekat"><div class="nearby-card-heading"><span class="nearby-pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><p class="nearby-kicker">JELAJAHI SEKITARMU</p><h2>Cari acara terdekat</h2><p class="nearby-description">Berdasarkan lokasimu</p></div></div><button class="nearby-button" id="nearbyButton" aria-label="Gunakan lokasi saya" aria-pressed="false"><span>Lokasi saya</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg></button><div class="nearby-status" id="nearbyStatus" role="status" hidden></div></aside>
+<aside class="nearby-card" aria-label="Cari acara terdekat"><div class="nearby-card-heading"><span class="nearby-pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><p class="nearby-kicker">JELAJAHI SEKITARMU</p><h2>Cari acara terdekat</h2><p class="nearby-description">Berdasarkan lokasimu</p></div></div><button class="nearby-button" id="nearbyButton" aria-label="Gunakan lokasi saya" aria-pressed="false"><span>Gunakan Lokasi</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg></button><div class="nearby-status" id="nearbyStatus" role="status" hidden></div></aside>
 </div>
 <button class="filter-trigger" id="filterButton" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Semua Filter</span></button>
 </div>
@@ -4982,7 +5456,7 @@ document.getElementById('nearbyButton').addEventListener('click',function(){
     nearbySearchLocation=null;
     button.setAttribute('aria-pressed','false');
     button.setAttribute('aria-label','Gunakan lokasi saya');
-    label.textContent='Gunakan lokasi saya';
+    label.textContent='Gunakan Lokasi';
     ivenExplorePage=1;
     renderPublicCatalog();
     document.getElementById('jelajah-iven').scrollIntoView({behavior:'smooth'});
