@@ -3814,6 +3814,31 @@ body{background:var(--ivory);color:var(--forest)}
   }
 }
 
+
+/* Keep the premium hero headline inside its own left column, clear of the poster. */
+@media (min-width: 1101px) {
+  .hero.has-premium-promotions .hero-content {
+    max-width: 500px;
+  }
+  .hero.has-premium-promotions h1 {
+    max-width: 500px;
+    font-size: clamp(32px, 2.45vw, 46px);
+    line-height: 1.04;
+    letter-spacing: -.6px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .hero.has-premium-promotions .hero-content {
+    width: min(90%, 500px);
+    max-width: 500px;
+  }
+  .hero.has-premium-promotions h1 {
+    max-width: 410px;
+    font-size: clamp(32px, 3.45vw, 38px);
+    line-height: 1.04;
+  }
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
