@@ -5323,7 +5323,7 @@ function renderIvenExplore(){
   const events=getIvenExploreEvents();
   if(!events.length){
     ivenExplorePage=1;
-    const empty=createRecommendationEmptyState();
+    const empty=createAgendaIllustratedEmptyState('iven-explore');
     empty.classList.remove('recommendation-empty');
     empty.classList.add('iven-explore-empty');
     const title=empty.querySelector('.upcoming-agenda-empty-copy h3');
