@@ -29,3 +29,26 @@ Use a sanitized export fixture before touching live data. Verify legacy event ID
 ## Go-live gate
 
 Do not route the live frontend to the new Worker until D1 migrations, API tests, Google sign-in, organizer submissions, admin review, and identity mapping have passed in staging. Keep the existing AppDeploy production site unchanged as rollback.
+
+
+## Paket Go — konfigurasi Superadmin
+
+Before deploying the Worker update to staging, apply the new D1 migration from `cloudflare/worker`:
+
+```bash
+npx wrangler d1 migrations apply eventara-budaya-staging --remote --env staging
+npm run deploy:staging
+```
+
+Verify the following after the migration and deployment:
+
+- `GET /api/admin/promotions/go` is available only to Superadmin and returns package settings, published events, and Go promotion schedules.
+- `POST /api/admin/promotions/go/settings` rejects ordinary admins and validates the global enabled switch, concurrent slot limit (1–10), and maximum duration (0 = no additional limit).
+- Turning the global Go switch off hides Go events from `GET /api/public/promotions/go` without deleting saved event schedules. Turning it back on restores schedules that are still within their own enabled date ranges.
+- A Go activation is rejected when the package is globally disabled, when the event is not published, when the schedule is invalid, when the duration exceeds the configured limit, or when the requested date range would exceed the concurrent slot limit.
+- Priority is persisted and the public Go endpoint returns events in ascending priority order, then most recently updated.
+- A Superadmin can edit or deactivate an existing Go placement; disabling one placement does not change Premium promotions.
+- Package-setting changes and Go activation/deactivation are written to the admin audit log.
+- The public Go endpoint returns no more than the configured concurrent slot limit, up to the existing maximum of 10.
+
+The GitHub Actions workflow validates TypeScript only. It does not apply D1 migrations or deploy the Worker; those two staging commands remain an explicit release step.
