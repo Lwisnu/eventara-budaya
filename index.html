@@ -3483,7 +3483,8 @@ body{background:var(--ivory);color:var(--forest)}
 .admin-premium-card .admin-manage-head{align-items:flex-start}
 .admin-premium-card .admin-status-pill{white-space:normal;text-align:center}
 @media(max-width:900px){
-  .organizer-dialog-body:has(#organizerAdminPremiumView:not([hidden])){overflow-y:auto}
+  .organizer-dialog-body:has(#organizerAdminPremiumView:not([hidden])),
+  .organizer-dialog-body:has(#organizerAdminGoView:not([hidden])){overflow-y:auto}
 }
 @media(max-width:760px){
   .premium-hero-slider{top:31%;right:-13%;width:88vw;max-height:38%;opacity:.86}
@@ -4959,6 +4960,9 @@ body{background:var(--ivory);color:var(--forest)}
           <button type="button" class="admin-sidebar-link superadmin-only" data-admin-view="premium" id="adminSidePremium">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.4 6.2L21 11l-6.6 2.8L12 20l-2.4-6.2L3 11l6.6-2.8L12 2Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L17 18l1.2-.8L19 15Z"/></svg><span>Promosi Premium</span>
           </button>
+          <button type="button" class="admin-sidebar-link superadmin-only" data-admin-view="go" id="adminSideGo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><path d="m12 7 1.6 3.4L17 12l-3.4 1.6L12 17l-1.6-3.4L7 12l3.4-1.6L12 7Z"/></svg><span>Paket Go</span>
+          </button>
           <button type="button" class="admin-sidebar-link superadmin-only" data-admin-view="users" id="adminSideUsers">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM17 8h5M19.5 5.5v5"/></svg><span>Manajemen Admin</span>
           </button>
@@ -5348,8 +5352,11 @@ body{background:var(--ivory);color:var(--forest)}
         <p id="adminPremiumMessage" class="organizer-feedback" role="status"></p>
         <div class="admin-section-title"><h3>Daftar promosi</h3><button type="button" id="refreshAdminPremium" class="organizer-secondary">Muat ulang</button></div>
         <div id="adminPremiumList" class="admin-premium-list"></div>
-        <div class="admin-section-title" style="margin-top:28px"><h3>Paket Go · Event Rekomendasi</h3></div>
-        <p class="admin-dashboard-lead">Paket Go ditayangkan hanya di katalog Event Rekomendasi. Paket ini terpisah dari Premium dan tidak menampilkan poster di Hero.</p>
+        <button type="button" class="organizer-secondary" id="adminPremiumBack">Kembali ke dashboard</button>
+      </section>
+      <section id="organizerAdminGoView" class="organizer-view" hidden>
+        <p class="eyebrow">PROMOSI KATALOG</p><h2>Paket Go · Event Rekomendasi</h2>
+        <p class="admin-dashboard-lead">Kelola acara yang mendapat penempatan khusus pada katalog Event Rekomendasi. Paket Go terpisah dari Premium dan tidak memasang poster di Hero.</p>
         <div class="admin-section-title"><h3>Pengaturan Sistem Paket Go</h3></div>
         <p class="admin-dashboard-lead">Atur ketersediaan Paket Go, jumlah slot yang dapat berjalan bersamaan, dan batas masa tayang untuk seluruh promosi Go.</p>
         <form id="adminGoSettingsForm" class="admin-premium-form">
@@ -5399,7 +5406,7 @@ body{background:var(--ivory);color:var(--forest)}
         <p id="adminGoMessage" class="organizer-feedback" role="status"></p>
         <div class="admin-section-title"><h3>Daftar Paket Go</h3><button type="button" id="refreshAdminGo" class="organizer-secondary">Muat ulang</button></div>
         <div id="adminGoList" class="admin-premium-list"></div>
-        <button type="button" class="organizer-secondary" id="adminPremiumBack">Kembali ke dashboard</button>
+        <button type="button" class="organizer-secondary" id="adminGoBack">Kembali ke dashboard</button>
       </section>
       <section id="organizerAdminUsersView" class="organizer-view" hidden>
         <p class="eyebrow">PENGENDALIAN AKSES</p><h2>Manajemen admin</h2>
@@ -5669,6 +5676,7 @@ body{background:var(--ivory);color:var(--forest)}
       <button type="button" data-admin-mobile-view="moderation" id="adminDrawerModeration">Verifikasi Pengajuan</button>
       <button type="button" class="mobile-superadmin-only" data-admin-mobile-view="events" id="adminDrawerEvents">Manajemen Acara</button>
       <button type="button" class="mobile-superadmin-only" data-admin-mobile-view="premium" id="adminDrawerPremium">Promosi Premium</button>
+      <button type="button" class="mobile-superadmin-only" data-admin-mobile-view="go" id="adminDrawerGo">Paket Go</button>
       <button type="button" class="mobile-superadmin-only" data-admin-mobile-view="users" id="adminDrawerUsers">Manajemen Admin</button>
       <button type="button" class="mobile-superadmin-only" data-admin-mobile-view="audit" id="adminDrawerAudit">Log Aktivitas</button>
       <div class="admin-mobile-drawer-foot"><span id="adminDrawerIdentity">Superadmin</span><button type="button" id="adminDrawerLogout">Keluar</button></div>
@@ -7014,13 +7022,13 @@ let existingPosterUrl='';
 let currentSubmissionKey='';
 let googleButtonReady=false;
 const organizerDialog=document.getElementById('organizerDialog');
-const organizerViews=['organizerAuthView','organizerProfileView','organizerDashboardView','organizerAdminView','organizerAdminHomeView','organizerAdminManageEventsView','organizerAdminPremiumView','organizerAdminUsersView','organizerAdminAuditView','organizerEventFormView'];
+const organizerViews=['organizerAuthView','organizerProfileView','organizerDashboardView','organizerAdminView','organizerAdminHomeView','organizerAdminManageEventsView','organizerAdminPremiumView','organizerAdminGoView','organizerAdminUsersView','organizerAdminAuditView','organizerEventFormView'];
 function organizerShowView(id){
   organizerViews.forEach(viewId=>{document.getElementById(viewId).hidden=viewId!==id;});
   if(eventaraAdminEntry&&organizerIdToken)document.body.classList.add('admin-authenticated');
   const adminBody=document.querySelector('.organizer-dialog-body');
   if(adminBody&&window.matchMedia('(max-width:900px)').matches)adminBody.scrollTo({top:0,behavior:'auto'});
-  const activeMap={organizerAdminHomeView:'dashboard',organizerAdminView:'moderation',organizerAdminManageEventsView:'events',organizerAdminPremiumView:'premium',organizerAdminUsersView:'users',organizerAdminAuditView:'audit'};
+  const activeMap={organizerAdminHomeView:'dashboard',organizerAdminView:'moderation',organizerAdminManageEventsView:'events',organizerAdminPremiumView:'premium',organizerAdminGoView:'go',organizerAdminUsersView:'users',organizerAdminAuditView:'audit'};
   const active=activeMap[id]||'';
   document.querySelectorAll('.admin-sidebar-link').forEach(button=>button.classList.toggle('active',button.dataset.adminView===active));
   const mobileActive=active==='audit'?'more':active;
@@ -7666,7 +7674,7 @@ function renderAdminDesktopDashboard(){
   const roleNode=document.getElementById('adminDesktopUserRole');if(roleNode)roleNode.textContent=isSuper?'Superadmin':'Administrator';
   const avatar=document.getElementById('adminDesktopAvatar');if(avatar)avatar.textContent=String(name).trim().charAt(0).toUpperCase()||'E';
   const roleLabel=document.getElementById('adminSidebarRole');if(roleLabel)roleLabel.textContent=isSuper?'SUPERADMIN':'ADMINISTRATOR';
-  ['adminSideEvents','adminSidePremium','adminSideUsers','adminSideAudit'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=!isSuper;});
+  ['adminSideEvents','adminSidePremium','adminSideGo','adminSideUsers','adminSideAudit'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=!isSuper;});
   ['adminQuickEvents','adminQuickPremium','adminQuickUsers','adminQuickAudit'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=!isSuper;});
   syncAdminMobileRoleAndIdentity();
   const pendingCount=count('pending');
@@ -7686,6 +7694,7 @@ function openAdminDesktopSidebarView(view){
   if(view==='moderation'){organizerShowView('organizerAdminView');loadAdminQueue();return;}
   if(view==='events'){openAdminManageEvents();return;}
   if(view==='premium'){openAdminPremiumPromotions();return;}
+  if(view==='go'){openAdminGoPromotions();return;}
   if(view==='users'){openAdminUsers();return;}
   if(view==='audit'){openAdminAudit();return;}
 }
@@ -7693,6 +7702,7 @@ document.getElementById('adminSideDashboard').addEventListener('click',()=>openA
 document.getElementById('adminSideModeration').addEventListener('click',()=>openAdminDesktopSidebarView('moderation'));
 document.getElementById('adminSideEvents').addEventListener('click',()=>openAdminDesktopSidebarView('events'));
 document.getElementById('adminSidePremium').addEventListener('click',()=>openAdminDesktopSidebarView('premium'));
+document.getElementById('adminSideGo').addEventListener('click',()=>openAdminDesktopSidebarView('go'));
 document.getElementById('adminSideUsers').addEventListener('click',()=>openAdminDesktopSidebarView('users'));
 document.getElementById('adminSideAudit').addEventListener('click',()=>openAdminDesktopSidebarView('audit'));
 document.getElementById('adminQuickModeration').addEventListener('click',()=>openAdminDesktopSidebarView('moderation'));
@@ -7807,13 +7817,14 @@ document.getElementById('adminAuditBack').addEventListener('click',openAdminDash
 document.getElementById('refreshAdminEvents').addEventListener('click',loadAdminManageEvents);
 document.getElementById('refreshAdminPremium').addEventListener('click',loadAdminPremiumPromotions);
 document.getElementById('adminPremiumBack').addEventListener('click',openAdminDashboard);
+document.getElementById('adminGoBack').addEventListener('click',openAdminDashboard);
 document.getElementById('adminPremiumReset').addEventListener('click',resetAdminPremiumForm);
 document.getElementById('adminPremiumEvent').addEventListener('change',prefillAdminPremiumForm);
 document.getElementById('adminPremiumForm').addEventListener('submit',saveAdminPremiumPromotion);
 document.getElementById('adminGoSettingsForm').addEventListener('submit',saveAdminGoSettings);
 document.getElementById('adminGoForm').addEventListener('submit',saveAdminGoPromotion);
 document.getElementById('adminGoReset').addEventListener('click',resetAdminGoForm);
-document.getElementById('refreshAdminGo').addEventListener('click',loadAdminPremiumPromotions);
+document.getElementById('refreshAdminGo').addEventListener('click',loadAdminGoPromotions);
 document.getElementById('adminGoEvent').addEventListener('change',prefillAdminGoForm);
 document.getElementById('adminEventSearch').addEventListener('input',renderAdminManageEvents);
 document.getElementById('adminEventStatus').addEventListener('change',renderAdminManageEvents);
@@ -7870,27 +7881,6 @@ async function loadAdminPremiumPromotions(){
     renderAdminPremiumPromotions();
     organizerSetMessage('adminPremiumMessage',adminPremiumEvents.length+' acara terbit tersedia untuk dipromosikan.','success');
 
-    // Populate the Go form from the already-loaded published event list, even if its API is down.
-    const goSelect=document.getElementById('adminGoEvent');
-    if(goSelect){
-      goSelect.replaceChildren();
-      const goPlaceholder=document.createElement('option');goPlaceholder.value='';goPlaceholder.textContent='Pilih acara yang sudah diterbitkan';goSelect.appendChild(goPlaceholder);
-      adminPremiumEvents.forEach(item=>{
-        const option=document.createElement('option');option.value=item.id;option.textContent=(item.title||'Tanpa nama')+' · '+(item.startDate||'Jadwal menyusul');
-        goSelect.appendChild(option);
-      });
-    }
-    try{
-      const goPayload=await organizerApi('/api/admin/promotions/go');
-      adminGoPromotions=Array.isArray(goPayload.promotions)?goPayload.promotions:[];
-      renderAdminGoSettings(goPayload.settings||adminGoSettings);
-      renderAdminGoPromotions();
-      organizerSetMessage('adminGoMessage','Paket Go siap dikelola.','success');
-    }catch(goError){
-      adminGoPromotions=[];
-      renderAdminGoPromotions();
-      organizerSetMessage('adminGoMessage','Paket Go belum tersedia. Promosi Premium tetap dapat dikelola. '+(goError.message||''),'error');
-    }
   }catch(error){
     select.replaceChildren();
     const option=document.createElement('option');option.value='';option.textContent='Gagal memuat acara';select.appendChild(option);
@@ -7971,6 +7961,41 @@ async function disableAdminPremiumPromotion(promotion,title){
 }
 
 
+function openAdminGoPromotions(){
+  if(organizerRole!=='superadmin')return;
+  organizerShowView('organizerAdminGoView');
+  loadAdminGoPromotions();
+}
+async function loadAdminGoPromotions(){
+  if(organizerRole!=='superadmin')return;
+  organizerSetMessage('adminGoMessage','Memuat pengaturan dan promosi Paket Go…');
+  try{
+    const payload=await organizerApi('/api/admin/promotions/go');
+    adminGoPromotions=Array.isArray(payload.promotions)?payload.promotions:[];
+    const events=Array.isArray(payload.events)?payload.events:[];
+    const select=document.getElementById('adminGoEvent');
+    const selectedId=select.value;
+    select.replaceChildren();
+    const placeholder=document.createElement('option');
+    placeholder.value='';
+    placeholder.textContent='Pilih acara yang sudah diterbitkan';
+    select.appendChild(placeholder);
+    events.forEach(item=>{
+      const option=document.createElement('option');
+      option.value=item.id;
+      option.textContent=(item.title||'Tanpa nama')+' · '+(item.startDate||'Jadwal menyusul');
+      select.appendChild(option);
+    });
+    if(selectedId&&events.some(item=>item.id===selectedId))select.value=selectedId;
+    renderAdminGoSettings(payload.settings||adminGoSettings);
+    renderAdminGoPromotions();
+    organizerSetMessage('adminGoMessage',events.length+' acara terbit tersedia untuk Paket Go.','success');
+  }catch(error){
+    adminGoPromotions=[];
+    renderAdminGoPromotions();
+    organizerSetMessage('adminGoSettingsMessage',error.message||'Pengaturan Paket Go belum dapat dimuat.','error');
+  }
+}
 function renderAdminGoSettings(settings=adminGoSettings){
   adminGoSettings={
     enabled:settings.enabled!==false,
@@ -8001,7 +8026,7 @@ async function saveAdminGoSettings(event){
       body:JSON.stringify({enabled,maxActivePromotions,maxDurationDays})
     });
     renderAdminGoSettings(payload.settings||{enabled,maxActivePromotions,maxDurationDays});
-    await loadAdminPremiumPromotions();
+    await loadAdminGoPromotions();
     organizerSetMessage('adminGoSettingsMessage','Pengaturan sistem Paket Go berhasil disimpan.','success');
   }catch(error){
     organizerSetMessage('adminGoSettingsMessage',error.message||'Pengaturan Paket Go gagal disimpan.','error');
@@ -8064,7 +8089,7 @@ async function saveAdminGoPromotion(event){
       method:'POST',
       body:JSON.stringify({enabled:true,startsAt:startsAt.toISOString(),endsAt:endsAt.toISOString(),position})
     });
-    await loadAdminPremiumPromotions();
+    await loadAdminGoPromotions();
     document.getElementById('adminGoEvent').value=eventId;prefillAdminGoForm();
     organizerSetMessage('adminGoMessage','Paket Go berhasil diaktifkan atau diperbarui.','success');
   }catch(error){organizerSetMessage('adminGoMessage',error.message||'Paket Go gagal disimpan.','error');}
@@ -8075,7 +8100,7 @@ async function disableAdminGoPromotion(promotion,title){
   organizerSetMessage('adminGoMessage','Menonaktifkan Paket Go…');
   try{
     await organizerApi('/api/admin/events/'+encodeURIComponent(promotion.eventId)+'/go',{method:'POST',body:JSON.stringify({enabled:false})});
-    await loadAdminPremiumPromotions();organizerSetMessage('adminGoMessage','Paket Go berhasil dinonaktifkan.','success');
+    await loadAdminGoPromotions();organizerSetMessage('adminGoMessage','Paket Go berhasil dinonaktifkan.','success');
   }catch(error){organizerSetMessage('adminGoMessage',error.message||'Paket Go gagal dinonaktifkan.','error');}
 }
 
