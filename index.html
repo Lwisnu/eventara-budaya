@@ -5843,7 +5843,7 @@ async function loadGoRecommendationEvents(base){
 }
 
 async function loadPublicCatalog(){
-  const base=String((window.EVENTARA_CONFIG||{}).API_BASE_URL||'').replace(/\\/$/,'');
+  const base=String((window.EVENTARA_CONFIG||{}).API_BASE_URL||'').replace(/\/$/,'');
   if(!base){catalogState.error='Alamat API Cloudflare belum diatur di config.js.';catalogState.loading=false;renderPublicCatalog();return;}
   catalogState.loading=true;catalogState.error='';renderPublicCatalog();
 
