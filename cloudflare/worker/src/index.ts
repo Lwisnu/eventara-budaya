@@ -300,6 +300,8 @@ type CachedGeoPoint = { point: GeoPoint | null; expiresAt: number };
 const googleMapsCoordinateCache = new Map<string, CachedGeoPoint>();
 
 function isValidGeoPoint(latitude: unknown, longitude: unknown): boolean {
+  if (latitude === null || latitude === undefined || latitude === "" ||
+      longitude === null || longitude === undefined || longitude === "") return false;
   const lat = Number(latitude);
   const lng = Number(longitude);
   return Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
