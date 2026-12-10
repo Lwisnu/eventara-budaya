@@ -4444,6 +4444,143 @@ body{background:var(--ivory);color:var(--forest)}
   }
 }
 
+
+
+/* Nearby panel alignment refinement: center the button and prevent title collision. */
+@media (min-width: 1101px) {
+  body .site-shell > .hero .hero-controls {
+    align-items: center;
+  }
+  body .site-shell > .hero .hero-search,
+  body .site-shell > .hero .nearby-card,
+  body .site-shell > .hero .filter-trigger {
+    height: 68px;
+    min-height: 68px;
+    align-self: center;
+  }
+  body .site-shell > .hero .nearby-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+  }
+  body .site-shell > .hero .nearby-card-heading {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  body .site-shell > .hero .nearby-pin {
+    width: 28px;
+    height: 32px;
+    flex: 0 0 28px;
+  }
+  body .site-shell > .hero .nearby-pin svg {
+    width: 25px;
+    height: 25px;
+  }
+  body .site-shell > .hero .nearby-card-heading > div {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  body .site-shell > .hero .nearby-card h2 {
+    font-size: 14px;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body .site-shell > .hero .nearby-description {
+    font-size: 10px;
+    line-height: 1.15;
+  }
+  body .site-shell > .hero .nearby-button {
+    width: auto;
+    min-width: 112px;
+    max-width: 126px;
+    height: 44px;
+    min-height: 44px;
+    align-self: center;
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 9px;
+    line-height: 1;
+    font-size: 11px;
+  }
+  body .site-shell > .hero .nearby-button span {
+    min-width: 0;
+    white-space: nowrap;
+  }
+  body .site-shell > .hero .nearby-button svg {
+    width: 16px;
+    height: 16px;
+  }
+  body .site-shell > .hero .hero-search,
+  body .site-shell > .hero .filter-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  body .site-shell > .hero .search-submit {
+    align-self: center;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  body .site-shell > .hero .hero-controls {
+    align-items: center;
+  }
+  body .site-shell > .hero .nearby-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+    padding: 0 7px;
+  }
+  body .site-shell > .hero .nearby-card-heading {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  body .site-shell > .hero .nearby-pin {
+    width: 22px;
+    height: 28px;
+    flex: 0 0 22px;
+  }
+  body .site-shell > .hero .nearby-card h2 {
+    font-size: 12px;
+    line-height: 1.1;
+    white-space: normal;
+  }
+  body .site-shell > .hero .nearby-description {
+    font-size: 8px;
+    line-height: 1.1;
+  }
+  body .site-shell > .hero .nearby-button {
+    width: auto;
+    min-width: 84px;
+    max-width: 100px;
+    height: 40px;
+    min-height: 40px;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 6px;
+    font-size: 9px;
+  }
+  body .site-shell > .hero .nearby-button svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
