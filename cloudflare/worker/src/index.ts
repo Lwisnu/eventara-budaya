@@ -1044,7 +1044,20 @@ async function route(request: Request, env: Env): Promise<Response> {
     }
     await env.DB.prepare(
       `INSERT INTO premium_promotions
-        (event_id, poster_url, starts_at, ends_at, enabled, position, created_at, u  if (method === "GET" && path === "/api/admin/promotions/go") {
+        (event_id, poster_url, starts_at, ends_at, enabled, position, created_at, updated_at, created_by)
+       VALUES (?, ?, ?, ?, 1, 0, ?, ?, ?)
+       ON CONFLICT(event_id) DO UPDATE SET
+         poster_url = excluded.poster_url,
+         starts_at = excluded.starts_at,
+         ends_at = excluded.ends_at,
+         enabled = 1,
+         updated_at = excluded.updated_at,
+         created_by = excluded.created_by`
+    ).bind(existing.id, rawPosterUrl, startsAt, endsAt, timestamp, timestamp, user.email).run();
+    await audit(env, user, "premium_promotion_enabled", existing.id, existing.title + " | " + startsAt + " - " + endsAt);
+    return response({ eventId: existing.id, enabled: true, startsAt, endsAt });
+  }
+  if (method === "GET" && path === "/api/admin/promotions/go") {
     if (!user) return failure("Autentikasi diperlukan.", 401);
     const denied = await requireRole(user, env, "superadmin");
     if (denied) return denied;
@@ -1097,19 +1110,6 @@ async function route(request: Request, env: Env): Promise<Response> {
     return response({ eventId: existing.id, enabled: true, startsAt, endsAt });
   }
 
-pdated_at, created_by)
-       VALUES (?, ?, ?, ?, 1, 0, ?, ?, ?)
-       ON CONFLICT(event_id) DO UPDATE SET
-         poster_url = excluded.poster_url,
-         starts_at = excluded.starts_at,
-         ends_at = excluded.ends_at,
-         enabled = 1,
-         updated_at = excluded.updated_at,
-         created_by = excluded.created_by`
-    ).bind(existing.id, rawPosterUrl, startsAt, endsAt, timestamp, timestamp, user.email).run();
-    await audit(env, user, "premium_promotion_enabled", existing.id, existing.title + " | " + startsAt + " - " + endsAt);
-    return response({ eventId: existing.id, enabled: true, startsAt, endsAt });
-  }
   const archiveMatch = path.match(/^\/api\/admin\/events\/([^/]+)\/archive$/);
   if (method === "POST" && archiveMatch) {
     if (!user) return failure("Autentikasi diperlukan.", 401);
