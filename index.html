@@ -3475,6 +3475,9 @@ body{background:var(--ivory);color:var(--forest)}
 .admin-premium-card{min-width:0}
 .admin-premium-card .admin-manage-head{align-items:flex-start}
 .admin-premium-card .admin-status-pill{white-space:normal;text-align:center}
+@media(max-width:900px){
+  .organizer-dialog-body:has(#organizerAdminPremiumView:not([hidden])){overflow-y:auto}
+}
 @media(max-width:760px){
   .premium-hero-slider{top:31%;right:-13%;width:88vw;max-height:38%;opacity:.86}
   .premium-hero-poster{-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 20%,#000 52%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 20%,#000 52%)}
