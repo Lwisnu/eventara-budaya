@@ -6,7 +6,8 @@
     "dev": "wrangler dev",
     "deploy:staging": "wrangler deploy --env staging",
     "typecheck": "tsc --noEmit",
-    "cf-types": "wrangler types"
+    "cf-types": "wrangler types",
+    "migrate:staging": "wrangler d1 migrations apply eventara-budaya-staging --remote --env staging"
   },
   "dependencies": {
     "jose": "^6.1.0"
