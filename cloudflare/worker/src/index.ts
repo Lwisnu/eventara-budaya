@@ -295,6 +295,197 @@ function textValue(value: unknown, max = 4000) {
   return String(value ?? "").trim().slice(0, max);
 }
 
+type GeoPoint = { latitude: number; longitude: number };
+type CachedGeoPoint = { point: GeoPoint | null; expiresAt: number };
+const googleMapsCoordinateCache = new Map<string, CachedGeoPoint>();
+
+function isValidGeoPoint(latitude: unknown, longitude: unknown): boolean {
+  const lat = Number(latitude);
+  const lng = Number(longitude);
+  return Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+}
+
+function isGoogleMapsUrl(url: URL): boolean {
+  if (url.protocol !== "https:") return false;
+  const host = url.hostname.toLowerCase();
+  if (host === "maps.app.goo.gl") return true;
+  if (host === "goo.gl") return url.pathname === "/maps" || url.pathname.startsWith("/maps/");
+  if (host === "maps.google.com" || host === "maps.google.co.id") return true;
+  const googleHost = host === "google.com" || host.endsWith(".google.com") ||
+    host === "google.co.id" || host.endsWith(".google.co.id");
+  return googleHost && (url.pathname === "/maps" || url.pathname.startsWith("/maps/"));
+}
+
+function validGeoPoint(latitudeValue: string, longitudeValue: string): GeoPoint | null {
+  const latitude = Number(latitudeValue);
+  const longitude = Number(longitudeValue);
+  if (!isValidGeoPoint(latitude, longitude)) return null;
+  return { latitude, longitude };
+}
+
+function parseGoogleMapsCoordinates(value: string): GeoPoint | null {
+  const decoded = value
+    .replace(/\\u003d/gi, "=")
+    .replace(/\\u0026/gi, "&")
+    .replace(/%252C/gi, "%2C")
+    .replace(/%2C/gi, ",");
+  const patterns: Array<{ regex: RegExp; order: "latlng" | "lnglat" }> = [
+    { regex: /@(-?\d{1,2}(?:\.\d+)?),\s*(-?\d{1,3}(?:\.\d+)?)/i, order: "latlng" },
+    { regex: /!3d(-?\d{1,2}(?:\.\d+)?)!4d(-?\d{1,3}(?:\.\d+)?)/i, order: "latlng" },
+    { regex: /!4d(-?\d{1,3}(?:\.\d+)?)!3d(-?\d{1,2}(?:\.\d+)?)/i, order: "lnglat" },
+    { regex: /!2d(-?\d{1,3}(?:\.\d+)?)!3d(-?\d{1,2}(?:\.\d+)?)/i, order: "lnglat" },
+  ];
+  for (const pattern of patterns) {
+    const match = decoded.match(pattern.regex);
+    if (!match) continue;
+    const point = pattern.order === "latlng"
+      ? validGeoPoint(match[1], match[2])
+      : validGeoPoint(match[2], match[1]);
+    if (point) return point;
+  }
+  try {
+    const url = new URL(value);
+    for (const key of ["q", "query", "ll", "center", "destination", "daddr"]) {
+      const query = url.searchParams.get(key);
+      if (!query) continue;
+      const match = query.match(/^\s*(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/);
+      if (match) {
+        const point = validGeoPoint(match[1], match[2]);
+        if (point) return point;
+      }
+    }
+  } catch {
+    // HTML snippets and URL fragments are also scanned using the patterns above.
+  }
+  return null;
+}
+
+async function readTextPrefix(response: Response, maxBytes = 900_000): Promise<string> {
+  if (!response.body) return "";
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let total = 0;
+  let output = "";
+  try {
+    while (total < maxBytes) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      const remaining = maxBytes - total;
+      const bytes = chunk.value.subarray(0, remaining);
+      total += bytes.byteLength;
+      output += decoder.decode(bytes, { stream: true });
+      if (bytes.byteLength < chunk.value.byteLength) {
+        await reader.cancel();
+        break;
+      }
+    }
+    output += decoder.decode();
+  } finally {
+    try { reader.releaseLock(); } catch { /* The stream may already be closed. */ }
+  }
+  return output;
+}
+
+async function resolveGoogleMapsCoordinates(mapLink: string): Promise<GeoPoint | null> {
+  const raw = textValue(mapLink, 1000);
+  if (!raw) return null;
+  const cached = googleMapsCoordinateCache.get(raw);
+  if (cached && cached.expiresAt > Date.now()) return cached.point;
+  let point: GeoPoint | null = null;
+  try {
+    const initial = new URL(raw);
+    if (!isGoogleMapsUrl(initial)) return null;
+    point = parseGoogleMapsCoordinates(initial.href);
+    if (!point) {
+      let current = initial;
+      for (let hop = 0; hop < 6; hop++) {
+        const res = await fetch(current.href, {
+          method: "GET",
+          redirect: "manual",
+          headers: {
+            "Accept": "text/html,application/xhtml+xml",
+            "User-Agent": "Mozilla/5.0 (compatible; EventaraBudaya/1.0)",
+          },
+          signal: AbortSignal.timeout(6500),
+        });
+        if ([301, 302, 303, 307, 308].includes(res.status)) {
+          const location = res.headers.get("Location");
+          if (!location) break;
+          const next = new URL(location, current);
+          if (!isGoogleMapsUrl(next)) break;
+          current = next;
+          point = parseGoogleMapsCoordinates(current.href);
+          if (point) break;
+          continue;
+        }
+        if (res.ok) {
+          point = parseGoogleMapsCoordinates(res.url || current.href);
+          if (!point) {
+            const contentType = res.headers.get("Content-Type") || "";
+            if (contentType.includes("text/html")) {
+              const html = await readTextPrefix(res);
+              point = parseGoogleMapsCoordinates(html);
+            }
+          }
+        }
+        break;
+      }
+    }
+  } catch {
+    point = null;
+  }
+  if (googleMapsCoordinateCache.size > 400) {
+    const firstKey = googleMapsCoordinateCache.keys().next().value;
+    if (firstKey) googleMapsCoordinateCache.delete(firstKey);
+  }
+  googleMapsCoordinateCache.set(raw, {
+    point,
+    expiresAt: Date.now() + (point ? 7 * 24 * 60 * 60 * 1000 : 10 * 60 * 1000),
+  });
+  return point;
+}
+
+async function resolveEventLocationFields(
+  fields: Record<string, unknown>,
+  mapLink: string,
+  env: Env,
+  existing?: EventRow,
+): Promise<Record<string, unknown>> {
+  const latitude = fields.latitude;
+  const longitude = fields.longitude;
+  if (isValidGeoPoint(latitude, longitude)) return fields;
+  if (existing && existing.map_link === mapLink &&
+      isValidGeoPoint(existing.latitude, existing.longitude)) {
+    return { ...fields, latitude: existing.latitude, longitude: existing.longitude };
+  }
+  const point = await resolveGoogleMapsCoordinates(mapLink);
+  return point ? { ...fields, latitude: point.latitude, longitude: point.longitude } : fields;
+}
+
+async function resolveRowsWithMapCoordinates(rows: EventRow[], env: Env): Promise<EventRow[]> {
+  const results = rows.slice();
+  let cursor = 0;
+  const workers = Array.from({ length: Math.min(8, rows.length) }, async () => {
+    while (cursor < rows.length) {
+      const index = cursor++;
+      const row = rows[index];
+      if (isValidGeoPoint(row.latitude, row.longitude) || !row.map_link) continue;
+      const point = await resolveGoogleMapsCoordinates(row.map_link);
+      if (!point) continue;
+      results[index] = { ...row, latitude: point.latitude, longitude: point.longitude };
+      try {
+        await env.DB.prepare(
+          "UPDATE events SET latitude = ?, longitude = ? WHERE id = ? AND latitude IS NULL AND longitude IS NULL"
+        ).bind(point.latitude, point.longitude, row.id).run();
+      } catch {
+        // The resolved point is still returned for this public response.
+      }
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
 function cleanEvent(input: EventInput) {
   const links = Array.isArray(input.supportingLinks)
     ? input.supportingLinks.filter((value): value is string => typeof value === "string" && /^https?:\/\//i.test(value.trim())).map(value => value.trim()).slice(0, 12)
@@ -415,7 +606,8 @@ async function route(request: Request, env: Env): Promise<Response> {
     const rows = (await allEvents(env)).filter(row =>
       row.status === "published" && (!row.end_date || row.end_date >= today)
     );
-    return response({ events: await Promise.all(rows.map(row => toEvent(row, url.origin, env))) });
+    const locatedRows = await resolveRowsWithMapCoordinates(rows, env);
+    return response({ events: await Promise.all(locatedRows.map(row => toEvent(row, url.origin, env))) });
   }
 
   if (method === "GET" && path === "/api/public/events/archive") {
@@ -492,7 +684,8 @@ async function route(request: Request, env: Env): Promise<Response> {
     const body = await readBody(request) as EventInput;
     const profile = await allProfilesFor(user, env);
     if (!profile) return failure("Lengkapi profil penyelenggara sebelum mengajukan acara.", 400);
-    const fields = cleanEvent(body);
+    let fields = cleanEvent(body);
+    fields = await resolveEventLocationFields(fields, String(fields.map_link || ''), env);
     if (!fields.title) return failure("Nama acara wajib diisi.", 400);
     const status = body.status === "pending" ? "pending" : "draft";
     const posterPath = drivePosterUrl(textValue(body.posterUrl, 1000));
@@ -551,7 +744,8 @@ async function route(request: Request, env: Env): Promise<Response> {
     const body = await readBody(request) as EventInput;
     const profile = await allProfilesFor(user, env);
     if (!profile) return failure("Profil penyelenggara tidak ditemukan.", 400);
-    const fields = cleanEvent(body);
+    let fields = cleanEvent(body);
+    fields = await resolveEventLocationFields(fields, String(fields.map_link || ''), env, existing);
     if (!fields.title) return failure("Nama acara wajib diisi.", 400);
     const submittedPosterPath = body.posterUrl ? drivePosterUrl(textValue(body.posterUrl, 1000)) : "";
     if (body.posterUrl && !submittedPosterPath) return failure("Gunakan tautan berbagi file Google Drive yang valid.", 400);
