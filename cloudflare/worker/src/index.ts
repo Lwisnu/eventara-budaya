@@ -652,6 +652,19 @@ async function route(request: Request, env: Env): Promise<Response> {
     return response({ promotions: promotions.filter(item => item.posterUrl) });
   }
 
+  if (method === "GET" && path === "/api/public/promotions/go") {
+    const timestamp = now();
+    const today = jakartaToday();
+    const result = await env.DB.prepare(
+      `SELECT e.* FROM go_promotions g
+       INNER JOIN events e ON e.id = g.event_id
+       WHERE g.enabled = 1 AND g.starts_at <= ? AND g.ends_at > ?
+         AND e.status = 'published' AND (e.end_date = '' OR e.end_date >= ?)
+       ORDER BY g.position ASC, g.updated_at DESC LIMIT 10`
+    ).bind(timestamp, timestamp, today).all<EventRow>();
+    return response({ events: await Promise.all((result.results || []).map(row => toEvent(row, url.origin, env))) });
+  }
+
   if (method === "GET" && path === "/api/public/events/archive") {
     const today = jakartaToday();
     const rows = (await allEvents(env)).filter(row =>
@@ -1031,7 +1044,60 @@ async function route(request: Request, env: Env): Promise<Response> {
     }
     await env.DB.prepare(
       `INSERT INTO premium_promotions
-        (event_id, poster_url, starts_at, ends_at, enabled, position, created_at, updated_at, created_by)
+        (event_id, poster_url, starts_at, ends_at, enabled, position, created_at, u  if (method === "GET" && path === "/api/admin/promotions/go") {
+    if (!user) return failure("Autentikasi diperlukan.", 401);
+    const denied = await requireRole(user, env, "superadmin");
+    if (denied) return denied;
+    const [eventRows, promotionRows] = await Promise.all([
+      allEvents(env),
+      env.DB.prepare("SELECT event_id, starts_at, ends_at, enabled, position, created_at, updated_at FROM go_promotions ORDER BY updated_at DESC").all<Record<string, unknown>>(),
+    ]);
+    const events = await Promise.all(eventRows.filter(row => row.status === "published").map(row => toEvent(row, url.origin, env)));
+    const promotions = (promotionRows.results || []).map(row => ({
+      eventId: String(row.event_id || ""), startsAt: String(row.starts_at || ""),
+      endsAt: String(row.ends_at || ""), enabled: Boolean(row.enabled),
+      position: Number(row.position || 0), createdAt: String(row.created_at || ""),
+      updatedAt: String(row.updated_at || ""),
+    }));
+    return response({ events, promotions });
+  }
+
+  const goMatch = path.match(/^\/api\/admin\/events\/([^/]+)\/go$/);
+  if (method === "POST" && goMatch) {
+    if (!user) return failure("Autentikasi diperlukan.", 401);
+    const denied = await requireRole(user, env, "superadmin");
+    if (denied) return denied;
+    const id = decodeURIComponent(goMatch[1]);
+    const existing = await findEvent(env, id);
+    if (!existing) return failure("Acara tidak ditemukan.", 404);
+    const body = await readBody(request);
+    const timestamp = now();
+    if (body.enabled === false) {
+      const result = await env.DB.prepare("UPDATE go_promotions SET enabled = 0, updated_at = ?, created_by = ? WHERE event_id = ?")
+        .bind(timestamp, user.email, existing.id).run();
+      if ((result.meta.changes || 0) < 1) return failure("Promosi Go untuk acara ini tidak ditemukan.", 404);
+      await audit(env, user, "go_promotion_disabled", existing.id, existing.title);
+      return response({ eventId: existing.id, enabled: false });
+    }
+    if (existing.status !== "published") return failure("Hanya acara yang sudah diterbitkan dapat dipromosikan.", 409);
+    const startsAtTime = Date.parse(textValue(body.startsAt, 64));
+    const endsAtTime = Date.parse(textValue(body.endsAt, 64));
+    if (!Number.isFinite(startsAtTime) || !Number.isFinite(endsAtTime) || endsAtTime <= startsAtTime) {
+      return failure("Masa promosi Go harus memiliki tanggal mulai dan akhir yang valid.", 400);
+    }
+    const startsAt = new Date(startsAtTime).toISOString();
+    const endsAt = new Date(endsAtTime).toISOString();
+    await env.DB.prepare(
+      `INSERT INTO go_promotions (event_id, starts_at, ends_at, enabled, position, created_at, updated_at, created_by)
+       VALUES (?, ?, ?, 1, 0, ?, ?, ?)
+       ON CONFLICT(event_id) DO UPDATE SET starts_at = excluded.starts_at, ends_at = excluded.ends_at,
+       enabled = 1, updated_at = excluded.updated_at, created_by = excluded.created_by`
+    ).bind(existing.id, startsAt, endsAt, timestamp, timestamp, user.email).run();
+    await audit(env, user, "go_promotion_enabled", existing.id, existing.title + " | " + startsAt + " - " + endsAt);
+    return response({ eventId: existing.id, enabled: true, startsAt, endsAt });
+  }
+
+pdated_at, created_by)
        VALUES (?, ?, ?, ?, 1, 0, ?, ?, ?)
        ON CONFLICT(event_id) DO UPDATE SET
          poster_url = excluded.poster_url,
