@@ -480,8 +480,10 @@ async function resolveRowsWithMapCoordinates(rows: EventRow[], env: Env): Promis
       } catch {
         directPoint = null;
       }
-      if (!directPoint && redirectLookups >= 8) continue;
-      if (!directPoint) redirectLookups++;
+      const cachedPoint = googleMapsCoordinateCache.get(row.map_link);
+      const needsNetwork = !directPoint && !(cachedPoint && cachedPoint.expiresAt > Date.now());
+      if (needsNetwork && redirectLookups >= 8) continue;
+      if (needsNetwork) redirectLookups++;
       const point = directPoint || await resolveGoogleMapsCoordinates(row.map_link);
       if (!point) continue;
       results[index] = { ...row, latitude: point.latitude, longitude: point.longitude };
