@@ -629,7 +629,8 @@ async function route(request: Request, env: Env): Promise<Response> {
     const today = jakartaToday();
     const result = await env.DB.prepare(
       `SELECT e.*, p.poster_url AS premium_poster_url,
-              p.starts_at AS premium_starts_at, p.ends_at AS premium_ends_at
+              p.starts_at AS premium_starts_at, p.ends_at AS premium_ends_at,
+              p.position AS premium_position
        FROM premium_promotions p
        INNER JOIN events e ON e.id = p.event_id
        WHERE p.enabled = 1
@@ -637,7 +638,8 @@ async function route(request: Request, env: Env): Promise<Response> {
          AND p.ends_at > ?
          AND e.status = 'published'
          AND (e.end_date = '' OR e.end_date >= ?)
-       ORDER BY p.position ASC, p.updated_at DESC`
+       ORDER BY p.position ASC, p.updated_at DESC
+       LIMIT 5`
     ).bind(timestamp, timestamp, today).all<Record<string, unknown>>();
     const promotions = await Promise.all((result.results || []).map(async row => ({
       id: String(row.id || ""),
@@ -645,6 +647,7 @@ async function route(request: Request, env: Env): Promise<Response> {
       posterUrl: drivePosterUrl(String(row.premium_poster_url || "")),
       startsAt: String(row.premium_starts_at || ""),
       endsAt: String(row.premium_ends_at || ""),
+      position: Number(row.premium_position || 0),
     })));
     return response({ promotions: promotions.filter(item => item.posterUrl) });
   }
@@ -1012,6 +1015,20 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (endsAtTime <= startsAtTime) return failure("Masa promosi harus berakhir setelah waktu mulai.", 400);
     const startsAt = new Date(startsAtTime).toISOString();
     const endsAt = new Date(endsAtTime).toISOString();
+    const overlappingPromotions = await env.DB.prepare(
+      `SELECT COUNT(*) AS total
+       FROM premium_promotions p
+       INNER JOIN events e ON e.id = p.event_id
+       WHERE p.event_id != ?
+         AND p.enabled = 1
+         AND p.starts_at < ?
+         AND p.ends_at > ?
+         AND e.status = 'published'
+         AND (e.end_date = '' OR e.end_date >= ?)`
+    ).bind(existing.id, endsAt, startsAt, jakartaToday()).first<{ total: number }>();
+    if (Number(overlappingPromotions?.total || 0) >= 5) {
+      return failure("Maksimal 5 promosi Premium dapat aktif pada waktu yang sama. Nonaktifkan atau atur ulang masa promosi lain.", 409);
+    }
     await env.DB.prepare(
       `INSERT INTO premium_promotions
         (event_id, poster_url, starts_at, ends_at, enabled, position, created_at, updated_at, created_by)
