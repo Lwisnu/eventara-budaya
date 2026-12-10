@@ -4952,36 +4952,34 @@ document.getElementById('resetFilters').addEventListener('click',clearFilters);
 document.querySelectorAll('.category-item').forEach(button=>button.addEventListener('click',()=>{const selected=button.classList.contains('chosen');document.querySelectorAll('.category-item').forEach(b=>b.classList.remove('chosen'));if(!selected){button.classList.add('chosen');document.getElementById('categoryFilter').value=button.dataset.category;}else{document.getElementById('categoryFilter').value='';}ivenExplorePage=1;renderPublicCatalog();document.getElementById('jelajah-iven').scrollIntoView({behavior:'smooth'});}));
 // Move status outside the hero's clipped/overflow containers.
 const nearbyStatusToast=document.getElementById('nearbyStatus');
-if(nearbyStatusToast)document.body.appendChild(nearbyStatusToast);
-
-document.getElementById('nearbyButton').addEventListener('click',function(){
+let nearbyToastTimer=null;
+function hideNearbyToast(){
+  if(nearbyTodocument.getElementById('nearbyButton').addEventListener('click',function(){
   const button=this;
-  const status=document.getElementById('nearbyStatus');
   const label=button.querySelector('span');
-  status.hidden=false;
+  hideNearbyToast();
 
   if(nearbySearchLocation){
     nearbySearchLocation=null;
     button.setAttribute('aria-pressed','false');
     button.setAttribute('aria-label','Gunakan lokasi saya');
     label.textContent='Gunakan lokasi saya';
-    status.textContent='Pencarian terdekat dinonaktifkan. Urutan acara kembali seperti semula.';
     ivenExplorePage=1;
     renderPublicCatalog();
     document.getElementById('jelajah-iven').scrollIntoView({behavior:'smooth'});
+    showNearbyToast('Pencarian acara terdekat dinonaktifkan.',2600);
     return;
   }
 
   if(!navigator.geolocation){
-    status.textContent='Browser ini tidak mendukung akses lokasi. Gunakan filter wilayah di katalog.';
     label.textContent='Coba lagi';
+    showNearbyToast('Browser ini tidak mendukung akses lokasi. Gunakan filter wilayah di katalog.');
     return;
   }
 
   button.disabled=true;
   button.setAttribute('aria-label','Sedang mencari lokasi');
   label.textContent='Mencari lokasi…';
-  status.textContent='Meminta lokasi perangkat. Pastikan izin lokasi untuk Chrome aktif.';
 
   const finishWithLocation=position=>{
     const latitude=Number(position.coords.latitude);
@@ -4990,7 +4988,7 @@ document.getElementById('nearbyButton').addEventListener('click',function(){
       button.disabled=false;
       button.setAttribute('aria-label','Coba lagi mencari lokasi');
       label.textContent='Coba lagi';
-      status.textContent='Perangkat mengembalikan koordinat yang tidak valid. Periksa layanan lokasi lalu coba lagi.';
+      showNearbyToast('Perangkat mengembalikan koordinat yang tidak valid. Periksa layanan lokasi lalu coba lagi.');
       return;
     }
 
@@ -4999,10 +4997,17 @@ document.getElementById('nearbyButton').addEventListener('click',function(){
     button.setAttribute('aria-pressed','true');
     button.setAttribute('aria-label','Nonaktifkan pencarian lokasi');
     label.textContent='Lokasi aktif';
-    status.textContent='Lokasi ditemukan. Menyusun rekomendasi acara terdekat…';
     ivenExplorePage=1;
     renderPublicCatalog();
     document.getElementById('nearbyRecommendations').scrollIntoView({behavior:'smooth',block:'start'});
+
+    const summary=document.getElementById('nearbyRecommendationsSummary');
+    const grid=document.getElementById('nearbyRecommendationsGrid');
+    const recommendationCount=grid?grid.querySelectorAll('.nearby-recommendation-card').length:0;
+    const message=recommendationCount
+      ?'Lokasi ditemukan. '+recommendationCount+' rekomendasi acara terdekat ditampilkan.'
+      :(summary&&summary.textContent?summary.textContent:'Lokasi ditemukan. Rekomendasi acara diperbarui.');
+    showNearbyToast(message);
   };
 
   const finishWithError=error=>{
@@ -5010,15 +5015,32 @@ document.getElementById('nearbyButton').addEventListener('click',function(){
     button.setAttribute('aria-pressed','false');
     button.setAttribute('aria-label','Coba lagi mencari lokasi');
     label.textContent='Coba lagi';
-    status.textContent=error.code===error.PERMISSION_DENIED
+    const message=error.code===error.PERMISSION_DENIED
       ?'Akses lokasi ditolak. Buka setelan situs di Chrome, izinkan Lokasi, lalu coba lagi.'
       :error.code===error.TIMEOUT
-        ?'Lokasi belum diterima dalam 30 detik. Pastikan GPS aktif dan coba lagi di area terbuka.'
+        ?'Lokasi belum diterima. Pastikan GPS aktif dan coba lagi di area terbuka.'
         :'Perangkat belum memberikan lokasi. Pastikan Lokasi perangkat dan izin Chrome aktif, lalu coba lagi.';
+    showNearbyToast(message);
   };
 
-  // Start with network/coarse location so mobile browsers do not wait only
-  // for a high-accuracy GPS fix. If unavailable, make one GPS-accuracy retry.
+  // Try the network/coarse location first, then request a GPS fix if needed.
+  navigator.geolocation.getCurrentPosition(
+    finishWithLocation,
+    error=>{
+      if(error.code===error.PERMISSION_DENIED){
+        finishWithError(error);
+        return;
+      }
+      label.textContent='Mencoba GPS…';
+      navigator.geolocation.getCurrentPosition(
+        finishWithLocation,
+        finishWithError,
+        {enableHighAccuracy:true,timeout:20000,maximumAge:0}
+      );
+    },
+    {enableHighAccuracy:false,timeout:30000,maximumAge:600000}
+  );
+});-accuracy GPS fix. If unavailable, make one GPS-accuracy retry.
   navigator.geolocation.getCurrentPosition(
     finishWithLocation,
     error=>{
