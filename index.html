@@ -3723,6 +3723,97 @@ body{background:var(--ivory);color:var(--forest)}
   .hero.has-premium-promotions .hero-controls{margin-left:20px;margin-right:20px}
 }
 
+
+/* Precise vertical centering for the three active-premium hero controls only. */
+@media (min-width: 1100px) {
+  .hero.has-premium-promotions .hero-search-column {
+    height: 50px;
+    min-height: 50px;
+    align-items: center;
+    box-sizing: border-box;
+  }
+  .hero.has-premium-promotions .hero-search,
+  .hero.has-premium-promotions .nearby-card {
+    height: 50px;
+    min-height: 50px;
+    box-sizing: border-box;
+    align-self: center;
+    align-items: center;
+  }
+  .hero.has-premium-promotions .hero-search {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .hero.has-premium-promotions .hero-search > svg,
+  .hero.has-premium-promotions .nearby-pin,
+  .hero.has-premium-promotions .nearby-pin svg {
+    align-self: center;
+    flex-shrink: 0;
+  }
+  .hero.has-premium-promotions .hero-search input {
+    height: 100%;
+    min-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    line-height: 1.2;
+  }
+  .hero.has-premium-promotions .search-submit {
+    height: 38px;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    margin: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    line-height: 1;
+  }
+  .hero.has-premium-promotions .nearby-card-heading {
+    height: 100%;
+    min-height: 0;
+    align-items: center;
+  }
+  .hero.has-premium-promotions .nearby-card-heading > div {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-self: center;
+  }
+  .hero.has-premium-promotions .nearby-card h2 {
+    margin: 0;
+    line-height: 1.2;
+  }
+  .hero.has-premium-promotions .nearby-description {
+    margin: 2px 0 0;
+    line-height: 1.1;
+  }
+  .hero.has-premium-promotions .nearby-button {
+    height: 100%;
+    min-height: 0;
+    align-self: stretch;
+    display: grid;
+    place-items: center;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .hero.has-premium-promotions .filter-trigger {
+    height: 50px;
+    min-height: 50px;
+    box-sizing: border-box;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .hero.has-premium-promotions .filter-trigger svg {
+    flex: 0 0 auto;
+    align-self: center;
+  }
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
