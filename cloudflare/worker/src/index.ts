@@ -445,12 +445,12 @@ async function resolveGoogleMapsCoordinates(mapLink: string): Promise<GeoPoint |
   return point;
 }
 
-async function resolveEventLocationFields(
-  fields: Record<string, unknown>,
+async function resolveEventLocationFields<T extends { latitude: number | null; longitude: number | null }>(
+  fields: T,
   mapLink: string,
   env: Env,
   existing?: EventRow,
-): Promise<Record<string, unknown>> {
+): Promise<T> {
   const latitude = fields.latitude;
   const longitude = fields.longitude;
   if (isValidGeoPoint(latitude, longitude)) return fields;
