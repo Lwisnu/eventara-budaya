@@ -6739,16 +6739,12 @@ async function loadAdminPremiumPromotions(){
   list.replaceChildren();
   organizerSetMessage('adminPremiumMessage','Memuat acara dan promosi Premium…');
   try{
+    // Premium remains the primary screen dependency. Go loads separately so an unavailable
+    // Go route or an unapplied Go migration cannot break existing Premium management.
     const payload=await organizerApi('/api/admin/promotions/premium');
-    const goPayload=await organizerApi('/api/admin/promotions/go');
     adminPremiumEvents=Array.isArray(payload.events)?payload.events:[];
     adminPremiumPromotions=Array.isArray(payload.promotions)?payload.promotions:[];
-    adminGoPromotions=Array.isArray(goPayload.promotions)?goPayload.promotions:[];
-    const goSelect=document.getElementById('adminGoEvent');
-    goSelect.replaceChildren();
-    const goPlaceholder=document.createElement('option');goPlaceholder.value='';goPlaceholder.textContent='Pilih acara yang sudah diterbitkan';goSelect.appendChild(goPlaceholder);
-    adminPremiumEvents.forEach(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=(item.title||'Tanpa nama')+' · '+(item.startDate||'Jadwal menyusul');goSelect.appendChild(option);});
-    renderAdminGoPromotions();
+
     select.replaceChildren();
     const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Pilih acara yang sudah diterbitkan';select.appendChild(placeholder);
     adminPremiumEvents.forEach(item=>{
@@ -6757,6 +6753,27 @@ async function loadAdminPremiumPromotions(){
     });
     renderAdminPremiumPromotions();
     organizerSetMessage('adminPremiumMessage',adminPremiumEvents.length+' acara terbit tersedia untuk dipromosikan.','success');
+
+    // Populate the Go form from the already-loaded published event list, even if its API is down.
+    const goSelect=document.getElementById('adminGoEvent');
+    if(goSelect){
+      goSelect.replaceChildren();
+      const goPlaceholder=document.createElement('option');goPlaceholder.value='';goPlaceholder.textContent='Pilih acara yang sudah diterbitkan';goSelect.appendChild(goPlaceholder);
+      adminPremiumEvents.forEach(item=>{
+        const option=document.createElement('option');option.value=item.id;option.textContent=(item.title||'Tanpa nama')+' · '+(item.startDate||'Jadwal menyusul');
+        goSelect.appendChild(option);
+      });
+    }
+    try{
+      const goPayload=await organizerApi('/api/admin/promotions/go');
+      adminGoPromotions=Array.isArray(goPayload.promotions)?goPayload.promotions:[];
+      renderAdminGoPromotions();
+      organizerSetMessage('adminGoMessage','Paket Go siap dikelola.','success');
+    }catch(goError){
+      adminGoPromotions=[];
+      renderAdminGoPromotions();
+      organizerSetMessage('adminGoMessage','Paket Go belum tersedia. Promosi Premium tetap dapat dikelola. '+(goError.message||''),'error');
+    }
   }catch(error){
     select.replaceChildren();
     const option=document.createElement('option');option.value='';option.textContent='Gagal memuat acara';select.appendChild(option);
