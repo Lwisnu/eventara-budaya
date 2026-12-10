@@ -3941,34 +3941,34 @@ body{background:var(--ivory);color:var(--forest)}
   .nearby-recommendations-summary{text-align:left;margin:6px 0 13px}
 }
 
-/* Location feedback floats below the nearby control without changing hero layout. */
-.nearby-card{position:relative;overflow:visible}
-.nearby-card .nearby-status{
-  position:absolute!important;
-  top:calc(100% + 8px)!important;
-  left:0!important;
+/* Location feedback is portaled to body and shown as a viewport-level toast. */
+#nearbyStatus{
+  position:fixed!important;
+  top:auto!important;
   right:auto!important;
-  z-index:50;
+  bottom:calc(18px + env(safe-area-inset-bottom, 0px))!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  z-index:10000!important;
   display:block;
-  flex:none!important;
-  width:min(420px,calc(100vw - 32px));
-  max-width:calc(100vw - 32px)!important;
+  box-sizing:border-box;
+  width:min(560px,calc(100vw - 28px));
+  max-width:calc(100vw - 28px)!important;
   min-width:0;
   margin:0!important;
-  padding:10px 12px;
-  border:1px solid rgba(217,184,121,.65);
-  border-radius:8px;
-  background:rgba(5,29,24,.98);
+  padding:12px 15px;
+  border:1px solid rgba(217,184,121,.72);
+  border-radius:10px;
+  background:rgba(5,29,24,.97);
   color:#f4eee0;
-  font-size:11px;
-  line-height:1.45;
+  font-size:13px;
+  line-height:1.5;
   white-space:normal;
   overflow-wrap:anywhere;
-  box-shadow:0 10px 28px rgba(0,0,0,.28);
+  box-shadow:0 12px 34px rgba(0,0,0,.38);
+  backdrop-filter:blur(12px);
 }
-.hero-search-column:has(.nearby-status:not([hidden])){
-  overflow:visible!important;
-}
+#nearbyStatus[hidden]{display:none!important}
 .nearby-button:disabled{opacity:.75;cursor:wait}
 </style>
 <script src="./config.js"></script>
@@ -4950,6 +4950,10 @@ const panel=document.getElementById('filterPanel'),filterButton=document.getElem
 function clearFilters(){document.getElementById('eventSearch').value='';document.getElementById('categoryFilter').value='';document.querySelectorAll('#filterPanel select').forEach(s=>s.selectedIndex=0);document.querySelectorAll('.category-item').forEach(b=>b.classList.remove('chosen'));if(typeof nearbySearchLocation!=='undefined'&&nearbySearchLocation){nearbySearchLocation=null;const button=document.getElementById('nearbyButton');if(button){button.setAttribute('aria-pressed','false');button.querySelector('span').textContent='Gunakan lokasi saya';}const nearbyStatus=document.getElementById('nearbyStatus');if(nearbyStatus)nearbyStatus.hidden=true;}ivenExplorePage=1;if(typeof catalogState!=='undefined'&&catalogState.error){loadPublicCatalog();}else if(typeof renderPublicCatalog==='function'){renderPublicCatalog();}}
 document.getElementById('resetFilters').addEventListener('click',clearFilters);
 document.querySelectorAll('.category-item').forEach(button=>button.addEventListener('click',()=>{const selected=button.classList.contains('chosen');document.querySelectorAll('.category-item').forEach(b=>b.classList.remove('chosen'));if(!selected){button.classList.add('chosen');document.getElementById('categoryFilter').value=button.dataset.category;}else{document.getElementById('categoryFilter').value='';}ivenExplorePage=1;renderPublicCatalog();document.getElementById('jelajah-iven').scrollIntoView({behavior:'smooth'});}));
+// Move status outside the hero's clipped/overflow containers.
+const nearbyStatusToast=document.getElementById('nearbyStatus');
+if(nearbyStatusToast)document.body.appendChild(nearbyStatusToast);
+
 document.getElementById('nearbyButton').addEventListener('click',function(){
   const button=this;
   const status=document.getElementById('nearbyStatus');
