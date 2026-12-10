@@ -979,7 +979,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     return response({ events, promotions });
   }
 
-  const premiumMatch = path.match(/^\\/api\\/admin\\/events\\/([^/]+)\\/premium$/);
+  const premiumMatch = path.match(/^\/api\/admin\/events\/([^/]+)\/premium$/);
   if (method === "POST" && premiumMatch) {
     if (!user) return failure("Autentikasi diperlukan.", 401);
     const denied = await requireRole(user, env, "superadmin");
