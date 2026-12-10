@@ -3258,6 +3258,15 @@ body{background:var(--ivory);color:var(--forest)}
   .organizer-coordinate-fields{grid-template-columns:minmax(0,1fr)}
 }
 
+
+/* Keep field captions and required markers on one line so paired controls align. */
+.organizer-field-label{
+  display:inline-flex;align-items:baseline;gap:4px;min-height:16px;line-height:16px;
+  white-space:nowrap;
+}
+.organizer-field-label em{display:inline!important;line-height:1;font-style:normal;color:#B34B3D;font-weight:800}
+.organizer-schedule-fields>label{align-self:start}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -3967,16 +3976,16 @@ body{background:var(--ivory);color:var(--forest)}
                   <select id="eventFormat"><option>Luring</option><option>Daring</option><option>Hibrida</option></select>
                   <small>Pilih apakah acara berlangsung di lokasi fisik, daring, atau keduanya.</small>
                 </label>
-                <label>Tanggal mulai <em>*</em>
+                <label><span class="organizer-field-label">Tanggal mulai <em>*</em></span>
                   <input id="eventStartDate" type="date" required>
                 </label>
-                <label>Tanggal selesai <em>*</em>
+                <label><span class="organizer-field-label">Tanggal selesai <em>*</em></span>
                   <input id="eventEndDate" type="date" required>
                 </label>
-                <label>Jam mulai
+                <label><span class="organizer-field-label">Jam mulai</span>
                   <input id="eventStartTime" type="time">
                 </label>
-                <label>Jam selesai <em>*</em>
+                <label><span class="organizer-field-label">Jam selesai <em>*</em></span>
                   <input id="eventEndTime" type="time" required>
                 </label>
               </div>
