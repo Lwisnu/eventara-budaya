@@ -624,6 +624,31 @@ async function route(request: Request, env: Env): Promise<Response> {
     return response({ events: await Promise.all(locatedRows.map(row => toEvent(row, url.origin, env))) });
   }
 
+  if (method === "GET" && path === "/api/public/promotions/premium") {
+    const timestamp = now();
+    const today = jakartaToday();
+    const result = await env.DB.prepare(
+      `SELECT e.*, p.poster_url AS premium_poster_url,
+              p.starts_at AS premium_starts_at, p.ends_at AS premium_ends_at
+       FROM premium_promotions p
+       INNER JOIN events e ON e.id = p.event_id
+       WHERE p.enabled = 1
+         AND p.starts_at <= ?
+         AND p.ends_at > ?
+         AND e.status = 'published'
+         AND (e.end_date = '' OR e.end_date >= ?)
+       ORDER BY p.position ASC, p.updated_at DESC`
+    ).bind(timestamp, timestamp, today).all<Record<string, unknown>>();
+    const promotions = await Promise.all((result.results || []).map(async row => ({
+      id: String(row.id || ""),
+      event: await toEvent(row as unknown as EventRow, url.origin, env),
+      posterUrl: drivePosterUrl(String(row.premium_poster_url || "")),
+      startsAt: String(row.premium_starts_at || ""),
+      endsAt: String(row.premium_ends_at || ""),
+    })));
+    return response({ promotions: promotions.filter(item => item.posterUrl) });
+  }
+
   if (method === "GET" && path === "/api/public/events/archive") {
     const today = jakartaToday();
     const rows = (await allEvents(env)).filter(row =>
@@ -929,6 +954,78 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (denied) return denied;
     const rows = await allEvents(env);
     return response({ events: await Promise.all(rows.map(row => toEvent(row, url.origin, env))) });
+  }
+
+  if (method === "GET" && path === "/api/admin/promotions/premium") {
+    if (!user) return failure("Autentikasi diperlukan.", 401);
+    const denied = await requireRole(user, env, "superadmin");
+    if (denied) return denied;
+    const [eventRows, promotionRows] = await Promise.all([
+      allEvents(env),
+      env.DB.prepare("SELECT event_id, poster_url, starts_at, ends_at, enabled, position, created_at, updated_at FROM premium_promotions ORDER BY updated_at DESC")
+        .all<Record<string, unknown>>(),
+    ]);
+    const events = await Promise.all(eventRows.filter(row => row.status === "published").map(row => toEvent(row, url.origin, env)));
+    const promotions = (promotionRows.results || []).map(row => ({
+      eventId: String(row.event_id || ""),
+      posterUrl: drivePosterUrl(String(row.poster_url || "")),
+      startsAt: String(row.starts_at || ""),
+      endsAt: String(row.ends_at || ""),
+      enabled: Boolean(row.enabled),
+      position: Number(row.position || 0),
+      createdAt: String(row.created_at || ""),
+      updatedAt: String(row.updated_at || ""),
+    }));
+    return response({ events, promotions });
+  }
+
+  const premiumMatch = path.match(/^\\/api\\/admin\\/events\\/([^/]+)\\/premium$/);
+  if (method === "POST" && premiumMatch) {
+    if (!user) return failure("Autentikasi diperlukan.", 401);
+    const denied = await requireRole(user, env, "superadmin");
+    if (denied) return denied;
+    const id = decodeURIComponent(premiumMatch[1]);
+    const existing = await findEvent(env, id);
+    if (!existing) return failure("Acara tidak ditemukan.", 404);
+    const body = await readBody(request);
+    const enabled = body.enabled !== false;
+    const timestamp = now();
+    if (!enabled) {
+      const result = await env.DB.prepare(
+        "UPDATE premium_promotions SET enabled = 0, updated_at = ?, created_by = ? WHERE event_id = ?"
+      ).bind(timestamp, user.email, existing.id).run();
+      if ((result.meta.changes || 0) < 1) return failure("Promosi Premium untuk acara ini tidak ditemukan.", 404);
+      await audit(env, user, "premium_promotion_disabled", existing.id, existing.title);
+      return response({ eventId: existing.id, enabled: false });
+    }
+    if (existing.status !== "published") return failure("Hanya acara yang sudah diterbitkan dapat dipromosikan.", 409);
+    const rawPosterUrl = textValue(body.posterUrl, 1000);
+    const posterUrl = drivePosterUrl(rawPosterUrl);
+    if (!posterUrl) return failure("Gunakan tautan poster Google Drive yang valid dan dapat diakses.", 400);
+    const startsAtValue = textValue(body.startsAt, 64);
+    const endsAtValue = textValue(body.endsAt, 64);
+    const startsAtTime = Date.parse(startsAtValue);
+    const endsAtTime = Date.parse(endsAtValue);
+    if (!Number.isFinite(startsAtTime) || !Number.isFinite(endsAtTime)) {
+      return failure("Tanggal mulai dan berakhir promosi wajib diisi dengan benar.", 400);
+    }
+    if (endsAtTime <= startsAtTime) return failure("Masa promosi harus berakhir setelah waktu mulai.", 400);
+    const startsAt = new Date(startsAtTime).toISOString();
+    const endsAt = new Date(endsAtTime).toISOString();
+    await env.DB.prepare(
+      `INSERT INTO premium_promotions
+        (event_id, poster_url, starts_at, ends_at, enabled, position, created_at, updated_at, created_by)
+       VALUES (?, ?, ?, ?, 1, 0, ?, ?, ?)
+       ON CONFLICT(event_id) DO UPDATE SET
+         poster_url = excluded.poster_url,
+         starts_at = excluded.starts_at,
+         ends_at = excluded.ends_at,
+         enabled = 1,
+         updated_at = excluded.updated_at,
+         created_by = excluded.created_by`
+    ).bind(existing.id, rawPosterUrl, startsAt, endsAt, timestamp, timestamp, user.email).run();
+    await audit(env, user, "premium_promotion_enabled", existing.id, existing.title + " | " + startsAt + " - " + endsAt);
+    return response({ eventId: existing.id, enabled: true, startsAt, endsAt });
   }
   const archiveMatch = path.match(/^\/api\/admin\/events\/([^/]+)\/archive$/);
   if (method === "POST" && archiveMatch) {
