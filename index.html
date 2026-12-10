@@ -4668,6 +4668,14 @@ body{background:var(--ivory);color:var(--forest)}
   .site-shell > .hero .hero-search-marquee-track span+span{display:none}
 }
 
+
+/* Paket Go system settings grid, kept local to its Superadmin panel. */
+#adminGoSettingsForm .admin-go-settings-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#adminGoSettingsForm .admin-go-settings-grid>label{min-width:0}
+#adminGoSettingsForm .admin-go-settings-grid small{display:block}
+@media(max-width:760px){
+  #adminGoSettingsForm .admin-go-settings-grid{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 <script src="./config.js"></script>
 </head>
@@ -5342,6 +5350,31 @@ body{background:var(--ivory);color:var(--forest)}
         <div id="adminPremiumList" class="admin-premium-list"></div>
         <div class="admin-section-title" style="margin-top:28px"><h3>Paket Go · Event Rekomendasi</h3></div>
         <p class="admin-dashboard-lead">Paket Go ditayangkan hanya di katalog Event Rekomendasi. Paket ini terpisah dari Premium dan tidak menampilkan poster di Hero.</p>
+        <div class="admin-section-title"><h3>Pengaturan Sistem Paket Go</h3></div>
+        <p class="admin-dashboard-lead">Atur ketersediaan Paket Go, jumlah slot yang dapat berjalan bersamaan, dan batas masa tayang untuk seluruh promosi Go.</p>
+        <form id="adminGoSettingsForm" class="admin-premium-form">
+          <div class="admin-go-settings-grid">
+            <label>Status Paket Go
+              <select id="adminGoEnabled">
+                <option value="true">Aktif</option>
+                <option value="false">Nonaktif</option>
+              </select>
+              <small>Jika dinonaktifkan, semua acara Go disembunyikan dari katalog rekomendasi. Jadwal tersimpan tidak dihapus.</small>
+            </label>
+            <label>Slot promosi bersamaan
+              <input id="adminGoMaxActive" type="number" min="1" max="10" step="1" value="10" required>
+              <small>Maksimal 10 acara tampil bersamaan di katalog Event Rekomendasi.</small>
+            </label>
+            <label>Batas masa tayang (hari)
+              <input id="adminGoMaxDuration" type="number" min="0" max="3650" step="1" value="0" required>
+              <small>Isi 0 untuk tanpa batas tambahan. Batas berlaku untuk promosi baru atau saat jadwal diperbarui.</small>
+            </label>
+          </div>
+          <div class="admin-premium-form-actions">
+            <button type="submit" class="organizer-primary" id="adminGoSettingsSave">Simpan Pengaturan Go</button>
+          </div>
+        </form>
+        <p id="adminGoSettingsMessage" class="organizer-feedback" role="status"></p>
         <form id="adminGoForm" class="admin-premium-form">
           <label>Acara untuk Paket Go
             <select id="adminGoEvent" required><option value="">Pilih acara yang sudah diterbitkan</option></select>
@@ -5352,6 +5385,10 @@ body{background:var(--ivory);color:var(--forest)}
             </label>
             <label>Akhir masa tayang
               <input id="adminGoEndsAt" type="datetime-local" required>
+            </label>
+            <label>Prioritas penayangan
+              <input id="adminGoPosition" type="number" min="0" max="99" step="1" value="0" required>
+              <small>Angka lebih kecil mendapat urutan lebih tinggi. Gunakan 0 untuk prioritas tertinggi.</small>
             </label>
           </div>
           <div class="admin-premium-form-actions">
@@ -7773,6 +7810,7 @@ document.getElementById('adminPremiumBack').addEventListener('click',openAdminDa
 document.getElementById('adminPremiumReset').addEventListener('click',resetAdminPremiumForm);
 document.getElementById('adminPremiumEvent').addEventListener('change',prefillAdminPremiumForm);
 document.getElementById('adminPremiumForm').addEventListener('submit',saveAdminPremiumPromotion);
+document.getElementById('adminGoSettingsForm').addEventListener('submit',saveAdminGoSettings);
 document.getElementById('adminGoForm').addEventListener('submit',saveAdminGoPromotion);
 document.getElementById('adminGoReset').addEventListener('click',resetAdminGoForm);
 document.getElementById('refreshAdminGo').addEventListener('click',loadAdminPremiumPromotions);
@@ -7785,6 +7823,7 @@ document.getElementById('adminUserForm').addEventListener('submit',grantAdminUse
 let adminPremiumEvents=[];
 let adminPremiumPromotions=[];
 let adminGoPromotions=[];
+let adminGoSettings={enabled:true,maxActivePromotions:10,maxDurationDays:0};
 function openAdminPremiumPromotions(){
   if(organizerRole!=='superadmin')return;
   organizerShowView('organizerAdminPremiumView');
@@ -7844,6 +7883,7 @@ async function loadAdminPremiumPromotions(){
     try{
       const goPayload=await organizerApi('/api/admin/promotions/go');
       adminGoPromotions=Array.isArray(goPayload.promotions)?goPayload.promotions:[];
+      renderAdminGoSettings(goPayload.settings||adminGoSettings);
       renderAdminGoPromotions();
       organizerSetMessage('adminGoMessage','Paket Go siap dikelola.','success');
     }catch(goError){
@@ -7931,9 +7971,46 @@ async function disableAdminPremiumPromotion(promotion,title){
 }
 
 
+function renderAdminGoSettings(settings=adminGoSettings){
+  adminGoSettings={
+    enabled:settings.enabled!==false,
+    maxActivePromotions:Number(settings.maxActivePromotions)||10,
+    maxDurationDays:Number(settings.maxDurationDays)||0
+  };
+  document.getElementById('adminGoEnabled').value=String(adminGoSettings.enabled);
+  document.getElementById('adminGoMaxActive').value=String(adminGoSettings.maxActivePromotions);
+  document.getElementById('adminGoMaxDuration').value=String(adminGoSettings.maxDurationDays);
+}
+async function saveAdminGoSettings(event){
+  event.preventDefault();if(organizerRole!=='superadmin')return;
+  const enabled=document.getElementById('adminGoEnabled').value==='true';
+  const maxActivePromotions=Number(document.getElementById('adminGoMaxActive').value);
+  const maxDurationDays=Number(document.getElementById('adminGoMaxDuration').value);
+  if(!Number.isInteger(maxActivePromotions)||maxActivePromotions<1||maxActivePromotions>10){
+    organizerSetMessage('adminGoSettingsMessage','Jumlah slot aktif harus berupa angka 1 sampai 10.','error');return;
+  }
+  if(!Number.isInteger(maxDurationDays)||maxDurationDays<0||maxDurationDays>3650){
+    organizerSetMessage('adminGoSettingsMessage','Batas masa tayang harus 0 sampai 3.650 hari.','error');return;
+  }
+  const button=document.getElementById('adminGoSettingsSave');
+  button.disabled=true;
+  organizerSetMessage('adminGoSettingsMessage','Menyimpan pengaturan sistem Paket Go…');
+  try{
+    const payload=await organizerApi('/api/admin/promotions/go/settings',{
+      method:'POST',
+      body:JSON.stringify({enabled,maxActivePromotions,maxDurationDays})
+    });
+    renderAdminGoSettings(payload.settings||{enabled,maxActivePromotions,maxDurationDays});
+    await loadAdminPremiumPromotions();
+    organizerSetMessage('adminGoSettingsMessage','Pengaturan sistem Paket Go berhasil disimpan.','success');
+  }catch(error){
+    organizerSetMessage('adminGoSettingsMessage',error.message||'Pengaturan Paket Go gagal disimpan.','error');
+  }finally{button.disabled=false;}
+}
 function resetAdminGoForm(){
   document.getElementById('adminGoForm').reset();
   document.getElementById('adminGoEvent').value='';
+  document.getElementById('adminGoPosition').value='0';
   organizerSetMessage('adminGoMessage','');
 }
 function prefillAdminGoForm(){
@@ -7941,27 +8018,31 @@ function prefillAdminGoForm(){
   const promotion=adminGoPromotions.find(item=>item.eventId===eventId);
   document.getElementById('adminGoStartsAt').value=promotion?adminDatetimeLocalValue(promotion.startsAt):'';
   document.getElementById('adminGoEndsAt').value=promotion?adminDatetimeLocalValue(promotion.endsAt):'';
+  document.getElementById('adminGoPosition').value=promotion?String(Number(promotion.position)||0):'0';
 }
 function renderAdminGoPromotions(){
   const list=document.getElementById('adminGoList');if(!list)return;
   list.replaceChildren();
   if(!adminGoPromotions.length){list.appendChild(adminText('div','admin-empty','Belum ada acara dalam Paket Go.'));return;}
   const now=Date.now();
-  adminGoPromotions.forEach(promotion=>{
+  const ordered=[...adminGoPromotions].sort((a,b)=>Number(a.position||0)-Number(b.position||0)||String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+  ordered.forEach(promotion=>{
     const event=adminPremiumEvents.find(item=>item.id===promotion.eventId);
     const card=adminText('article','admin-manage-card admin-premium-card','');
     const head=adminText('div','admin-manage-head','');
     const title=adminText('div','','');
     title.append(adminText('h3','',event?.title||'Acara tidak ditemukan'),adminText('p','admin-manage-meta','Paket Go · '+(event?.organizerName||'Penyelenggara')));
-    const active=promotion.enabled&&Date.parse(promotion.startsAt)<=now&&Date.parse(promotion.endsAt)>now;
-    head.append(title,adminText('span','admin-status-pill',active?'PAKET GO AKTIF':promotion.enabled?'TERJADWAL / KEDALUWARSA':'DINONAKTIFKAN'));
+    const active=adminGoSettings.enabled&&promotion.enabled&&Date.parse(promotion.startsAt)<=now&&Date.parse(promotion.endsAt)>now;
+    const statusText=!adminGoSettings.enabled&&promotion.enabled?'PAKET GLOBAL NONAKTIF':active?'PAKET GO AKTIF':promotion.enabled?'TERJADWAL / KEDALUWARSA':'DINONAKTIFKAN';
+    head.append(title,adminText('span','admin-status-pill',statusText));
     const dates=adminText('p','admin-manage-meta','Masa tayang: '+new Date(promotion.startsAt).toLocaleString('id-ID')+' sampai '+new Date(promotion.endsAt).toLocaleString('id-ID'));
+    const priority=adminText('p','admin-manage-meta','Prioritas penayangan: '+Number(promotion.position||0));
     const actions=adminText('div','admin-manage-actions','');
     const edit=document.createElement('button');edit.type='button';edit.className='organizer-secondary';edit.textContent='Edit Paket Go';
     edit.addEventListener('click',()=>{document.getElementById('adminGoEvent').value=promotion.eventId;prefillAdminGoForm();document.getElementById('adminGoForm').scrollIntoView({behavior:'smooth',block:'start'});});
     actions.appendChild(edit);
     if(promotion.enabled){const disable=document.createElement('button');disable.type='button';disable.className='organizer-secondary';disable.textContent='Nonaktifkan';disable.addEventListener('click',()=>disableAdminGoPromotion(promotion,event?.title||'acara ini'));actions.appendChild(disable);}
-    card.append(head,dates,actions);list.appendChild(card);
+    card.append(head,dates,priority,actions);list.appendChild(card);
   });
 }
 async function saveAdminGoPromotion(event){
@@ -7969,12 +8050,22 @@ async function saveAdminGoPromotion(event){
   const eventId=document.getElementById('adminGoEvent').value;
   const startsValue=document.getElementById('adminGoStartsAt').value;
   const endsValue=document.getElementById('adminGoEndsAt').value;
+  const position=Number(document.getElementById('adminGoPosition').value);
   const startsAt=new Date(startsValue),endsAt=new Date(endsValue);
-  if(!eventId||!startsValue||!endsValue||Number.isNaN(startsAt.getTime())||Number.isNaN(endsAt.getTime())||endsAt<=startsAt){organizerSetMessage('adminGoMessage','Pilih acara dan tentukan masa tayang yang valid.','error');return;}
+  if(!eventId||!startsValue||!endsValue||Number.isNaN(startsAt.getTime())||Number.isNaN(endsAt.getTime())||endsAt<=startsAt){
+    organizerSetMessage('adminGoMessage','Pilih acara dan tentukan masa tayang yang valid.','error');return;
+  }
+  if(!Number.isInteger(position)||position<0||position>99){
+    organizerSetMessage('adminGoMessage','Prioritas harus berupa angka bulat antara 0 dan 99.','error');return;
+  }
   const button=document.getElementById('adminGoSave');button.disabled=true;organizerSetMessage('adminGoMessage','Menyimpan Paket Go…');
   try{
-    await organizerApi('/api/admin/events/'+encodeURIComponent(eventId)+'/go',{method:'POST',body:JSON.stringify({enabled:true,startsAt:startsAt.toISOString(),endsAt:endsAt.toISOString()})});
-    await loadAdminPremiumPromotions();document.getElementById('adminGoEvent').value=eventId;prefillAdminGoForm();
+    await organizerApi('/api/admin/events/'+encodeURIComponent(eventId)+'/go',{
+      method:'POST',
+      body:JSON.stringify({enabled:true,startsAt:startsAt.toISOString(),endsAt:endsAt.toISOString(),position})
+    });
+    await loadAdminPremiumPromotions();
+    document.getElementById('adminGoEvent').value=eventId;prefillAdminGoForm();
     organizerSetMessage('adminGoMessage','Paket Go berhasil diaktifkan atau diperbarui.','success');
   }catch(error){organizerSetMessage('adminGoMessage',error.message||'Paket Go gagal disimpan.','error');}
   finally{button.disabled=false;}
