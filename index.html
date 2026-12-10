@@ -4464,7 +4464,7 @@ detailDialog.addEventListener('click',event=>{if(event.target===detailDialog)clo
 const catalogState={events:[],loading:false,error:''};
 let nearbySearchLocation=null;
 function getCatalogEventDistanceKm(item){
-  if(!nearbySearchLocation||!item)return null;
+  if(!nearbySearchLocation||!item||item.latitude===null||item.latitude===undefined||item.latitude===''||item.longitude===null||item.longitude===undefined||item.longitude==='')return null;
   const latitude=Number(item.latitude),longitude=Number(item.longitude);
   if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||latitude < -90||latitude > 90||longitude < -180||longitude > 180)return null;
   const toRadians=value=>value*Math.PI/180;
