@@ -4585,6 +4585,114 @@ function openPublicEventDetail(item){
   else{registrationLink.hidden=true;registrationLink.removeAttribute('href');}
   detailDialog.showModal();detailDialog.scrollTop=0;
 }
+
+let premiumHeroPromotions=[];
+let premiumHeroIndex=0;
+let premiumHeroAutoTimer=null;
+let premiumHeroPaused=false;
+const premiumHeroSlider=document.getElementById('premiumHeroSlider');
+const premiumHeroPoster=document.getElementById('premiumHeroPoster');
+const premiumHeroImage=document.getElementById('premiumHeroImage');
+const premiumHeroNav=document.getElementById('premiumHeroNav');
+
+function stopPremiumHeroAutoplay(){
+  if(premiumHeroAutoTimer){clearInterval(premiumHeroAutoTimer);premiumHeroAutoTimer=null;}
+}
+function startPremiumHeroAutoplay(){
+  stopPremiumHeroAutoplay();
+  if(premiumHeroPaused||premiumHeroPromotions.length<=1||document.hidden||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  premiumHeroAutoTimer=setInterval(()=>setPremiumHeroSlide(premiumHeroIndex+1,false),6000);
+}
+function renderPremiumHeroNavigation(){
+  if(!premiumHeroNav)return;
+  premiumHeroNav.replaceChildren();
+  if(premiumHeroPromotions.length<=1){premiumHeroNav.hidden=true;return;}
+  premiumHeroNav.hidden=false;
+  const previous=document.createElement('button');
+  previous.type='button';previous.textContent='‹';previous.setAttribute('aria-label','Poster promosi sebelumnya');
+  previous.addEventListener('click',()=>setPremiumHeroSlide(premiumHeroIndex-1,true));
+  const dots=document.createElement('span');dots.className='premium-hero-dots';
+  premiumHeroPromotions.forEach((promotion,index)=>{
+    const dot=document.createElement('button');dot.type='button';
+    dot.setAttribute('aria-label','Tampilkan poster '+(index+1));
+    dot.setAttribute('aria-current',String(index===premiumHeroIndex));
+    dot.addEventListener('click',()=>setPremiumHeroSlide(index,true));
+    dots.appendChild(dot);
+  });
+  const next=document.createElement('button');
+  next.type='button';next.textContent='›';next.setAttribute('aria-label','Poster promosi berikutnya');
+  next.addEventListener('click',()=>setPremiumHeroSlide(premiumHeroIndex+1,true));
+  premiumHeroNav.append(previous,dots,next);
+}
+function setPremiumHeroSlide(index,resetAutoplay=true){
+  if(!premiumHeroPromotions.length||!premiumHeroImage)return;
+  premiumHeroIndex=(index+premiumHeroPromotions.length)%premiumHeroPromotions.length;
+  const promotion=premiumHeroPromotions[premiumHeroIndex];
+  const event=promotion.event||{};
+  const imageUrl=promotion.posterUrl;
+  premiumHeroImage.classList.add('is-fading');
+  const preload=new Image();
+  preload.onload=()=>{
+    premiumHeroImage.src=imageUrl;
+    premiumHeroImage.alt='Poster promosi Premium '+String(event.title||'acara budaya');
+    premiumHeroPoster.setAttribute('aria-label','Lihat detail '+String(event.title||'acara promosi'));
+    requestAnimationFrame(()=>premiumHeroImage.classList.remove('is-fading'));
+  };
+  preload.onerror=()=>{
+    premiumHeroPromotions.splice(premiumHeroIndex,1);
+    premiumHeroIndex=0;
+    renderPremiumHeroSlider();
+  };
+  preload.src=imageUrl;
+  renderPremiumHeroNavigation();
+  if(resetAutoplay)startPremiumHeroAutoplay();
+}
+function renderPremiumHeroSlider(){
+  if(!premiumHeroSlider||!premiumHeroPoster||!premiumHeroImage)return;
+  if(!premiumHeroPromotions.length){
+    premiumHeroSlider.hidden=true;
+    if(premiumHeroNav)premiumHeroNav.hidden=true;
+    const legacyIndicators=document.querySelector('.hero-index');
+    if(legacyIndicators)legacyIndicators.hidden=false;
+    stopPremiumHeroAutoplay();
+    return;
+  }
+  premiumHeroSlider.hidden=false;
+  const legacyIndicators=document.querySelector('.hero-index');
+  if(legacyIndicators)legacyIndicators.hidden=true;
+  setPremiumHeroSlide(Math.min(premiumHeroIndex,premiumHeroPromotions.length-1),false);
+  startPremiumHeroAutoplay();
+}
+async function loadPremiumHeroPromotions(){
+  const base=String((window.EVENTARA_CONFIG||{}).API_BASE_URL||'').replace(/\/$/,'');
+  if(!base){premiumHeroPromotions=[];renderPremiumHeroSlider();return;}
+  try{
+    const response=await fetch(base+'/api/public/promotions/premium',{method:'GET',headers:{Accept:'application/json'},cache:'no-store'});
+    if(!response.ok)throw new Error('Promosi Premium belum tersedia.');
+    const payload=await response.json();
+    premiumHeroPromotions=Array.isArray(payload.promotions)
+      ?payload.promotions.filter(item=>item&&item.posterUrl&&item.event&&item.event.id)
+      :[];
+    premiumHeroPromotions.sort((a,b)=>String(a.position||0).localeCompare(String(b.position||0)));
+    premiumHeroIndex=0;
+  }catch(error){
+    premiumHeroPromotions=[];
+  }
+  renderPremiumHeroSlider();
+}
+if(premiumHeroSlider){
+  premiumHeroSlider.addEventListener('mouseenter',()=>{premiumHeroPaused=true;stopPremiumHeroAutoplay();});
+  premiumHeroSlider.addEventListener('mouseleave',()=>{premiumHeroPaused=false;startPremiumHeroAutoplay();});
+  premiumHeroSlider.addEventListener('focusin',()=>{premiumHeroPaused=true;stopPremiumHeroAutoplay();});
+  premiumHeroSlider.addEventListener('focusout',()=>{setTimeout(()=>{
+    if(!premiumHeroSlider.contains(document.activeElement)){premiumHeroPaused=false;startPremiumHeroAutoplay();}
+  },100);});
+  premiumHeroPoster.addEventListener('click',()=>{
+    const promotion=premiumHeroPromotions[premiumHeroIndex];
+    if(promotion&&promotion.event)openPublicEventDetail(promotion.event);
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPremiumHeroAutoplay();else startPremiumHeroAutoplay();});
+}
 document.getElementById('detailClose').addEventListener('click',closeArchiveDetail);
 document.getElementById('detailBack').addEventListener('click',()=>{closeArchiveDetail();document.getElementById('arsip').scrollIntoView({behavior:'smooth'});});
 detailDialog.addEventListener('click',event=>{if(event.target===detailDialog)closeArchiveDetail();});
@@ -5403,6 +5511,7 @@ document.getElementById('eventSearch').addEventListener('input',()=>{ivenExplore
 document.querySelectorAll('#filterPanel select').forEach(select=>select.addEventListener('change',()=>{ivenExplorePage=1;renderPublicCatalog();}));
 
 loadPublicCatalog();
+loadPremiumHeroPromotions();
 
 /* Organizer portal client: Google ID token is verified again by the Cloudflare Worker. */
 const eventaraAdminEntry=new URLSearchParams(window.location.search).get('portal')==='admin';
