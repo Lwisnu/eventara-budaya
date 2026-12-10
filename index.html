@@ -3879,6 +3879,67 @@ body{background:var(--ivory);color:var(--forest)}
   }
 }
 
+
+/* Dedicated results area shown after the visitor's location is acquired. */
+.nearby-recommendations-section{
+  width:100%;
+  box-sizing:border-box;
+  padding:26px max(4.5%,calc((100vw - 1320px)/2 + 36px)) 28px;
+  background:#F8F4ED;
+  color:#173F35;
+  border-bottom:1px solid #E8DFD1;
+}
+.nearby-recommendations-section[hidden]{display:none!important}
+.nearby-recommendations-heading{
+  max-width:1320px;
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:7px;
+  text-align:center;
+}
+.nearby-recommendations-kicker{
+  color:#94713A;
+  font-size:9px;
+  line-height:1.2;
+  font-weight:800;
+  letter-spacing:1.6px;
+}
+.nearby-recommendations-heading h2{
+  margin:0;
+  color:#173F35;
+  font:700 24px/1.15 Georgia,"Times New Roman",serif;
+}
+.nearby-recommendations-summary{
+  max-width:1320px;
+  margin:7px auto 16px;
+  color:#68746C;
+  text-align:center;
+  font-size:11px;
+  line-height:1.5;
+}
+.nearby-recommendations-grid .iven-explore-state{
+  grid-column:1/-1;
+}
+.iven-explore-distance{
+  display:inline-flex;
+  align-items:center;
+  margin-top:2px;
+  padding:4px 7px;
+  border-radius:5px;
+  background:#E8EEDF;
+  color:#244A3C;
+  font-size:9px;
+  line-height:1.2;
+  font-weight:800;
+}
+@media(max-width:760px){
+  .nearby-recommendations-section{padding:22px 18px 24px}
+  .nearby-recommendations-heading{align-items:flex-start;text-align:left}
+  .nearby-recommendations-heading h2{font-size:20px}
+  .nearby-recommendations-summary{text-align:left;margin:6px 0 13px}
+}
 </style>
 <script src="./config.js"></script>
 </head>
@@ -3908,6 +3969,15 @@ body{background:var(--ivory);color:var(--forest)}
 <button class="filter-trigger" id="filterButton" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Semua Filter</span></button>
 </div>
 <div class="hero-index" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="hero-bottom-note">BUDAYA HIDUP DI SINI <span>•</span> DAERAH ISTIMEWA YOGYAKARTA</div></section>
+
+<section class="nearby-recommendations-section" id="nearbyRecommendations" hidden aria-labelledby="nearbyRecommendationsTitle">
+  <div class="nearby-recommendations-heading">
+    <span class="nearby-recommendations-kicker">BERDASARKAN LOKASIMU</span>
+    <h2 id="nearbyRecommendationsTitle">Rekomendasi Acara Terdekat</h2>
+  </div>
+  <p class="nearby-recommendations-summary" id="nearbyRecommendationsSummary" aria-live="polite"></p>
+  <div class="iven-explore-grid nearby-recommendations-grid" id="nearbyRecommendationsGrid" aria-live="polite"></div>
+</section>
 
 <section class="upcoming-agenda-section" id="agenda-terdekat" aria-labelledby="upcomingAgendaTitle">
   <div class="upcoming-agenda-heading">
@@ -4879,11 +4949,11 @@ document.getElementById('nearbyButton').addEventListener('click',function(){
     this.disabled=false;this.setAttribute('aria-pressed','true');label.textContent='Lokasi aktif';
     const totalLocated=catalogState.events.filter(item=>item&&item.status==='published'&&!isCatalogEventCompleted(item)&&getCatalogEventDistanceKm(item)!==null).length;
     status.textContent=totalLocated
-      ?totalLocated+' acara memiliki titik lokasi. Daftar diurutkan dari yang paling dekat.'
-      :'Lokasi ditemukan, tetapi belum ada acara terbit dengan koordinat yang dapat dihitung. Koordinat harus tersedia melalui latitude/longitude atau URL Google Maps yang memuat koordinat. Tautan pendek maps.app.goo.gl belum didukung.';
+      ?totalLocated+' acara memiliki titik lokasi. Menyiapkan rekomendasi terdekat.'
+      :'Lokasi ditemukan. Memeriksa acara yang memiliki titik lokasi…';
     ivenExplorePage=1;
     renderPublicCatalog();
-    document.getElementById('jelajah-iven').scrollIntoView({behavior:'smooth'});
+    document.getElementById('nearbyRecommendations').scrollIntoView({behavior:'smooth',block:'start'});
   },error=>{
     this.disabled=false;label.textContent='Gunakan lokasi saya';
     this.setAttribute('aria-pressed','false');
@@ -5540,7 +5610,107 @@ document.getElementById('completedEventsToggle')?.addEventListener('click',()=>{
   renderCompletedEvents();
 });
 
+function renderNearbyRecommendations(){
+  const section=document.getElementById('nearbyRecommendations');
+  const summary=document.getElementById('nearbyRecommendationsSummary');
+  const grid=document.getElementById('nearbyRecommendationsGrid');
+  if(!section||!summary||!grid)return;
+
+  if(!nearbySearchLocation){
+    section.hidden=true;
+    grid.replaceChildren();
+    summary.textContent='';
+    return;
+  }
+
+  section.hidden=false;
+  grid.replaceChildren();
+  const showMessage=message=>{
+    const state=document.createElement('p');
+    state.className='iven-explore-state';
+    state.textContent=message;
+    grid.appendChild(state);
+  };
+
+  if(catalogState.loading){
+    summary.textContent='Lokasi berhasil ditemukan. Sedang memuat acara yang diterbitkan…';
+    showMessage('Memuat rekomendasi acara terdekat…');
+    return;
+  }
+  if(catalogState.error){
+    summary.textContent='Lokasi berhasil ditemukan, tetapi katalog acara belum dapat dimuat.';
+    showMessage(catalogState.error);
+    return;
+  }
+
+  const published=(Array.isArray(catalogState.events)?catalogState.events:[])
+    .filter(item=>item&&item.status==='published'&&!isCatalogEventCompleted(item)&&item.format!=='Daring');
+  const located=published
+    .map(item=>({item,distance:getCatalogEventDistanceKm(item)}))
+    .filter(result=>Number.isFinite(result.distance))
+    .sort((a,b)=>a.distance-b.distance);
+
+  if(!located.length){
+    summary.textContent='Lokasi perangkat berhasil ditemukan.';
+    showMessage(published.length
+      ?'Ada '+published.length+' acara terbit, tetapi belum ada yang memiliki koordinat yang dapat dihitung. Lengkapi latitude/longitude atau gunakan tautan Google Maps yang memuat koordinat agar acara bisa direkomendasikan berdasarkan jarak.'
+      :'Belum ada acara budaya terbit yang akan datang atau sedang berlangsung untuk direkomendasikan.');
+    return;
+  }
+
+  const recommendations=located.slice(0,3);
+  summary.textContent='Menampilkan '+recommendations.length+' acara terdekat dari '+located.length+' acara yang memiliki titik lokasi.';
+  recommendations.forEach(({item,distance})=>{
+    const card=document.createElement('button');
+    card.type='button';
+    card.className='iven-explore-card nearby-recommendation-card';
+    card.setAttribute('aria-label','Lihat detail '+String(item.title||'acara budaya')+', berjarak '+formatCatalogDistance(distance));
+
+    const imageWrap=document.createElement('span');
+    imageWrap.className='iven-explore-image';
+    const image=document.createElement('img');
+    image.loading='lazy';
+    image.src=item.posterUrl||item.posterPath||fallbackEventImage;
+    image.alt='Poster '+String(item.title||'acara budaya');
+    image.onerror=()=>{if(image.src!==fallbackEventImage)image.src=fallbackEventImage;};
+    imageWrap.appendChild(image);
+
+    const copy=document.createElement('span');
+    copy.className='iven-explore-copy';
+    const category=document.createElement('span');
+    category.className='iven-explore-category';
+    category.textContent=item.category||'Acara budaya';
+    const title=document.createElement('strong');
+    title.textContent=item.title||'Tanpa nama';
+    const date=document.createElement('span');
+    date.className='iven-explore-meta';
+    date.innerHTML=eventIcon('calendar');
+    const dateText=document.createElement('span');
+    dateText.textContent=item.startDate===item.endDate||!item.endDate
+      ?formatCatalogDate(item.startDate)
+      :formatCatalogDate(item.startDate)+' – '+formatCatalogDate(item.endDate);
+    date.appendChild(dateText);
+
+    const location=document.createElement('span');
+    location.className='iven-explore-meta';
+    location.innerHTML=eventIcon('pin');
+    const locationText=document.createElement('span');
+    locationText.textContent=catalogLocation(item)||'Lokasi menyusul';
+    location.appendChild(locationText);
+
+    const distanceLabel=document.createElement('span');
+    distanceLabel.className='iven-explore-distance';
+    distanceLabel.textContent=formatCatalogDistance(distance)+' dari lokasimu';
+
+    copy.append(category,title,date,location,distanceLabel);
+    card.append(imageWrap,copy);
+    card.addEventListener('click',()=>openPublicEventDetail(item));
+    grid.appendChild(card);
+  });
+}
+
 function renderPublicCatalog(){
+  renderNearbyRecommendations();
   renderUpcomingAgenda();
   renderRecommendations();
   renderIvenExplore();
