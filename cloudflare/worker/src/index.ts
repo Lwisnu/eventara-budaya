@@ -467,12 +467,22 @@ async function resolveEventLocationFields<T extends { latitude: number | null; l
 async function resolveRowsWithMapCoordinates(rows: EventRow[], env: Env): Promise<EventRow[]> {
   const results = rows.slice();
   let cursor = 0;
+  let redirectLookups = 0;
   const workers = Array.from({ length: Math.min(8, rows.length) }, async () => {
     while (cursor < rows.length) {
       const index = cursor++;
       const row = rows[index];
       if (isValidGeoPoint(row.latitude, row.longitude) || !row.map_link) continue;
-      const point = await resolveGoogleMapsCoordinates(row.map_link);
+      let directPoint: GeoPoint | null = null;
+      try {
+        const mapUrl = new URL(row.map_link);
+        if (isGoogleMapsUrl(mapUrl)) directPoint = parseGoogleMapsCoordinates(mapUrl.href);
+      } catch {
+        directPoint = null;
+      }
+      if (!directPoint && redirectLookups >= 8) continue;
+      if (!directPoint) redirectLookups++;
+      const point = directPoint || await resolveGoogleMapsCoordinates(row.map_link);
       if (!point) continue;
       results[index] = { ...row, latitude: point.latitude, longitude: point.longitude };
       try {
