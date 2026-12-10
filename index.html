@@ -1814,6 +1814,16 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   text-align: center;
   font-size: 12px;
 }
+.recommendation-track.is-empty {
+  overflow: hidden;
+  padding: 2px 0;
+  cursor: default;
+  scroll-snap-type: none;
+}
+.recommendation-track.is-empty > .recommendation-empty {
+  flex: 0 0 100%;
+  max-width: 100%;
+}
 @media (min-width: 761px) and (max-width: 1099px) {
   .recommendation-section { padding: 18px 28px 20px; }
   .recommendation-card { flex-basis: calc((100% - 14px) / 2); }
@@ -4940,25 +4950,66 @@ function startRecommendationAuto(){
     }
   },3000);
 }
+function createRecommendationEmptyState(){
+  const source=document.querySelector('#upcomingAgendaList .upcoming-agenda-empty');
+  if(!source){
+    const fallback=document.createElement('p');
+    fallback.className='recommendation-state';
+    fallback.textContent='Belum ada event rekomendasi. Event baru akan tampil di sini setelah diterbitkan admin.';
+    return fallback;
+  }
+  const empty=source.cloneNode(true);
+  empty.classList.add('recommendation-empty');
+  const title=empty.querySelector('.upcoming-agenda-empty-copy h3');
+  const description=empty.querySelector('.upcoming-agenda-empty-copy p');
+  const link=empty.querySelector('.upcoming-agenda-empty-button');
+  if(title)title.textContent='Belum ada event rekomendasi.';
+  if(description)description.textContent='Saat ini belum ada acara budaya yang dapat direkomendasikan. Event baru akan tampil di sini setelah diterbitkan admin.';
+  if(link){
+    link.href='#jelajah-iven';
+    const label=link.firstChild;
+    if(label&&label.nodeType===Node.TEXT_NODE)label.nodeValue='Jelajahi Semua Event ';
+  }
+  // Give the cloned SVG gradients unique IDs so they do not collide with the agenda illustration.
+  const idMap=new Map();
+  empty.querySelectorAll('[id]').forEach(element=>{
+    const originalId=element.id;
+    const uniqueId='recommendation-'+originalId;
+    idMap.set(originalId,uniqueId);
+    element.id=uniqueId;
+  });
+  empty.querySelectorAll('*').forEach(element=>{
+    Array.from(element.attributes).forEach(attribute=>{
+      const updated=attribute.value.replace(/url\\(#([^)]+)\\)/g,(match,id)=>idMap.has(id)?'url(#'+idMap.get(id)+')':match);
+      if(updated!==attribute.value)element.setAttribute(attribute.name,updated);
+    });
+  });
+  return empty;
+}
 function renderRecommendations(){
   const track=document.getElementById('recommendationTrack');
   if(!track)return;
   if(catalogState.loading){
+    track.classList.remove('is-empty');
     track.replaceChildren();
     const state=document.createElement('p');state.className='recommendation-state';state.textContent='Memuat event rekomendasi…';
     track.appendChild(state);stopRecommendationAuto();return;
   }
   if(catalogState.error){
+    track.classList.remove('is-empty');
     track.replaceChildren();
     const state=document.createElement('p');state.className='recommendation-state';state.textContent='Event rekomendasi belum dapat dimuat. Silakan coba lagi beberapa saat lagi.';
     track.appendChild(state);stopRecommendationAuto();return;
   }
   const events=getRecommendationEvents();
   track.replaceChildren();
+  track.classList.remove('is-empty');
   if(!events.length){
-    const state=document.createElement('p');state.className='recommendation-state';
-    state.textContent='Belum ada acara yang dapat direkomendasikan. Acara akan muncul setelah diterbitkan admin.';
-    track.appendChild(state);stopRecommendationAuto();return;
+    track.classList.add('is-empty');
+    track.appendChild(createRecommendationEmptyState());
+    stopRecommendationAuto();
+    if(recommendationResumeTimer){clearTimeout(recommendationResumeTimer);recommendationResumeTimer=null;}
+    return;
   }
   const fragment=document.createDocumentFragment();
   events.forEach(item=>{
