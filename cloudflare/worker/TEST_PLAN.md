@@ -36,7 +36,7 @@ Do not route the live frontend to the new Worker until D1 migrations, API tests,
 Before deploying the Worker update to staging, apply the new D1 migration from `cloudflare/worker`:
 
 ```bash
-npx wrangler d1 migrations apply eventara-budaya-staging --remote --env staging
+npm run migrate:staging
 npm run deploy:staging
 ```
 
