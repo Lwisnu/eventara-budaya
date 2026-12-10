@@ -1649,7 +1649,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 }
 .recommendation-card {
   position: relative;
-  flex: 0 0 calc((100% - 28px) / 3);
+  flex: 0 0 calc((100% - 42px) / 4);
   display: flex;
   align-items: stretch;
   min-width: 0;
@@ -4764,7 +4764,7 @@ body{background:var(--ivory);color:var(--forest)}
     <span class="recommendation-heading-rule" aria-hidden="true"></span>
   </div>
   <p class="recommendation-subtitle">Pilihan acara budaya yang patut kamu kunjungi.</p>
-  <div class="recommendation-carousel" id="recommendationCarousel" aria-roledescription="carousel" aria-label="Sepuluh event rekomendasi">
+  <div class="recommendation-carousel" id="recommendationCarousel" aria-roledescription="carousel" aria-label="Carousel maksimal 10 event rekomendasi">
     <div class="recommendation-track" id="recommendationTrack" aria-live="off">
       <p class="recommendation-state">Memuat event rekomendasi…</p>
     </div>
@@ -6637,26 +6637,80 @@ function recommendationDateLabel(item){
 }
 let recommendationAutoTimer=null;
 let recommendationResumeTimer=null;
+let recommendationLoopResetTimer=null;
 let recommendationPointerDown=false;
+
+function recommendationOriginalCards(track){
+  return Array.from(track.children).filter(card=>
+    card.classList&&card.classList.contains('recommendation-card')&&
+    !card.classList.contains('recommendation-card-clone')
+  );
+}
+function recommendationVisibleCount(track){
+  const first=track.querySelector('.recommendation-card:not(.recommendation-card-clone)');
+  if(!first)return 1;
+  const styles=getComputedStyle(track);
+  const gap=parseFloat(styles.columnGap||styles.gap||'0')||0;
+  const step=first.getBoundingClientRect().width+gap;
+  if(!step)return 1;
+  return Math.max(1,Math.round((track.clientWidth+gap)/step));
+}
 function stopRecommendationAuto(){
   if(recommendationAutoTimer){clearInterval(recommendationAutoTimer);recommendationAutoTimer=null;}
+  if(recommendationLoopResetTimer){clearTimeout(recommendationLoopResetTimer);recommendationLoopResetTimer=null;}
 }
 function startRecommendationAuto(){
   stopRecommendationAuto();
   const track=document.getElementById('recommendationTrack');
-  if(!track||track.children.length<=3||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!track||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+
+  const originals=recommendationOriginalCards(track);
+  const visibleCount=recommendationVisibleCount(track);
+  if(originals.length<=visibleCount)return;
+
+  const first=originals[0];
+  const styles=getComputedStyle(track);
+  const gap=parseFloat(styles.columnGap||styles.gap||'0')||0;
+  const step=first.getBoundingClientRect().width+gap;
+  if(!step)return;
+  const loopEnd=step*originals.length;
+
+  // If the visitor pauses on the duplicated tail, silently return to the
+  // matching original cards before autoplay resumes.
+  const resetToStart=()=>{
+    const previousBehavior=track.style.scrollBehavior;
+    track.style.scrollBehavior='auto';
+    track.scrollLeft=0;
+    track.style.scrollBehavior=previousBehavior;
+  };
+  if(track.scrollLeft>=loopEnd-8)resetToStart();
+
   recommendationAutoTimer=setInterval(()=>{
     const carousel=document.getElementById('recommendationCarousel');
     if(!carousel||document.hidden||carousel.matches(':hover')||carousel.matches(':focus-within')||recommendationPointerDown)return;
-    const first=track.querySelector('.recommendation-card');
-    if(!first)return;
-    const step=first.getBoundingClientRect().width+parseFloat(getComputedStyle(track).columnGap||getComputedStyle(track).gap||'0');
-    const max=track.scrollWidth-track.clientWidth;
-    if(max<=4)return;
-    if(track.scrollLeft>=max-8){
-      track.scrollTo({left:0,behavior:'smooth'});
-    }else{
-      track.scrollTo({left:Math.min(track.scrollLeft+step,max),behavior:'smooth'});
+
+    const currentOriginals=recommendationOriginalCards(track);
+    if(currentOriginals.length<=recommendationVisibleCount(track))return;
+    const currentFirst=currentOriginals[0];
+    const currentStyles=getComputedStyle(track);
+    const currentGap=parseFloat(currentStyles.columnGap||currentStyles.gap||'0')||0;
+    const currentStep=currentFirst.getBoundingClientRect().width+currentGap;
+    const currentLoopEnd=currentStep*currentOriginals.length;
+    if(!currentStep)return;
+
+    const nextPosition=Math.min(track.scrollLeft+currentStep,currentLoopEnd);
+    track.scrollTo({left:nextPosition,behavior:'smooth'});
+
+    // The first visible cards at the end are exact visual clones of the
+    // original first cards. Resetting after the smooth move is therefore
+    // imperceptible and keeps every automatic movement flowing left.
+    if(nextPosition>=currentLoopEnd-4){
+      if(recommendationLoopResetTimer)clearTimeout(recommendationLoopResetTimer);
+      recommendationLoopResetTimer=setTimeout(()=>{
+        recommendationLoopResetTimer=null;
+        if(document.hidden||carousel.matches(':hover')||carousel.matches(':focus-within')||recommendationPointerDown)return;
+        if(track.scrollLeft>=currentLoopEnd-8)resetToStart();
+      },650);
     }
   },3000);
 }
@@ -6731,7 +6785,29 @@ function renderRecommendations(){
     card.addEventListener('click',()=>openPublicEventDetail(item));
     fragment.appendChild(card);
   });
+  const originalCards=Array.from(fragment.children);
   track.appendChild(fragment);
+
+  // Add a visual copy of the first visible group at the end. These clones
+  // make the carousel wrap forward from the final event back to the first.
+  const visibleCount=recommendationVisibleCount(track);
+  if(originalCards.length>visibleCount){
+    originalCards.slice(0,visibleCount).forEach((originalCard,index)=>{
+      const clone=originalCard.cloneNode(true);
+      clone.classList.add('recommendation-card-clone');
+      clone.setAttribute('aria-hidden','true');
+      clone.tabIndex=-1;
+      clone.addEventListener('click',()=>openPublicEventDetail(events[index]));
+      const cloneImage=clone.querySelector('img');
+      if(cloneImage){
+        cloneImage.addEventListener('error',()=>{
+          if(cloneImage.src!==fallbackEventImage)cloneImage.src=fallbackEventImage;
+        });
+      }
+      track.appendChild(clone);
+    });
+  }
+
   if(recommendationResumeTimer){clearTimeout(recommendationResumeTimer);recommendationResumeTimer=null;}
   startRecommendationAuto();
 }
