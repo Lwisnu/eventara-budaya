@@ -3267,6 +3267,135 @@ body{background:var(--ivory);color:var(--forest)}
 .organizer-field-label em{display:inline!important;line-height:1;font-style:normal;color:#B34B3D;font-weight:800}
 .organizer-schedule-fields>label{align-self:start}
 
+
+/* Stage 3: ticket choice cards and registration details. Existing ticket field IDs are retained. */
+.organizer-step-three{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:20px 26px 22px;
+}
+.organizer-step-three-intro{display:flex;align-items:center;gap:14px;padding:0 1px 3px}
+.organizer-step-three-intro-icon{
+  display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;
+  border:1px solid #E1D4BB;border-radius:12px;background:#F0E7D5;color:#94713A;
+}
+.organizer-step-three-intro-icon svg{display:block;width:26px;height:26px}
+.organizer-step-three-intro>div{min-width:0}
+.organizer-step-three-eyebrow{margin:0 0 5px;color:#94713A;font-size:8px;font-weight:800;letter-spacing:1.7px}
+.organizer-step-three-intro h3{margin:0;color:#0B3028;font:600 25px/1.12 Georgia,'Times New Roman',serif}
+.organizer-step-three-intro>div>p:last-child{margin:5px 0 0;color:#778075;font-size:11px;line-height:1.5}
+.organizer-step-three-card{
+  min-width:0;padding:18px 20px;border:1px solid #E3D8C7;border-radius:12px;
+  background:#FFFCF6;box-shadow:0 3px 10px rgba(49,55,39,.045);
+}
+.organizer-step-three-card-heading{display:flex;align-items:center;gap:11px;margin:0 0 16px}
+.organizer-step-three-card-icon{
+  display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;
+  border:1px solid #E1D4BB;border-radius:8px;background:#F1E8D7;color:#94713A;
+}
+.organizer-step-three-card-icon svg{display:block;width:19px;height:19px}
+.organizer-step-three-card-heading>div{min-width:0}
+.organizer-step-three-card-heading h4{margin:0;color:#0B3028;font:600 19px/1.15 Georgia,'Times New Roman',serif}
+.organizer-step-three-card-heading p{margin:4px 0 0;color:#788075;font-size:10px;line-height:1.45}
+.organizer-ticket-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.organizer-ticket-choice{
+  position:relative;display:flex;align-items:flex-start;gap:12px;min-width:0;min-height:104px;
+  padding:16px;border:1px solid #D8CBB3;border-radius:10px;background:#F9F6EE;color:#294338;
+  text-align:left;cursor:pointer;transition:border-color .16s ease,background .16s ease,box-shadow .16s ease;
+}
+.organizer-ticket-choice:hover{border-color:#B58D4B;background:#F5F0E5}
+.organizer-ticket-choice.is-selected{
+  border:1.5px solid #0B3028;background:#EAF0E6;
+  box-shadow:0 0 0 2px rgba(11,48,40,.07),inset 0 0 0 1px rgba(216,182,111,.48);
+}
+.organizer-ticket-choice:focus-visible{outline:3px solid rgba(216,182,111,.55);outline-offset:2px}
+.organizer-ticket-choice-icon{
+  display:grid;place-items:center;flex:0 0 39px;width:39px;height:39px;
+  border:1px solid #E3D6BF;border-radius:9px;background:#F0E7D5;color:#94713A;
+}
+.organizer-ticket-choice-icon svg{display:block;width:21px;height:21px}
+.organizer-ticket-choice.is-selected .organizer-ticket-choice-icon{border-color:#C6D3C9;background:#DCE8DA;color:#0B3028}
+.organizer-ticket-choice-copy{display:flex;flex-direction:column;gap:5px;min-width:0;padding:1px 17px 0 0}
+.organizer-ticket-choice-copy strong{color:#173F35;font-size:14px;line-height:1.3}
+.organizer-ticket-choice-copy small{color:#778075;font-size:10px;font-weight:400;line-height:1.55}
+.organizer-ticket-choice-check{
+  position:absolute;top:12px;right:12px;display:grid;place-items:center;width:19px;height:19px;
+  border:1px solid #D8CBB3;border-radius:50%;background:#FFFCF6;color:transparent;font-size:11px;font-weight:800;
+}
+.organizer-ticket-choice.is-selected .organizer-ticket-choice-check{border-color:#0B3028;background:#0B3028;color:#F5F0E5}
+.organizer-ticket-native-select{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+.organizer-ticket-free-note{
+  display:flex;align-items:flex-start;gap:10px;margin-top:14px;padding:12px 14px;
+  border:1px solid #D5DDCD;border-radius:8px;background:#EAF0E6;color:#315D4C;
+}
+.organizer-ticket-free-note[hidden],.organizer-ticket-price-field[hidden]{display:none!important}
+.organizer-ticket-free-note>span{
+  display:grid;place-items:center;flex:0 0 19px;width:19px;height:19px;border-radius:50%;
+  background:#6E9565;color:#fff;font-size:11px;font-weight:800;
+}
+.organizer-ticket-free-note p{display:flex;flex-direction:column;gap:3px;margin:0}
+.organizer-ticket-free-note strong{color:#315D4C;font-size:11px}
+.organizer-ticket-free-note small{color:#647968;font-size:9px;line-height:1.5}
+.organizer-ticket-price-field{
+  display:flex;flex-direction:column;gap:7px;max-width:520px;margin-top:14px;
+  color:#344C40;font-size:11px;font-weight:700;line-height:1.4;
+}
+.organizer-ticket-price-field>span{display:flex;align-items:center;gap:4px}
+.organizer-ticket-price-field em{color:#B34B3D;font-style:normal}
+.organizer-ticket-price-field input{
+  width:100%;min-height:43px;box-sizing:border-box;padding:10px 12px;
+  border:1px solid #D8CBB3;border-radius:7px;background:#FFFEFB;color:#243B32;
+  font:400 12px/1.45 'DM Sans',sans-serif;outline:none;
+}
+.organizer-ticket-price-field input:focus{border-color:#B58D4B;box-shadow:0 0 0 3px rgba(216,182,111,.18);background:#fff}
+.organizer-ticket-price-field>small{color:#788075;font-size:9px;font-weight:400}
+.organizer-registration-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.organizer-registration-fields>label{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;color:#344C40;font-size:11px;font-weight:700;line-height:1.4}
+.organizer-registration-fields>label>span{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.organizer-registration-fields input,.organizer-registration-fields textarea{
+  display:block;width:100%;min-width:0;min-height:43px;box-sizing:border-box;padding:10px 12px;
+  border:1px solid #D8CBB3;border-radius:7px;background:#FFFEFB;color:#243B32;
+  font:400 12px/1.5 'DM Sans',sans-serif;outline:none;transition:border-color .16s ease,box-shadow .16s ease;
+}
+.organizer-registration-fields textarea{min-height:91px;resize:vertical;line-height:1.6}
+.organizer-registration-fields input::placeholder,.organizer-registration-fields textarea::placeholder{color:#92958B}
+.organizer-registration-fields input:focus,.organizer-registration-fields textarea:focus{border-color:#B58D4B;box-shadow:0 0 0 3px rgba(216,182,111,.18);background:#fff}
+.organizer-registration-fields>label>small{color:#788075;font-size:9px;font-weight:400;line-height:1.5}
+.organizer-ticket-optional{
+  padding:3px 6px;border:1px solid #D8CBB3;border-radius:4px;
+  color:#7C806F;font-size:8px;font-weight:800;letter-spacing:.5px;
+}
+.organizer-step-three-profile-note{
+  display:flex;align-items:flex-start;gap:11px;padding:13px 15px;
+  border:1px solid #D5DDCD;border-left:3px solid #D8B66F;border-radius:0 8px 8px 0;
+  background:#E8EEDF;color:#315448;
+}
+.organizer-step-three-profile-note>span{
+  display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;
+  border:1px solid #C6D3C9;border-radius:8px;background:#F5F0E5;color:#94713A;
+}
+.organizer-step-three-profile-note>span svg{width:17px;height:17px}
+.organizer-step-three-profile-note>div{min-width:0}
+.organizer-step-three-profile-note strong{display:block;margin:0 0 3px;color:#315448;font-size:10px}
+.organizer-step-three-profile-note .organizer-note{margin:0;color:#68796A;font-size:10px;line-height:1.55}
+@media(max-width:900px){
+  .organizer-step-three{padding:16px}
+  .organizer-step-three-card{padding:16px}
+}
+@media(max-width:680px){
+  .organizer-step-three{gap:11px;padding:12px}
+  .organizer-step-three-intro{gap:11px}
+  .organizer-step-three-intro-icon{flex-basis:42px;width:42px;height:42px}
+  .organizer-step-three-intro h3{font-size:22px}
+  .organizer-step-three-intro>div>p:last-child{font-size:10px}
+  .organizer-step-three-card{padding:15px 13px}
+  .organizer-step-three-card-heading{gap:9px;margin-bottom:13px}
+  .organizer-step-three-card-heading h4{font-size:18px}
+  .organizer-ticket-choice-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+  .organizer-ticket-choice{min-height:82px;padding:13px}
+  .organizer-ticket-choice-icon{flex-basis:35px;width:35px;height:35px}
+  .organizer-registration-fields{grid-template-columns:minmax(0,1fr);gap:12px}
+  .organizer-ticket-price-field{max-width:none}
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -4039,13 +4168,82 @@ body{background:var(--ivory);color:var(--forest)}
               </details>
             </section>
           </div>
-          <div class="organizer-step" data-organizer-step="3" hidden>
-            <h3>Tiket dan pendaftaran</h3>
-            <label>Jenis tiket *<select id="eventTicketType"><option>Gratis</option><option>Berbayar</option></select></label>
-            <label id="eventTicketPriceWrap" hidden>Rentang / harga tiket<input id="eventTicketPrice" maxlength="100" placeholder="Contoh: Rp25.000–Rp50.000"></label>
-            <label>Tautan pembelian tiket<input id="eventTicketLink" type="url" placeholder="https://"></label>
-            <label>Syarat pendaftaran (opsional)<textarea id="eventRegistrationInfo" rows="3" maxlength="2000" placeholder="Misalnya pendaftaran daring atau batas usia."></textarea></label>
-            <div class="organizer-note" id="organizerProfileNote"></div>
+          <div class="organizer-step organizer-step-three" data-organizer-step="3" hidden>
+            <header class="organizer-step-three-intro">
+              <span class="organizer-step-three-intro-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 0 4v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4a2 2 0 0 1 0-4V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2Z"/><path d="M13 5v2m0 3v2m0 3v2"/></svg>
+              </span>
+              <div>
+                <p class="organizer-step-three-eyebrow">AKSES PENGUNJUNG</p>
+                <h3>Tiket &amp; Pendaftaran</h3>
+                <p>Atur akses pengunjung untuk mengikuti acara yang kamu selenggarakan.</p>
+              </div>
+            </header>
+
+            <section class="organizer-step-three-card organizer-ticket-card">
+              <div class="organizer-step-three-card-heading">
+                <span class="organizer-step-three-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 0 4v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4a2 2 0 0 1 0-4V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2Z"/><path d="M13 5v2m0 3v2m0 3v2"/></svg>
+                </span>
+                <div><h4>Jenis Tiket</h4><p>Pilih skema akses yang sesuai dengan acara.</p></div>
+              </div>
+              <div class="organizer-ticket-choice-grid" role="group" aria-label="Pilih jenis tiket">
+                <button type="button" class="organizer-ticket-choice is-selected" data-ticket-value="Gratis" aria-pressed="true">
+                  <span class="organizer-ticket-choice-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5V9a3 3 0 0 0 0 6v1.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5V15a3 3 0 0 0 0-6Z"/><path d="M12 8v1m0 3v1m0 3v1"/></svg>
+                  </span>
+                  <span class="organizer-ticket-choice-copy"><strong>Gratis</strong><small>Pengunjung dapat mengikuti acara tanpa membeli tiket.</small></span>
+                  <span class="organizer-ticket-choice-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="organizer-ticket-choice" data-ticket-value="Berbayar" aria-pressed="false">
+                  <span class="organizer-ticket-choice-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3m5 0h2"/></svg>
+                  </span>
+                  <span class="organizer-ticket-choice-copy"><strong>Berbayar</strong><small>Pengunjung perlu membayar tiket untuk mengikuti acara.</small></span>
+                  <span class="organizer-ticket-choice-check" aria-hidden="true">✓</span>
+                </button>
+              </div>
+              <select id="eventTicketType" class="organizer-ticket-native-select" aria-label="Jenis tiket">
+                <option value="Gratis">Gratis</option><option value="Berbayar">Berbayar</option>
+              </select>
+              <div class="organizer-ticket-free-note" id="organizerTicketFreeNote">
+                <span aria-hidden="true">✓</span>
+                <p><strong>Acara tanpa biaya tiket</strong><small>Pengunjung tidak dikenakan biaya untuk masuk atau mengikuti acara.</small></p>
+              </div>
+              <label id="eventTicketPriceWrap" class="organizer-ticket-price-field" hidden>
+                <span>Rentang / harga tiket <em>*</em></span>
+                <input id="eventTicketPrice" maxlength="100" placeholder="Contoh: Rp25.000–Rp50.000">
+                <small>Masukkan harga tiket atau rentang harga yang berlaku.</small>
+              </label>
+            </section>
+
+            <section class="organizer-step-three-card organizer-registration-card">
+              <div class="organizer-step-three-card-heading">
+                <span class="organizer-step-three-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20M8 7h8m-8 4h8"/></svg>
+                </span>
+                <div><h4>Pembelian &amp; Pendaftaran</h4><p>Tambahkan cara memperoleh tiket dan informasi bagi calon peserta.</p></div>
+              </div>
+              <div class="organizer-registration-fields">
+                <label>
+                  <span>Tautan pembelian tiket <small class="organizer-ticket-optional">OPSIONAL</small></span>
+                  <input id="eventTicketLink" type="url" placeholder="https://">
+                  <small>Masukkan tautan resmi pembelian atau reservasi tiket jika tersedia.</small>
+                </label>
+                <label>
+                  <span>Syarat pendaftaran <small class="organizer-ticket-optional">OPSIONAL</small></span>
+                  <textarea id="eventRegistrationInfo" rows="3" maxlength="2000" placeholder="Misalnya pendaftaran daring, batas usia, atau ketentuan peserta."></textarea>
+                  <small>Jelaskan ketentuan yang perlu diketahui pengunjung sebelum mendaftar.</small>
+                </label>
+              </div>
+            </section>
+
+            <aside class="organizer-step-three-profile-note">
+              <span aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
+              </span>
+              <div><strong>Profil Penyelenggara</strong><p class="organizer-note" id="organizerProfileNote"></p></div>
+            </aside>
           </div>
           <div class="organizer-step" data-organizer-step="4" hidden>
             <h3>Pratinjau dan kelengkapan</h3>
@@ -5751,6 +5949,7 @@ function resetOrganizerEventForm(){
   document.getElementById('organizerEventForm').reset();
   document.getElementById('eventFormat').value='Luring';
   document.getElementById('eventTicketType').value='Gratis';
+  renderOrganizerTicketType();
   document.getElementById('eventTicketPriceWrap').hidden=true;
   document.getElementById('eventPosterUrl').value='';
   renderOrganizerLocationMode();
@@ -5780,6 +5979,7 @@ function openOrganizerEventForEdit(item){
   setEventField('eventLatitude',item.latitude);
   setEventField('eventLongitude',item.longitude);
   setEventField('eventTicketType',item.ticketType||'Gratis');
+  renderOrganizerTicketType();
   setEventField('eventTicketPrice',item.ticketPrice);
   setEventField('eventTicketLink',item.ticketLink);
   setEventField('eventRegistrationInfo',item.registrationInfo);
@@ -5877,7 +6077,25 @@ document.getElementById('organizerStepNext').addEventListener('click',()=>{
 document.getElementById('organizerStepPrevious').addEventListener('click',()=>{if(organizerStep>1){organizerStep-=1;renderOrganizerStep();organizerSetMessage('organizerFormMessage','');}});
 document.getElementById('organizerFormBack').addEventListener('click',()=>{renderOrganizerDashboard();organizerShowView('organizerDashboardView');});
 document.getElementById('eventFormat').addEventListener('change',renderOrganizerLocationMode);
-document.getElementById('eventTicketType').addEventListener('change',event=>{document.getElementById('eventTicketPriceWrap').hidden=event.target.value!=='Berbayar';});
+function renderOrganizerTicketType(){
+  const type=document.getElementById('eventTicketType').value;
+  document.querySelectorAll('.organizer-ticket-choice').forEach(card=>{
+    const selected=card.dataset.ticketValue===type;
+    card.classList.toggle('is-selected',selected);
+    card.setAttribute('aria-pressed',String(selected));
+  });
+  const paid=type==='Berbayar';
+  document.getElementById('eventTicketPriceWrap').hidden=!paid;
+  document.getElementById('organizerTicketFreeNote').hidden=paid;
+}
+document.querySelectorAll('.organizer-ticket-choice').forEach(card=>{
+  card.addEventListener('click',()=>{
+    const select=document.getElementById('eventTicketType');
+    select.value=card.dataset.ticketValue;
+    select.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+});
+document.getElementById('eventTicketType').addEventListener('change',renderOrganizerTicketType);
 document.getElementById('eventTitle').addEventListener('input',updateOrganizerPreview);
 document.getElementById('eventCategory').addEventListener('change',updateOrganizerPreview);
 document.getElementById('eventStartDate').addEventListener('change',updateOrganizerPreview);
