@@ -3160,6 +3160,104 @@ body{background:var(--ivory);color:var(--forest)}
   display:none!important;
 }
 
+
+/* Stage 2: schedule, venue and map guidance cards. All original field IDs remain intact. */
+.organizer-step-two{
+  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.9fr);
+  align-items:start;gap:15px;padding:20px 26px 22px;
+}
+.organizer-step-two-card{
+  min-width:0;padding:18px 19px;border:1px solid #E3D8C7;border-radius:12px;
+  background:#FFFCF6;box-shadow:0 3px 10px rgba(49,55,39,.045);
+}
+.organizer-schedule-card{grid-column:1/-1}
+.organizer-location-card{grid-column:1;grid-row:2}
+.organizer-map-card{grid-column:2;grid-row:2;background:#F0F2E8;border-color:#D5DDCD}
+.organizer-step-two-card-heading{display:flex;align-items:center;gap:11px;margin:0 0 17px}
+.organizer-step-two-icon{
+  display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;
+  border:1px solid #E1D4BB;border-radius:8px;background:#F1E8D7;color:#94713A;
+}
+.organizer-step-two-icon svg{display:block;width:19px;height:19px}
+.organizer-step-two-card-heading>div{min-width:0}
+.organizer-step-two-card-heading h3{margin:0;color:#0B3028;font:600 21px/1.13 Georgia,'Times New Roman',serif}
+.organizer-step-two-card-heading p{margin:4px 0 0;color:#788075;font-size:10px;line-height:1.45}
+.organizer-schedule-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px 14px}
+.organizer-schedule-fields>label,.organizer-location-fields>label,.organizer-location-physical-fields>label,
+.organizer-map-link-wrap>label,.organizer-coordinate-fields>label{
+  display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;
+  color:#344C40;font-size:11px;font-weight:700;line-height:1.4;
+}
+.organizer-schedule-fields>label em,.organizer-location-fields>label em{
+  display:inline;color:#B34B3D;font-style:normal;font-weight:800
+}
+.organizer-schedule-format{grid-column:1/-1;max-width:100%}
+.organizer-step-two-card input,.organizer-step-two-card select,.organizer-step-two-card textarea{
+  display:block;width:100%;min-width:0;min-height:42px;box-sizing:border-box;
+  padding:10px 12px;border:1px solid #D8CBB3;border-radius:7px;
+  background:#FFFEFB;color:#243B32;font:400 12px/1.45 'DM Sans',sans-serif;outline:none;
+  transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.organizer-step-two-card textarea{min-height:82px;resize:vertical;line-height:1.6}
+.organizer-step-two-card input::placeholder,.organizer-step-two-card textarea::placeholder{color:#92958B}
+.organizer-step-two-card input:focus,.organizer-step-two-card select:focus,.organizer-step-two-card textarea:focus{
+  border-color:#B58D4B;background:#fff;box-shadow:0 0 0 3px rgba(216,182,111,.18);
+}
+.organizer-step-two-card label small{display:block;color:#7B8276;font-size:9px;font-weight:400;line-height:1.5}
+.organizer-location-fields{display:grid;gap:13px}
+.organizer-location-physical-fields{display:grid;gap:13px}
+.organizer-location-physical-fields[hidden],.organizer-map-link-wrap[hidden],.organizer-online-location-note[hidden]{display:none!important}
+.organizer-format-hint{
+  margin:0;padding:10px 12px;border-left:2px solid #D8B66F;border-radius:0 5px 5px 0;
+  background:#F4EFE4;color:#6D756A;font-size:10px;line-height:1.55;
+}
+.organizer-map-link-wrap>label{gap:7px}
+.organizer-map-link-wrap>label input{margin:0}
+.organizer-coordinate-settings{
+  margin-top:15px;border:1px solid #D8CBB3;border-radius:8px;background:#FFFCF6;overflow:hidden;
+}
+.organizer-coordinate-settings summary{
+  display:flex;align-items:center;gap:9px;min-height:43px;padding:10px 12px;
+  color:#315448;font-size:10px;font-weight:800;cursor:pointer;list-style:none;
+}
+.organizer-coordinate-settings summary::-webkit-details-marker{display:none}
+.organizer-coordinate-summary-icon{
+  display:grid;place-items:center;width:23px;height:23px;border-radius:6px;
+  background:#E5EBDD;color:#94713A;font-size:17px;line-height:1;
+}
+.organizer-coordinate-chevron{margin-left:auto;color:#94713A;font-size:15px;transition:transform .16s ease}
+.organizer-coordinate-settings[open] .organizer-coordinate-chevron{transform:rotate(180deg)}
+.organizer-coordinate-settings>p{
+  margin:0;padding:0 12px 11px;color:#737C70;font-size:9px;line-height:1.55;
+}
+.organizer-coordinate-fields{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+  padding:0 12px 13px;
+}
+.organizer-coordinate-fields>label{font-size:9px}
+.organizer-coordinate-fields input{min-height:38px;padding:8px 9px;font-size:11px}
+.organizer-online-location-note{
+  margin:0;padding:12px;border:1px solid #D5DDCD;border-radius:7px;
+  background:#E5EBDD;color:#3C5948;font-size:10px;line-height:1.65;
+}
+@media(max-width:900px){
+  .organizer-step-two{grid-template-columns:minmax(0,1fr) minmax(245px,.82fr);padding:16px}
+  .organizer-step-two-card{padding:16px}
+  .organizer-schedule-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .organizer-schedule-format{grid-column:1/-1}
+}
+@media(max-width:680px){
+  .organizer-step-two{grid-template-columns:minmax(0,1fr);gap:11px;padding:12px}
+  .organizer-step-two-card{grid-column:1!important;grid-row:auto!important;padding:15px 13px}
+  .organizer-step-two-card-heading{gap:9px;margin-bottom:14px}
+  .organizer-step-two-card-heading h3{font-size:19px}
+  .organizer-step-two-card-heading p{font-size:9px}
+  .organizer-schedule-fields{grid-template-columns:minmax(0,1fr);gap:11px}
+  .organizer-schedule-format{grid-column:auto}
+  .organizer-step-two-card input,.organizer-step-two-card select{min-height:44px}
+  .organizer-coordinate-fields{grid-template-columns:minmax(0,1fr)}
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -3858,15 +3956,79 @@ body{background:var(--ivory);color:var(--forest)}
               </ul>
             </aside>
           </div>
-          <div class="organizer-step" data-organizer-step="2" hidden>
-            <h3>Waktu dan lokasi</h3>
-            <label>Format acara *<select id="eventFormat"><option>Luring</option><option>Daring</option><option>Hibrida</option></select></label>
-            <div class="organizer-two-fields"><label>Tanggal mulai *<input id="eventStartDate" type="date" required></label><label>Tanggal selesai *<input id="eventEndDate" type="date" required></label><label>Jam mulai<input id="eventStartTime" type="time"></label><label>Jam selesai *<input id="eventEndTime" type="time" required></label></div>
-            <label>Nama tempat / platform *<input id="eventVenue" required maxlength="250" placeholder="Nama tempat atau platform daring"></label>
-            <label>Alamat lengkap<textarea id="eventAddress" rows="2" maxlength="500" placeholder="Alamat acara"></textarea></label>
-            <label>Kota / kabupaten *<select id="eventDistrict"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option><option>Luar DIY</option></select></label>
-            <label>Tautan Google Maps<input id="eventMapLink" type="url" placeholder="https://maps.google.com/..."></label>
-            <div class="organizer-two-fields"><label>Latitude (opsional)<input id="eventLatitude" type="number" step="any" placeholder="-7.8014"></label><label>Longitude (opsional)<input id="eventLongitude" type="number" step="any" placeholder="110.3642"></label></div>
+          <div class="organizer-step organizer-step-two" data-organizer-step="2" hidden>
+            <section class="organizer-step-two-card organizer-schedule-card">
+              <div class="organizer-step-two-card-heading">
+                <span class="organizer-step-two-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18"/></svg></span>
+                <div><h3>Jadwal Acara</h3><p>Atur format, tanggal, dan waktu pelaksanaan.</p></div>
+              </div>
+              <div class="organizer-schedule-fields">
+                <label class="organizer-schedule-format">Format acara <em>*</em>
+                  <select id="eventFormat"><option>Luring</option><option>Daring</option><option>Hibrida</option></select>
+                  <small>Pilih apakah acara berlangsung di lokasi fisik, daring, atau keduanya.</small>
+                </label>
+                <label>Tanggal mulai <em>*</em>
+                  <input id="eventStartDate" type="date" required>
+                </label>
+                <label>Tanggal selesai <em>*</em>
+                  <input id="eventEndDate" type="date" required>
+                </label>
+                <label>Jam mulai
+                  <input id="eventStartTime" type="time">
+                </label>
+                <label>Jam selesai <em>*</em>
+                  <input id="eventEndTime" type="time" required>
+                </label>
+              </div>
+            </section>
+
+            <section class="organizer-step-two-card organizer-location-card">
+              <div class="organizer-step-two-card-heading">
+                <span class="organizer-step-two-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+                <div><h3>Lokasi Acara</h3><p>Informasi tempat atau platform penyelenggaraan.</p></div>
+              </div>
+              <div class="organizer-location-fields">
+                <label><span id="eventVenueLabel">Nama tempat</span> <em>*</em>
+                  <input id="eventVenue" required maxlength="250" placeholder="Contoh: Taman Budaya Yogyakarta">
+                  <small id="eventVenueHelp">Masukkan nama tempat pelaksanaan acara.</small>
+                </label>
+                <div id="eventPhysicalLocationFields" class="organizer-location-physical-fields">
+                  <label>Alamat lengkap
+                    <textarea id="eventAddress" rows="3" maxlength="500" placeholder="Nama jalan, nomor, kelurahan, atau patokan lokasi"></textarea>
+                  </label>
+                  <label>Kota / kabupaten
+                    <select id="eventDistrict"><option>Kota Yogyakarta</option><option>Sleman</option><option>Bantul</option><option>Kulon Progo</option><option>Gunungkidul</option><option>Luar DIY</option></select>
+                  </label>
+                </div>
+                <p class="organizer-format-hint" id="eventFormatHint" role="note">Untuk acara luring, lengkapi nama tempat dan wilayah pelaksanaan.</p>
+              </div>
+            </section>
+
+            <section class="organizer-step-two-card organizer-map-card">
+              <div class="organizer-step-two-card-heading">
+                <span class="organizer-step-two-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z"/><path d="M9 3v15m6-12v15"/></svg></span>
+                <div><h3>Petunjuk Lokasi</h3><p>Bantu pengunjung menemukan lokasi acara.</p></div>
+              </div>
+              <div id="eventMapLinkWrap" class="organizer-map-link-wrap">
+                <label>Tautan Google Maps
+                  <input id="eventMapLink" type="url" placeholder="https://maps.google.com/...">
+                  <small>Tempel tautan lokasi dari Google Maps jika tersedia.</small>
+                </label>
+              </div>
+              <p id="eventOnlineLocationNote" class="organizer-online-location-note" hidden>Acara daring tidak memerlukan alamat atau koordinat fisik. Cantumkan tautan ruang virtual pada bagian Tautan Informasi di Tahap 1.</p>
+              <details id="eventCoordinateSettings" class="organizer-coordinate-settings">
+                <summary><span class="organizer-coordinate-summary-icon" aria-hidden="true">⌖</span>Pengaturan koordinat (opsional)<span class="organizer-coordinate-chevron" aria-hidden="true">⌄</span></summary>
+                <p>Koordinat membantu Eventara menentukan posisi acara secara lebih akurat pada peta.</p>
+                <div class="organizer-coordinate-fields">
+                  <label>Latitude (opsional)
+                    <input id="eventLatitude" type="number" step="any" placeholder="-7.8014">
+                  </label>
+                  <label>Longitude (opsional)
+                    <input id="eventLongitude" type="number" step="any" placeholder="110.3642">
+                  </label>
+                </div>
+              </details>
+            </section>
           </div>
           <div class="organizer-step" data-organizer-step="3" hidden>
             <h3>Tiket dan pendaftaran</h3>
@@ -5582,6 +5744,7 @@ function resetOrganizerEventForm(){
   document.getElementById('eventTicketType').value='Gratis';
   document.getElementById('eventTicketPriceWrap').hidden=true;
   document.getElementById('eventPosterUrl').value='';
+  renderOrganizerLocationMode();
   organizerStep=1;renderOrganizerStep();updateOrganizerPreview();organizerSetMessage('organizerFormMessage','');
 }
 function setEventField(id,value){
@@ -5612,6 +5775,7 @@ function openOrganizerEventForEdit(item){
   setEventField('eventTicketLink',item.ticketLink);
   setEventField('eventRegistrationInfo',item.registrationInfo);
   setEventField('eventPosterUrl',existingPosterUrl);
+  renderOrganizerLocationMode();
   document.getElementById('eventTicketPriceWrap').hidden=document.getElementById('eventTicketType').value!=='Berbayar';
   document.getElementById('eventConsent').checked=true;
   document.getElementById('organizerProfileNote').textContent='Perbaiki pengajuan acara ini sesuai catatan admin. Setelah dikirim ulang, status kembali menjadi menunggu verifikasi.';
@@ -5635,6 +5799,38 @@ function renderOrganizerStep(){
   document.getElementById('organizerStepPrevious').hidden=organizerStep===1;
   document.getElementById('organizerStepNext').hidden=organizerStep===4;
   document.getElementById('organizerSubmit').hidden=organizerStep!==4;
+}
+function renderOrganizerLocationMode(){
+  const mode=document.getElementById('eventFormat').value;
+  const online=mode==='Daring';
+  const venueLabel=document.getElementById('eventVenueLabel');
+  const venueInput=document.getElementById('eventVenue');
+  const venueHelp=document.getElementById('eventVenueHelp');
+  const physical=document.getElementById('eventPhysicalLocationFields');
+  const mapWrap=document.getElementById('eventMapLinkWrap');
+  const coords=document.getElementById('eventCoordinateSettings');
+  const onlineNote=document.getElementById('eventOnlineLocationNote');
+  const hint=document.getElementById('eventFormatHint');
+  if(mode==='Daring'){
+    venueLabel.textContent='Nama platform';
+    venueInput.placeholder='Contoh: Zoom, Google Meet, YouTube Live';
+    venueHelp.textContent='Masukkan nama platform tempat acara diselenggarakan.';
+    hint.textContent='Untuk tautan ruang virtual, gunakan bagian Tautan Informasi / Pengumuman Resmi pada Tahap 1.';
+  }else if(mode==='Hibrida'){
+    venueLabel.textContent='Nama tempat / platform utama';
+    venueInput.placeholder='Nama tempat atau platform acara';
+    venueHelp.textContent='Masukkan tempat fisik atau platform utama yang digunakan.';
+    hint.textContent='Acara hibrida memadukan kegiatan langsung dan daring. Lengkapi lokasi fisik serta platform utamanya.';
+  }else{
+    venueLabel.textContent='Nama tempat';
+    venueInput.placeholder='Contoh: Taman Budaya Yogyakarta';
+    venueHelp.textContent='Masukkan nama tempat pelaksanaan acara.';
+    hint.textContent='Lengkapi nama tempat dan wilayah pelaksanaan agar pengunjung mudah menemukan lokasi acara.';
+  }
+  physical.hidden=online;
+  mapWrap.hidden=online;
+  coords.hidden=online;
+  onlineNote.hidden=!online;
 }
 function validateOrganizerStep(){
   const panel=document.querySelector('.organizer-step[data-organizer-step="'+organizerStep+'"]');
@@ -5671,6 +5867,7 @@ document.getElementById('organizerStepNext').addEventListener('click',()=>{
 });
 document.getElementById('organizerStepPrevious').addEventListener('click',()=>{if(organizerStep>1){organizerStep-=1;renderOrganizerStep();organizerSetMessage('organizerFormMessage','');}});
 document.getElementById('organizerFormBack').addEventListener('click',()=>{renderOrganizerDashboard();organizerShowView('organizerDashboardView');});
+document.getElementById('eventFormat').addEventListener('change',renderOrganizerLocationMode);
 document.getElementById('eventTicketType').addEventListener('change',event=>{document.getElementById('eventTicketPriceWrap').hidden=event.target.value!=='Berbayar';});
 document.getElementById('eventTitle').addEventListener('input',updateOrganizerPreview);
 document.getElementById('eventCategory').addEventListener('change',updateOrganizerPreview);
