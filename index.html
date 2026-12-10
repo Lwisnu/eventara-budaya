@@ -5726,7 +5726,7 @@ function createAgendaIllustratedEmptyState(idPrefix='agenda'){
     });
     empty.querySelectorAll('*').forEach(element=>{
       Array.from(element.attributes).forEach(attribute=>{
-        const updated=attribute.value.replace(/url\\(#([^)]+)\\)/g,(match,id)=>idMap.has(id)?'url(#'+idMap.get(id)+')':match);
+        const updated=attribute.value.replace(/url\(#([^)]+)\)/g,(match,id)=>idMap.has(id)?'url(#'+idMap.get(id)+')':match);
         if(updated!==attribute.value)element.setAttribute(attribute.name,updated);
       });
     });
