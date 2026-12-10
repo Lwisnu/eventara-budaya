@@ -5121,15 +5121,50 @@ let goRecommendationEvents=[];
 let goRecommendationLoading=false;
 let goRecommendationError='';
 let nearbySearchLocation=null;
+function getCatalogEventCoordinates(item){
+  if(!item)return null;
+  const isValid=(latitude,longitude)=>
+    Number.isFinite(latitude)&&Number.isFinite(longitude)&&
+    latitude>=-90&&latitude<=90&&longitude>=-180&&longitude<=180;
+
+  const directLatitude=Number(item.latitude);
+  const directLongitude=Number(item.longitude);
+  if(item.latitude!==null&&item.latitude!==undefined&&String(item.latitude).trim()!==''&&
+     item.longitude!==null&&item.longitude!==undefined&&String(item.longitude).trim()!==''&&
+     isValid(directLatitude,directLongitude)){
+    return {latitude:directLatitude,longitude:directLongitude};
+  }
+
+  // Google Maps URLs that include coordinates can be used when the optional
+  // latitude/longitude fields were not filled in by the event organizer.
+  // Short links (maps.app.goo.gl) do not expose their destination coordinates
+  // in the URL and need server-side redirect resolution to support them.
+  let mapLink=String(item.mapLink||'').trim();
+  if(!mapLink)return null;
+  try{mapLink=decodeURIComponent(mapLink);}catch(_error){}
+  const patterns=[
+    /@(-?\d{1,2}(?:\.\d+)?),\s*(-?\d{1,3}(?:\.\d+)?)/i,
+    /[?&](?:q|query|ll|center|destination|origin)=(-?\d{1,2}(?:\.\d+)?)[,+\s]+(-?\d{1,3}(?:\.\d+)?)/i,
+    /!3d(-?\d{1,2}(?:\.\d+)?)!4d(-?\d{1,3}(?:\.\d+)?)/i,
+    /\/(?:place|search)\/(-?\d{1,2}(?:\.\d+)?)[,+](-?\d{1,3}(?:\.\d+)?)/i
+  ];
+  for(const pattern of patterns){
+    const match=mapLink.match(pattern);
+    if(!match)continue;
+    const latitude=Number(match[1]),longitude=Number(match[2]);
+    if(isValid(latitude,longitude))return {latitude,longitude};
+  }
+  return null;
+}
 function getCatalogEventDistanceKm(item){
-  if(!nearbySearchLocation||!item||item.latitude===null||item.latitude===undefined||item.latitude===''||item.longitude===null||item.longitude===undefined||item.longitude==='')return null;
-  const latitude=Number(item.latitude),longitude=Number(item.longitude);
-  if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||latitude < -90||latitude > 90||longitude < -180||longitude > 180)return null;
+  if(!nearbySearchLocation)return null;
+  const coordinates=getCatalogEventCoordinates(item);
+  if(!coordinates)return null;
   const toRadians=value=>value*Math.PI/180;
   const earthRadiusKm=6371;
-  const dLat=toRadians(latitude-nearbySearchLocation.latitude);
-  const dLng=toRadians(longitude-nearbySearchLocation.longitude);
-  const lat1=toRadians(nearbySearchLocation.latitude),lat2=toRadians(latitude);
+  const dLat=toRadians(coordinates.latitude-nearbySearchLocation.latitude);
+  const dLng=toRadians(coordinates.longitude-nearbySearchLocation.longitude);
+  const lat1=toRadians(nearbySearchLocation.latitude),lat2=toRadians(coordinates.latitude);
   const a=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLng/2)**2;
   return 2*earthRadiusKm*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
 }
