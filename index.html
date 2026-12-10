@@ -4954,7 +4954,26 @@ document.querySelectorAll('.category-item').forEach(button=>button.addEventListe
 const nearbyStatusToast=document.getElementById('nearbyStatus');
 let nearbyToastTimer=null;
 function hideNearbyToast(){
-  if(nearbyTodocument.getElementById('nearbyButton').addEventListener('click',function(){
+  if(nearbyToastTimer){clearTimeout(nearbyToastTimer);nearbyToastTimer=null;}
+  if(nearbyStatusToast){
+    nearbyStatusToast.hidden=true;
+    nearbyStatusToast.textContent='';
+  }
+}
+function showNearbyToast(message,duration=3200){
+  if(!nearbyStatusToast)return;
+  if(nearbyToastTimer)clearTimeout(nearbyToastTimer);
+  nearbyStatusToast.textContent=message;
+  nearbyStatusToast.hidden=false;
+  nearbyToastTimer=setTimeout(()=>{
+    nearbyStatusToast.hidden=true;
+    nearbyToastTimer=null;
+  },duration);
+}
+if(nearbyStatusToast)document.body.appendChild(nearbyStatusToast);
+hideNearbyToast();
+
+document.getElementById('nearbyButton').addEventListener('click',function(){
   const button=this;
   const label=button.querySelector('span');
   hideNearbyToast();
@@ -5032,23 +5051,6 @@ function hideNearbyToast(){
         return;
       }
       label.textContent='Mencoba GPS…';
-      navigator.geolocation.getCurrentPosition(
-        finishWithLocation,
-        finishWithError,
-        {enableHighAccuracy:true,timeout:20000,maximumAge:0}
-      );
-    },
-    {enableHighAccuracy:false,timeout:30000,maximumAge:600000}
-  );
-});-accuracy GPS fix. If unavailable, make one GPS-accuracy retry.
-  navigator.geolocation.getCurrentPosition(
-    finishWithLocation,
-    error=>{
-      if(error.code===error.PERMISSION_DENIED){
-        finishWithError(error);
-        return;
-      }
-      status.textContent='Lokasi jaringan belum tersedia. Mencoba GPS perangkat…';
       navigator.geolocation.getCurrentPosition(
         finishWithLocation,
         finishWithError,
