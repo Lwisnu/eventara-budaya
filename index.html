@@ -2103,6 +2103,12 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   text-align: center;
   font-size: 12px;
 }
+.iven-explore-grid > .iven-explore-empty {
+  grid-column: 1 / -1;
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: 100%;
+}
 @media (min-width: 761px) and (max-width: 1099px) {
   .iven-explore-section { padding: 22px 28px 20px; }
   .iven-explore-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -4684,11 +4690,24 @@ function renderIvenExplore(){
   const events=getIvenExploreEvents();
   if(!events.length){
     ivenExplorePage=1;
-    const state=document.createElement('p');state.className='iven-explore-state';
-    state.textContent=nearbySearchLocation
-      ?'Belum ada acara terbit dengan titik lokasi yang dapat dihitung. Penyelenggara perlu menambahkan tautan Google Maps yang valid.'
-      :'Belum ada acara yang diterbitkan. Acara akan muncul di sini setelah disetujui admin.';
-    grid.appendChild(state);return;
+    const empty=createRecommendationEmptyState();
+    empty.classList.remove('recommendation-empty');
+    empty.classList.add('iven-explore-empty');
+    const title=empty.querySelector('.upcoming-agenda-empty-copy h3');
+    const description=empty.querySelector('.upcoming-agenda-empty-copy p');
+    const link=empty.querySelector('.upcoming-agenda-empty-button');
+    if(title)title.textContent=nearbySearchLocation
+      ?'Belum ada event terdekat yang tersedia.'
+      :'Belum ada event yang tersedia.';
+    if(description)description.textContent=nearbySearchLocation
+      ?'Belum ada acara terbit dengan titik lokasi yang dapat dihitung. Coba lagi nanti atau jelajahi agenda budaya lainnya.'
+      :'Saat ini belum ada acara budaya yang diterbitkan. Event akan muncul di sini setelah disetujui admin.';
+    if(link){
+      link.href='#upcomingAgendaList';
+      const label=link.firstChild;
+      if(label&&label.nodeType===Node.TEXT_NODE)label.nodeValue='Lihat Agenda Terdekat ';
+    }
+    grid.appendChild(empty);return;
   }
   const totalPages=Math.ceil(events.length/IVEN_EXPLORE_PAGE_SIZE);
   ivenExplorePage=Math.min(Math.max(1,ivenExplorePage),totalPages);
