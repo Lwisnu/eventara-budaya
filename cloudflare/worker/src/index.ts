@@ -49,6 +49,32 @@ const now = () => new Date().toISOString();
 const jakartaToday = () => new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit",
 }).format(new Date());
+type GoPackageSettings = {
+  enabled: boolean;
+  maxActivePromotions: number;
+  maxDurationDays: number;
+};
+
+const DEFAULT_GO_PACKAGE_SETTINGS: GoPackageSettings = {
+  enabled: true,
+  maxActivePromotions: 10,
+  maxDurationDays: 0,
+};
+
+async function getGoPackageSettings(env: Env): Promise<GoPackageSettings> {
+  const row = await env.DB.prepare(
+    "SELECT enabled, max_active_promotions, max_duration_days FROM go_package_settings WHERE id = 1"
+  ).first<Record<string, unknown>>();
+  if (!row) return { ...DEFAULT_GO_PACKAGE_SETTINGS };
+  const maxActive = Number(row.max_active_promotions);
+  const maxDuration = Number(row.max_duration_days);
+  return {
+    enabled: Number(row.enabled) !== 0,
+    maxActivePromotions: Number.isInteger(maxActive) ? Math.min(10, Math.max(1, maxActive)) : 10,
+    maxDurationDays: Number.isInteger(maxDuration) ? Math.min(3650, Math.max(0, maxDuration)) : 0,
+  };
+}
+
 const normalizeEmail = (value: string) => value.trim().toLowerCase();
 const parseJson = <T,>(value: string | null | undefined, fallback: T): T => {
   try { return value ? JSON.parse(value) as T : fallback; } catch { return fallback; }
@@ -653,6 +679,8 @@ async function route(request: Request, env: Env): Promise<Response> {
   }
 
   if (method === "GET" && path === "/api/public/promotions/go") {
+    const settings = await getGoPackageSettings(env);
+    if (!settings.enabled) return response({ events: [] });
     const timestamp = now();
     const today = jakartaToday();
     const result = await env.DB.prepare(
@@ -660,8 +688,8 @@ async function route(request: Request, env: Env): Promise<Response> {
        INNER JOIN events e ON e.id = g.event_id
        WHERE g.enabled = 1 AND g.starts_at <= ? AND g.ends_at > ?
          AND e.status = 'published' AND (e.end_date = '' OR e.end_date >= ?)
-       ORDER BY g.position ASC, g.updated_at DESC LIMIT 10`
-    ).bind(timestamp, timestamp, today).all<EventRow>();
+       ORDER BY g.position ASC, g.updated_at DESC LIMIT ?`
+    ).bind(timestamp, timestamp, today, settings.maxActivePromotions).all<EventRow>();
     return response({ events: await Promise.all((result.results || []).map(row => toEvent(row, url.origin, env))) });
   }
 
@@ -1061,18 +1089,53 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (!user) return failure("Autentikasi diperlukan.", 401);
     const denied = await requireRole(user, env, "superadmin");
     if (denied) return denied;
-    const [eventRows, promotionRows] = await Promise.all([
+    const [eventRows, promotionRows, settings] = await Promise.all([
       allEvents(env),
-      env.DB.prepare("SELECT event_id, starts_at, ends_at, enabled, position, created_at, updated_at FROM go_promotions ORDER BY updated_at DESC").all<Record<string, unknown>>(),
+      env.DB.prepare("SELECT event_id, starts_at, ends_at, enabled, position, created_at, updated_at FROM go_promotions ORDER BY position ASC, updated_at DESC").all<Record<string, unknown>>(),
+      getGoPackageSettings(env),
     ]);
     const events = await Promise.all(eventRows.filter(row => row.status === "published").map(row => toEvent(row, url.origin, env)));
     const promotions = (promotionRows.results || []).map(row => ({
-      eventId: String(row.event_id || ""), startsAt: String(row.starts_at || ""),
-      endsAt: String(row.ends_at || ""), enabled: Boolean(row.enabled),
-      position: Number(row.position || 0), createdAt: String(row.created_at || ""),
+      eventId: String(row.event_id || ""),
+      startsAt: String(row.starts_at || ""),
+      endsAt: String(row.ends_at || ""),
+      enabled: Boolean(row.enabled),
+      position: Number(row.position || 0),
+      createdAt: String(row.created_at || ""),
       updatedAt: String(row.updated_at || ""),
     }));
-    return response({ events, promotions });
+    return response({ events, promotions, settings });
+  }
+
+  if (method === "POST" && path === "/api/admin/promotions/go/settings") {
+    if (!user) return failure("Autentikasi diperlukan.", 401);
+    const denied = await requireRole(user, env, "superadmin");
+    if (denied) return denied;
+    const body = await readBody(request);
+    if (typeof body.enabled !== "boolean") return failure("Status Paket Go wajib ditentukan.", 400);
+    const maxActivePromotions = Number(body.maxActivePromotions);
+    const maxDurationDays = Number(body.maxDurationDays);
+    if (!Number.isInteger(maxActivePromotions) || maxActivePromotions < 1 || maxActivePromotions > 10) {
+      return failure("Jumlah slot aktif Paket Go harus antara 1 dan 10.", 400);
+    }
+    if (!Number.isInteger(maxDurationDays) || maxDurationDays < 0 || maxDurationDays > 3650) {
+      return failure("Batas masa tayang harus antara 0 dan 3.650 hari. Isi 0 untuk tanpa batas tambahan.", 400);
+    }
+    const timestamp = now();
+    await env.DB.prepare(
+      `INSERT INTO go_package_settings
+        (id, enabled, max_active_promotions, max_duration_days, updated_at, updated_by)
+       VALUES (1, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET
+         enabled = excluded.enabled,
+         max_active_promotions = excluded.max_active_promotions,
+         max_duration_days = excluded.max_duration_days,
+         updated_at = excluded.updated_at,
+         updated_by = excluded.updated_by`
+    ).bind(body.enabled ? 1 : 0, maxActivePromotions, maxDurationDays, timestamp, user.email).run();
+    const settings = await getGoPackageSettings(env);
+    await audit(env, user, "go_package_settings_updated", "go_package", JSON.stringify(settings));
+    return response({ settings });
   }
 
   const goMatch = path.match(/^\/api\/admin\/events\/([^/]+)\/go$/);
@@ -1092,22 +1155,55 @@ async function route(request: Request, env: Env): Promise<Response> {
       await audit(env, user, "go_promotion_disabled", existing.id, existing.title);
       return response({ eventId: existing.id, enabled: false });
     }
+
+    const settings = await getGoPackageSettings(env);
+    if (!settings.enabled) return failure("Paket Go sedang dinonaktifkan oleh Superadmin.", 409);
     if (existing.status !== "published") return failure("Hanya acara yang sudah diterbitkan dapat dipromosikan.", 409);
+
     const startsAtTime = Date.parse(textValue(body.startsAt, 64));
     const endsAtTime = Date.parse(textValue(body.endsAt, 64));
     if (!Number.isFinite(startsAtTime) || !Number.isFinite(endsAtTime) || endsAtTime <= startsAtTime) {
       return failure("Masa promosi Go harus memiliki tanggal mulai dan akhir yang valid.", 400);
     }
+    if (settings.maxDurationDays > 0 && endsAtTime - startsAtTime > settings.maxDurationDays * 86400000) {
+      return failure("Masa tayang Paket Go melebihi batas " + settings.maxDurationDays + " hari yang ditetapkan Superadmin.", 400);
+    }
+
+    const positionValue = body.position === undefined || body.position === null || body.position === ""
+      ? null
+      : Number(body.position);
+    if (positionValue !== null && (!Number.isInteger(positionValue) || positionValue < 0 || positionValue > 99)) {
+      return failure("Prioritas Paket Go harus berupa angka bulat antara 0 dan 99.", 400);
+    }
+    const previous = await env.DB.prepare("SELECT position FROM go_promotions WHERE event_id = ?")
+      .bind(existing.id).first<{ position: number }>();
+    const position = positionValue === null ? Number(previous?.position || 0) : positionValue;
+
     const startsAt = new Date(startsAtTime).toISOString();
     const endsAt = new Date(endsAtTime).toISOString();
+    const overlappingPromotions = await env.DB.prepare(
+      `SELECT COUNT(*) AS total
+       FROM go_promotions g
+       INNER JOIN events e ON e.id = g.event_id
+       WHERE g.event_id != ?
+         AND g.enabled = 1
+         AND g.starts_at < ?
+         AND g.ends_at > ?
+         AND e.status = 'published'
+         AND (e.end_date = '' OR e.end_date >= ?)`
+    ).bind(existing.id, endsAt, startsAt, jakartaToday()).first<{ total: number }>();
+    if (Number(overlappingPromotions?.total || 0) >= settings.maxActivePromotions) {
+      return failure("Slot Paket Go penuh. Maksimal " + settings.maxActivePromotions + " promosi dapat berjalan bersamaan pada periode tersebut.", 409);
+    }
+
     await env.DB.prepare(
       `INSERT INTO go_promotions (event_id, starts_at, ends_at, enabled, position, created_at, updated_at, created_by)
-       VALUES (?, ?, ?, 1, 0, ?, ?, ?)
+       VALUES (?, ?, ?, 1, ?, ?, ?, ?)
        ON CONFLICT(event_id) DO UPDATE SET starts_at = excluded.starts_at, ends_at = excluded.ends_at,
-       enabled = 1, updated_at = excluded.updated_at, created_by = excluded.created_by`
-    ).bind(existing.id, startsAt, endsAt, timestamp, timestamp, user.email).run();
-    await audit(env, user, "go_promotion_enabled", existing.id, existing.title + " | " + startsAt + " - " + endsAt);
-    return response({ eventId: existing.id, enabled: true, startsAt, endsAt });
+       enabled = 1, position = excluded.position, updated_at = excluded.updated_at, created_by = excluded.created_by`
+    ).bind(existing.id, startsAt, endsAt, position, timestamp, timestamp, user.email).run();
+    await audit(env, user, "go_promotion_enabled", existing.id, existing.title + " | " + startsAt + " - " + endsAt + " | Prioritas " + position);
+    return response({ eventId: existing.id, enabled: true, startsAt, endsAt, position });
   }
 
   const archiveMatch = path.match(/^\/api\/admin\/events\/([^/]+)\/archive$/);
