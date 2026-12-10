@@ -5618,6 +5618,65 @@ function createRecommendationEmptyState(){
   return empty;
 }
 
+function renderRecommendations(){
+  const track=document.getElementById('recommendationTrack');
+  if(!track)return;
+  if(catalogState.loading){
+    track.classList.remove('is-empty');
+    track.replaceChildren();
+    const state=document.createElement('p');state.className='recommendation-state';state.textContent='Memuat event rekomendasi…';
+    track.appendChild(state);stopRecommendationAuto();return;
+  }
+  if(catalogState.error){
+    track.classList.remove('is-empty');
+    track.replaceChildren();
+    const state=document.createElement('p');state.className='recommendation-state';state.textContent='Event rekomendasi belum dapat dimuat. Silakan coba lagi beberapa saat lagi.';
+    track.appendChild(state);stopRecommendationAuto();return;
+  }
+  const events=getRecommendationEvents();
+  track.replaceChildren();
+  track.classList.remove('is-empty');
+  if(!events.length){
+    track.classList.add('is-empty');
+    track.appendChild(createRecommendationEmptyState());
+    stopRecommendationAuto();
+    if(recommendationResumeTimer){clearTimeout(recommendationResumeTimer);recommendationResumeTimer=null;}
+    return;
+  }
+  const fragment=document.createDocumentFragment();
+  events.forEach(item=>{
+    const card=document.createElement('button');
+    card.type='button';card.className='recommendation-card';
+    card.setAttribute('aria-label','Lihat detail '+String(item.title||'acara budaya'));
+    const imageWrap=document.createElement('span');imageWrap.className='recommendation-card-image';
+    const image=document.createElement('img');image.loading='lazy';
+    image.alt='Poster '+String(item.title||'acara budaya');
+    image.src=item.posterUrl||item.posterPath||fallbackEventImage;
+    image.onerror=()=>{if(image.src!==fallbackEventImage)image.src=fallbackEventImage;};
+    const badge=document.createElement('span');badge.className='recommendation-badge';
+    badge.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 2.8 6 6.6 1-4.8 4.7 1.1 6.6-5.7-3.1-5.8 3.1 1.1-6.6L2.5 9l6.6-1L12 2Z"/></svg> Eventara Pilihan';
+    imageWrap.append(image,badge);
+    const copy=document.createElement('span');copy.className='recommendation-card-copy';
+    const title=document.createElement('span');title.className='recommendation-card-copy-title';
+    title.textContent=item.title||'Tanpa nama';
+    const date=document.createElement('span');date.className='recommendation-card-meta';
+    date.innerHTML=eventIcon('calendar');
+    const dateText=document.createElement('span');dateText.textContent=recommendationDateLabel(item);
+    date.appendChild(dateText);
+    const location=document.createElement('span');location.className='recommendation-card-meta';
+    location.innerHTML=eventIcon('pin');
+    const locationText=document.createElement('span');locationText.textContent=catalogLocationLabel(item);
+    location.appendChild(locationText);
+    const cta=document.createElement('span');cta.className='recommendation-card-cta';cta.textContent='Lihat Detail →';
+    copy.append(title,date,location,cta);
+    card.append(imageWrap,copy);
+    card.addEventListener('click',()=>openPublicEventDetail(item));
+    fragment.appendChild(card);
+  });
+  track.appendChild(fragment);
+  if(recommendationResumeTimer){clearTimeout(recommendationResumeTimer);recommendationResumeTimer=null;}
+  startRecommendationAuto();
+}
 function getUpcomingAgendaEvents(){
   if(!Array.isArray(catalogState.events))return [];
   const now=new Date();
