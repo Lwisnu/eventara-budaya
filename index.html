@@ -4413,6 +4413,33 @@ detailDialog.addEventListener('click',event=>{if(event.target===detailDialog)clo
 
 /* Public catalogue: fetch approved events from the Cloudflare Worker API. */
 const catalogState={events:[],loading:false,error:''};
+let nearbySearchLocation=null;
+function getCatalogEventDistanceKm(item){
+  if(!nearbySearchLocation||!item)return null;
+  const latitude=Number(item.latitude),longitude=Number(item.longitude);
+  if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||latitude < -90||latitude > 90||longitude < -180||longitude > 180)return null;
+  const toRadians=value=>value*Math.PI/180;
+  const earthRadiusKm=6371;
+  const dLat=toRadians(latitude-nearbySearchLocation.latitude);
+  const dLng=toRadians(longitude-nearbySearchLocation.longitude);
+  const lat1=toRadians(nearbySearchLocation.latitude),lat2=toRadians(latitude);
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLng/2)**2;
+  return 2*earthRadiusKm*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function formatCatalogDistance(distanceKm){
+  if(!Number.isFinite(distanceKm))return '';
+  if(distanceKm<1)return Math.max(10,Math.round(distanceKm*1000))+' m';
+  return distanceKm.toFixed(distanceKm<10?1:0)+' km';
+}
+function catalogLocationLabel(item){
+  const place=catalogLocation(item)||'Lokasi menyusul';
+  const distance=getCatalogEventDistanceKm(item);
+  return nearbySearchLocation&&distance!==null?place+' · '+formatCatalogDistance(distance):place;
+}
+function sortCatalogEventsByDistance(events){
+  return events.filter(item=>getCatalogEventDistanceKm(item)!==null)
+    .sort((a,b)=>getCatalogEventDistanceKm(a)-getCatalogEventDistanceKm(b));
+}
 const publicEventGrid=document.getElementById('publicEventGrid');
 const emptyState=document.getElementById('emptyState');
 const fallbackEventImage='https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=900&q=85';
@@ -4505,7 +4532,7 @@ function getFilteredCatalogEvents(){
     periodStart=new Date(today.getFullYear(),today.getMonth(),1);
     periodEnd=new Date(today.getFullYear(),today.getMonth()+1,0);
   }
-  return catalogState.events.filter(item=>{
+  const filtered=catalogState.events.filter(item=>{
     const searchable=[item.title,item.category,item.venue,item.address,item.district,item.organizerName].join(' ').toLowerCase();
     if(query&&!searchable.includes(query))return false;
     if(category&&item.category!==category)return false;
@@ -4516,7 +4543,10 @@ function getFilteredCatalogEvents(){
       if(!start||!end||start>periodEnd||end<periodStart)return false;
     }
     return true;
-  }).sort((a,b)=>String(a.startDate||'').localeCompare(String(b.startDate||'')));
+  });
+  return nearbySearchLocation
+    ?sortCatalogEventsByDistance(filtered)
+    :filtered.sort((a,b)=>String(a.startDate||'').localeCompare(String(b.startDate||'')));
 }
 const IVEN_EXPLORE_PAGE_SIZE=9;
 let ivenExplorePage=1;
@@ -4526,13 +4556,14 @@ let completedEventsExpanded=false;
 let completedEventsPage=1;
 function getIvenExploreEvents(){
   if(!Array.isArray(catalogState.events))return [];
-  return getFilteredCatalogEvents()
-    .filter(item=>item&&item.status==='published'&&!isCatalogEventCompleted(item))
-    .sort((a,b)=>{
-      const dateA=Date.parse(a.publishedAt||a.updatedAt||a.createdAt||'')||0;
-      const dateB=Date.parse(b.publishedAt||b.updatedAt||b.createdAt||'')||0;
-      return dateB-dateA;
-    });
+  const events=getFilteredCatalogEvents()
+    .filter(item=>item&&item.status==='published'&&!isCatalogEventCompleted(item));
+  if(nearbySearchLocation)return sortCatalogEventsByDistance(events);
+  return events.sort((a,b)=>{
+    const dateA=Date.parse(a.publishedAt||a.updatedAt||a.createdAt||'')||0;
+    const dateB=Date.parse(b.publishedAt||b.updatedAt||b.createdAt||'')||0;
+    return dateB-dateA;
+  });
 }
 function makeIvenExplorePageButton(label,page,options={}){
   const button=document.createElement('button');
@@ -4809,17 +4840,17 @@ function renderPublicCatalog(){
 function getRecommendationEvents(){
   if(!Array.isArray(catalogState.events))return [];
   const now=new Date();
-  return catalogState.events
-    .filter(item=>{
-      if(!item||item.status!=='published'||!parseCatalogDate(item.startDate))return false;
-      return !isCatalogEventCompleted(item,now);
-    })
-    .sort((a,b)=>{
-      const byDate=String(a.startDate||'').localeCompare(String(b.startDate||''));
-      if(byDate!==0)return byDate;
-      return String(a.startTime||'').localeCompare(String(b.startTime||''));
-    })
-    .slice(0,10);
+  const events=catalogState.events.filter(item=>{
+    if(!item||item.status!=='published'||!parseCatalogDate(item.startDate))return false;
+    if(isCatalogEventCompleted(item,now))return false;
+    return !nearbySearchLocation||getCatalogEventDistanceKm(item)!==null;
+  });
+  if(nearbySearchLocation)return sortCatalogEventsByDistance(events).slice(0,10);
+  return events.sort((a,b)=>{
+    const byDate=String(a.startDate||'').localeCompare(String(b.startDate||''));
+    if(byDate!==0)return byDate;
+    return String(a.startTime||'').localeCompare(String(b.startTime||''));
+  }).slice(0,10);
 }
 function recommendationDateLabel(item){
   const start=formatCatalogDate(item.startDate);
@@ -4908,16 +4939,17 @@ function renderRecommendations(){
 function getUpcomingAgendaEvents(){
   if(!Array.isArray(catalogState.events))return [];
   const now=new Date();
-  return catalogState.events
-    .filter(item=>{
-      if(!item||item.status!=='published'||!parseCatalogDate(item.startDate))return false;
-      return !isCatalogEventCompleted(item,now);
-    })
-    .sort((a,b)=>{
-      const dateOrder=String(a.startDate||'').localeCompare(String(b.startDate||''));
-      if(dateOrder!==0)return dateOrder;
-      return String(a.startTime||'').localeCompare(String(b.startTime||''));
-    });
+  const events=catalogState.events.filter(item=>{
+    if(!item||item.status!=='published'||!parseCatalogDate(item.startDate))return false;
+    if(isCatalogEventCompleted(item,now))return false;
+    return !nearbySearchLocation||getCatalogEventDistanceKm(item)!==null;
+  });
+  if(nearbySearchLocation)return sortCatalogEventsByDistance(events);
+  return events.sort((a,b)=>{
+    const dateOrder=String(a.startDate||'').localeCompare(String(b.startDate||''));
+    if(dateOrder!==0)return dateOrder;
+    return String(a.startTime||'').localeCompare(String(b.startTime||''));
+  });
 }
 function renderUpcomingAgenda(){
   const list=document.getElementById('upcomingAgendaList');
