@@ -4880,7 +4880,7 @@ document.getElementById('nearbyButton').addEventListener('click',function(){
     const totalLocated=catalogState.events.filter(item=>item&&item.status==='published'&&!isCatalogEventCompleted(item)&&getCatalogEventDistanceKm(item)!==null).length;
     status.textContent=totalLocated
       ?totalLocated+' acara memiliki titik lokasi. Daftar diurutkan dari yang paling dekat.'
-      :'Lokasi ditemukan, tetapi belum ada acara terbit dengan koordinat yang dapat dihitung. Tautan Google Maps acara akan digunakan untuk mengenali titik lokasi.';
+      :'Lokasi ditemukan, tetapi belum ada acara terbit dengan koordinat yang dapat dihitung. Koordinat harus tersedia melalui latitude/longitude atau URL Google Maps yang memuat koordinat. Tautan pendek maps.app.goo.gl belum didukung.';
     ivenExplorePage=1;
     renderPublicCatalog();
     document.getElementById('jelajah-iven').scrollIntoView({behavior:'smooth'});
