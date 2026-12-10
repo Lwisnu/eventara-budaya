@@ -3154,6 +3154,12 @@ body{background:var(--ivory);color:var(--forest)}
   .organizer-step-one-guide-heading h3{font-size:16px}
 }
 
+
+/* Keep wizard primary actions controlled by the active step, despite button display styles. */
+.organizer-dialog:has(#organizerEventFormView:not([hidden])) #organizerEventFormView .organizer-primary[hidden]{
+  display:none!important;
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
