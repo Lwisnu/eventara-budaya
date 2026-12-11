@@ -5574,6 +5574,7 @@ body{background:var(--ivory);color:var(--forest)}
                 </label>
                 <label>Kategori <em>*</em>
                   <select id="eventCategory" required><option value="" selected disabled>Pilih kategori acara</option><option>Seni Pertunjukan</option><option>Musik</option><option>Pameran &amp; Seni Rupa</option><option>Tradisi &amp; Warisan Budaya</option><option>Festival &amp; Perayaan</option><option>Workshop &amp; Edukasi</option><option>Lomba &amp; Kompetisi</option></select>
+                  <small id="eventCategoryHelp">Pilih kategori yang paling menggambarkan kegiatan utama acara.</small>
                 </label>
                 <label class="organizer-step-one-field-wide">Deskripsi acara <em>*</em>
                   <textarea id="eventDescription" rows="3" required maxlength="10000" placeholder="Jelaskan kegiatan dan rangkaian acara."></textarea>
@@ -6308,11 +6309,26 @@ const EVENTARA_CATEGORY_ALIASES={
   'lomba & kompetisi':'Lomba & Kompetisi'
 };
 function normalizeEventCategory(value){
-  const key=String(value||'').trim().toLocaleLowerCase('id-ID').replace(/\\s+/g,' ');
+  const key=String(value||'').trim().toLocaleLowerCase('id-ID').replace(/\s+/g,' ');
   return EVENTARA_CATEGORY_ALIASES[key]||null;
 }
 function getEventCategoryLabel(value){
   return normalizeEventCategory(value)||(String(value||'').trim()?'Perlu dikategorikan':'Acara budaya');
+}
+const EVENTARA_CATEGORY_DESCRIPTIONS={
+  'Seni Pertunjukan':'Teater, tari tradisional dan modern, drama, opera, wayang, dan pertunjukan seni lainnya.',
+  'Musik':'Jazz, rock, pop, metal, indie, blues, musik klasik, elektronik, keroncong, gamelan, dan genre musik lainnya.',
+  'Pameran & Seni Rupa':'Pameran lukisan, fotografi, instalasi, patung, seni digital, dan karya seni visual lainnya.',
+  'Tradisi & Warisan Budaya':'Upacara adat, ritual budaya, sejarah, serta warisan budaya benda dan tak benda.',
+  'Festival & Perayaan':'Festival budaya, festival kuliner, kirab, perayaan komunitas, dan festival kreatif.',
+  'Workshop & Edukasi':'Workshop, seminar, diskusi, talkshow, pelatihan, kelas kreatif, dan kegiatan edukasi.',
+  'Lomba & Kompetisi':'Lomba menyanyi, menari, membatik, memahat, membaca puisi, fotografi, permainan tradisional, serta kompetisi seni dan budaya lainnya.'
+};
+function updateOrganizerCategoryHelp(){
+  const field=document.getElementById('eventCategory');
+  const help=document.getElementById('eventCategoryHelp');
+  if(!field||!help)return;
+  help.textContent=EVENTARA_CATEGORY_DESCRIPTIONS[field.value]||'Pilih kategori yang paling menggambarkan kegiatan utama acara.';
 }
 function getFilteredCatalogEvents(){
   const query=document.getElementById('eventSearch').value.trim().toLowerCase();
@@ -8523,6 +8539,7 @@ function resetOrganizerEventForm(){
   editingEventId='';existingPosterUrl='';currentSubmissionKey=newOrganizerSubmissionKey();
   document.getElementById('organizerEventForm').reset();
   const categoryPrompt=document.querySelector('#eventCategory option[value=""]');if(categoryPrompt)categoryPrompt.textContent='Pilih kategori acara';
+  updateOrganizerCategoryHelp();
   document.getElementById('eventFormat').value='Luring';
   document.getElementById('eventTicketType').value='Gratis';
   renderOrganizerTicketType();
@@ -8541,6 +8558,7 @@ function setOrganizerEventCategory(value){
   const prompt=field.querySelector('option[value=""]');
   if(prompt)prompt.textContent=canonical||!value?'Pilih kategori acara':'Pilih kategori baru (kategori lama: '+String(value)+')';
   field.value=canonical||'';
+  updateOrganizerCategoryHelp();
 }
 function openOrganizerEventForEdit(item){
   resetOrganizerEventForm();
@@ -8681,7 +8699,7 @@ document.querySelectorAll('.organizer-ticket-choice').forEach(card=>{
 });
 document.getElementById('eventTicketType').addEventListener('change',renderOrganizerTicketType);
 document.getElementById('eventTitle').addEventListener('input',updateOrganizerPreview);
-document.getElementById('eventCategory').addEventListener('change',updateOrganizerPreview);
+document.getElementById('eventCategory').addEventListener('change',()=>{updateOrganizerPreview();updateOrganizerCategoryHelp();});
 document.getElementById('eventStartDate').addEventListener('change',updateOrganizerPreview);
 document.getElementById('eventEndDate').addEventListener('change',updateOrganizerPreview);
 document.getElementById('eventVenue').addEventListener('input',updateOrganizerPreview);
