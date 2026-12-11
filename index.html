@@ -6196,7 +6196,7 @@ function openPublicEventDetail(item){
     ticketFact:(item.ticketType||'Gratis')==='Berbayar'
       ?'Berbayar'+(getEventTicketTypeRecords(item).length?' · '+getEventTicketTypeRecords(item).length+' jenis tiket':'')
       :'Gratis',
-    registration:item.registrationInfo||(item.ticketLink?((item.ticketType||'Gratis')==='Berbayar'?'Pembelian tiket tersedia melalui tautan berikut.':'Pendaftaran tersedia melalui tautan berikut.'):'Informasi pendaftaran belum tersedia.')
+    registration:item.registrationInfo||(item.ticketLink?((item.ticketType||'Gratis')==='Berbayar'?'Pembelian tiket tersedia melalui tautan berikut.':'Pendaftaran tersedia melalui tautan berikut.'):((item.ticketType||'Gratis')==='Berbayar'?'Informasi pembelian tiket belum tersedia.':'Informasi pendaftaran belum tersedia.'))
   };
   Object.entries(detailFields).forEach(([key,fieldId])=>{document.getElementById(fieldId).textContent=values[key]||'Belum tersedia.';});
   const organizerByline=document.getElementById('detailOrganizerByline');
