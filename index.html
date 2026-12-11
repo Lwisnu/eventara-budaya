@@ -6880,6 +6880,7 @@ function refreshRecommendationMarquees(track){
 function renderRecommendations(){
   const track=document.getElementById('recommendationTrack');
   if(!track)return;
+  if(recommendationMarqueeResizeObserver)recommendationMarqueeResizeObserver.disconnect();
   if(goRecommendationLoading){
     track.classList.remove('is-empty');
     track.replaceChildren();
