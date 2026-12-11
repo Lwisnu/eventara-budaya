@@ -5784,12 +5784,12 @@ body{background:var(--ivory);color:var(--forest)}
                 <label>
                   <span>Nomor WhatsApp <small class="organizer-ticket-optional">OPSIONAL</small></span>
                   <input id="eventContactWhatsapp" type="tel" inputmode="tel" maxlength="24" placeholder="Contoh: 081234567890">
-                  <small>Gunakan nomor aktif dengan kode negara Indonesia bila perlu.</small>
+                  <small>Nomor ini akan ditampilkan pada detail acara. Gunakan nomor aktif.</small>
                 </label>
                 <label class="organizer-contact-info-field">
                   <span>Informasi tambahan <small class="organizer-ticket-optional">OPSIONAL</small></span>
                   <textarea id="eventContactInfo" rows="2" maxlength="500" placeholder="Contoh: Hubungi pukul 09.00–17.00 WIB."></textarea>
-                  <small>Nomor WhatsApp akan ditampilkan kepada pengunjung pada detail acara.</small>
+                  <small>Tambahkan jam layanan atau informasi kontak lain bila diperlukan.</small>
                 </label>
               </div>
             </section>
@@ -6024,6 +6024,13 @@ function openArchiveDetail(id){
   if(data.location){map.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([data.address,data.location].filter(Boolean).join(', '));map.hidden=false;}else{map.hidden=true;}
   const registrationLink=document.getElementById('detailRegistrationLink');
   registrationLink.hidden=true;registrationLink.removeAttribute('href');
+  const contactBlock=document.getElementById('detailContactBlock');
+  contactBlock.hidden=true;
+  document.getElementById('detailContactName').textContent='';
+  document.getElementById('detailContactWhatsappNumber').hidden=true;
+  document.getElementById('detailContactInfo').hidden=true;
+  const contactLink=document.getElementById('detailContactWhatsappLink');
+  contactLink.hidden=true;contactLink.removeAttribute('href');
   detailDialog.showModal();
   detailDialog.scrollTop=0;
 }
@@ -6060,7 +6067,7 @@ function openPublicEventDetail(item){
     organizer:item.organizerName||'Informasi penyelenggara belum tersedia.',
     ticket:(item.ticketType||'Gratis')==='Berbayar'?'Berbayar'+(item.ticketPrice?' · '+item.ticketPrice:''):'Gratis',
     ticketFact:(item.ticketType||'Gratis')==='Berbayar'?'Berbayar'+(item.ticketPrice?' · '+item.ticketPrice:''):'Gratis',
-    registration:item.registrationInfo||(item.ticketLink?'Pendaftaran tersedia melalui tautan berikut.':'Informasi pendaftaran belum tersedia.')
+    registration:item.registrationInfo||(item.ticketLink?((item.ticketType||'Gratis')==='Berbayar'?'Pembelian tiket tersedia melalui tautan berikut.':'Pendaftaran tersedia melalui tautan berikut.'):'Informasi pendaftaran belum tersedia.')
   };
   Object.entries(detailFields).forEach(([key,fieldId])=>{document.getElementById(fieldId).textContent=values[key]||'Belum tersedia.';});
   const organizerByline=document.getElementById('detailOrganizerByline');
@@ -8756,8 +8763,10 @@ document.getElementById('organizerStepNext').addEventListener('click',()=>{
 document.getElementById('organizerStepPrevious').addEventListener('click',()=>{if(organizerStep>1){organizerStep-=1;renderOrganizerStep();organizerSetMessage('organizerFormMessage','');}});
 document.getElementById('organizerFormBack').addEventListener('click',()=>{renderOrganizerDashboard();organizerShowView('organizerDashboardView');});
 document.getElementById('eventFormat').addEventListener('change',renderOrganizerLocationMode);
+let renderedOrganizerTicketType='Gratis';
 function renderOrganizerTicketType(){
   const type=document.getElementById('eventTicketType').value;
+  renderedOrganizerTicketType=type;
   document.querySelectorAll('.organizer-ticket-choice').forEach(card=>{
     const selected=card.dataset.ticketValue===type;
     card.classList.toggle('is-selected',selected);
@@ -8788,7 +8797,14 @@ document.querySelectorAll('.organizer-ticket-choice').forEach(card=>{
     select.dispatchEvent(new Event('change',{bubbles:true}));
   });
 });
-document.getElementById('eventTicketType').addEventListener('change',renderOrganizerTicketType);
+document.getElementById('eventTicketType').addEventListener('change',()=>{
+  const nextType=document.getElementById('eventTicketType').value;
+  if(nextType!==renderedOrganizerTicketType){
+    document.getElementById('eventTicketLink').value='';
+    if(nextType==='Gratis')document.getElementById('eventTicketPrice').value='';
+  }
+  renderOrganizerTicketType();
+});
 document.getElementById('eventTitle').addEventListener('input',updateOrganizerPreview);
 document.getElementById('eventCategory').addEventListener('change',()=>{updateOrganizerPreview();updateOrganizerCategoryHelp();});
 document.getElementById('eventStartDate').addEventListener('change',updateOrganizerPreview);
