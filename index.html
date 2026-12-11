@@ -2692,6 +2692,8 @@ body{background:var(--ivory);color:var(--forest)}
 }
 .detail-organizer-avatar{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid #557365;border-radius:50%;color:#D8B66F}
 .detail-organizer-avatar svg{width:23px;height:23px}
+.detail-organizer-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.detail-organizer-avatar img[hidden],.detail-organizer-avatar svg[hidden]{display:none!important}
 .detail-organizer-card>div{display:flex;flex-direction:column;gap:4px;min-width:0}
 .detail-organizer-card strong{color:#F5F0E5;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 .detail-registration-link{margin-top:5px}
@@ -5137,7 +5139,7 @@ body{background:var(--ivory);color:var(--forest)}
       <section class="detail-block">
         <h3>Penyelenggara</h3>
         <div class="detail-organizer-card">
-          <span class="detail-organizer-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span>
+          <span class="detail-organizer-avatar" id="detailOrganizerAvatar" aria-hidden="true"><svg id="detailOrganizerAvatarPlaceholder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg><img id="detailOrganizerAvatarImage" alt="" hidden></span>
           <div><small>Diselenggarakan oleh</small><strong id="detailOrganizer"></strong></div>
         </div>
       </section>
@@ -6168,6 +6170,7 @@ function openArchiveDetail(id){
   const organizerByline=document.getElementById('detailOrganizerByline');
   const hasOrganizer=!!(data.organizer&&!/belum tersedia/i.test(data.organizer));
   document.getElementById('detailOrganizerHeader').textContent=hasOrganizer?data.organizer:'';
+  loadPublicOrganizerAvatar('');
   organizerByline.hidden=!hasOrganizer;
   document.getElementById('detailTicketFact').textContent=data.ticket||'Informasi tiket belum tersedia.';
   setDetailTicketBadge(data.ticket);
@@ -6289,6 +6292,39 @@ function renderPublicPosterGallery(item){
     gallery.appendChild(button);
   });
 }
+let detailOrganizerAvatarRequest=0;
+const publicOrganizerAvatarCache=new Map();
+async function loadPublicOrganizerAvatar(ownerId){
+  const requestId=++detailOrganizerAvatarRequest;
+  const image=document.getElementById('detailOrganizerAvatarImage');
+  const placeholder=document.getElementById('detailOrganizerAvatarPlaceholder');
+  if(!image||!placeholder)return;
+  image.hidden=true;image.removeAttribute('src');placeholder.hidden=false;
+  const id=String(ownerId||'').trim();
+  const base=String((window.EVENTARA_CONFIG||{}).API_BASE_URL||'').replace(/\/$/,'');
+  if(!id||!base)return;
+  try{
+    let avatar;
+    if(publicOrganizerAvatarCache.has(id)){
+      avatar=publicOrganizerAvatarCache.get(id);
+    }else{
+      const response=await fetch(base+'/api/public/organizers/'+encodeURIComponent(id)+'/profile',{
+        method:'GET',headers:{Accept:'application/json'},cache:'no-store'
+      });
+      if(!response.ok)throw new Error('Profil publik tidak tersedia.');
+      const payload=await response.json();
+      avatar=typeof payload.avatarDataUrl==='string'&&payload.avatarDataUrl.startsWith('data:image/jpeg;base64,')
+        ?payload.avatarDataUrl:'';
+      publicOrganizerAvatarCache.set(id,avatar);
+    }
+    if(requestId!==detailOrganizerAvatarRequest||!detailDialog.open||!avatar)return;
+    image.onload=()=>{if(requestId===detailOrganizerAvatarRequest){image.hidden=false;placeholder.hidden=true;}};
+    image.onerror=()=>{image.hidden=true;placeholder.hidden=false;};
+    image.src=avatar;
+  }catch(error){
+    if(requestId===detailOrganizerAvatarRequest){image.hidden=true;placeholder.hidden=false;}
+  }
+}
 function openPublicEventDetail(item){
   const image=document.getElementById('detailImage');
   renderPublicPosterGallery(item);
@@ -6312,6 +6348,7 @@ function openPublicEventDetail(item){
     registration:item.registrationInfo||(item.ticketLink?((item.ticketType||'Gratis')==='Berbayar'?'Pembelian tiket tersedia melalui tautan berikut.':'Pendaftaran tersedia melalui tautan berikut.'):((item.ticketType||'Gratis')==='Berbayar'?'Informasi pembelian tiket belum tersedia.':'Informasi pendaftaran belum tersedia.'))
   };
   Object.entries(detailFields).forEach(([key,fieldId])=>{document.getElementById(fieldId).textContent=values[key]||'Belum tersedia.';});
+  loadPublicOrganizerAvatar(item.ownerId);
   const organizerByline=document.getElementById('detailOrganizerByline');
   const hasOrganizer=!!(item.organizerName&&String(item.organizerName).trim());
   document.getElementById('detailOrganizerHeader').textContent=hasOrganizer?String(item.organizerName).trim():'';
