@@ -54,7 +54,7 @@ type EventRecord = {
 type PortalData = { profile: OrganizerProfile | null; events: EventRecord[]; role?: 'superadmin' | 'admin' | 'organizer' | 'visitor'; user: { userId: string; email?: string; name?: string } };
 
 const emptyForm = {
-  title: '', category: 'Seni pertunjukan', description: '', culturalRelevance: '',
+  title: '', category: 'Seni pertunjukan', description: '',
   format: 'Luring', startDate: '', endDate: '', startTime: '', endTime: '',
   venue: '', address: '', district: 'Kota Yogyakarta', mapLink: '', latitude: '', longitude: '',
   ticketType: 'Gratis' as 'Gratis' | 'Berbayar', ticketPrice: '', ticketLink: '',
@@ -235,7 +235,7 @@ export default function OrganizerPortal({ onClose }: { onClose: () => void }) {
     draftIdRef.current = event.id; draftSaveVersion.current += 1;
     setEventId(event.id); setEditingStatus(event.status); setDraftSaveStatus('saved');
     setForm({
-      title: event.title, category: event.category, description: event.description, culturalRelevance: event.culturalRelevance,
+      title: event.title, category: event.category, description: event.description,
       format: event.format, startDate: event.startDate, endDate: event.endDate, startTime: event.startTime, endTime: event.endTime,
       venue: event.venue, address: event.address, district: event.district, mapLink: event.mapLink,
       latitude: event.latitude == null ? '' : String(event.latitude), longitude: event.longitude == null ? '' : String(event.longitude),
@@ -249,9 +249,6 @@ export default function OrganizerPortal({ onClose }: { onClose: () => void }) {
   const saveEvent = async (status: 'draft' | 'pending') => {
     if (!form.title.trim()) { setError('Nama acara wajib diisi.'); setStep(1); return; }
     if (status === 'pending' && !poster && !posterPreview) { setError('Poster acara wajib diunggah sebelum pengajuan dikirim.'); setStep(4); return; }
-    if (status === 'pending' && (!form.startDate || !form.endDate || !form.venue.trim() || !form.culturalRelevance.trim())) {
-      setError('Lengkapi tanggal, lokasi, dan relevansi budaya sebelum mengirim.'); return;
-    }
     if (draftSaveTimer.current) clearTimeout(draftSaveTimer.current);
     draftSaveVersion.current += 1;
     setBusy(true); setError(''); setMessage('');
@@ -373,7 +370,7 @@ export default function OrganizerPortal({ onClose }: { onClose: () => void }) {
       : key === 'format' ? <select value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })}><option>Luring</option><option>Daring</option><option>Hibrida</option></select>
       : key === 'district' ? <select value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })}>{['Kota Yogyakarta','Sleman','Bantul','Kulon Progo','Gunungkidul','Luar DIY'].map(c => <option key={c}>{c}</option>)}</select>
       : key === 'ticketType' ? <select value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value as EventForm['ticketType'] })}><option>Gratis</option><option>Berbayar</option></select>
-      : key === 'description' || key === 'culturalRelevance' || key === 'address' || key === 'registrationInfo' ? <textarea required={required} rows={key === 'description' ? 4 : 3} value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })} placeholder={hint} />
+      : key === 'description' || key === 'address' || key === 'registrationInfo' ? <textarea required={required} rows={key === 'description' ? 4 : 3} value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })} placeholder={hint} />
       : <input required={required} type={type} value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })} placeholder={hint} />}
     </label>
   );
@@ -442,7 +439,6 @@ export default function OrganizerPortal({ onClose }: { onClose: () => void }) {
               {field('Nama acara', 'title', 'text', true, 'Nama acara yang akan ditampilkan')}
               {field('Kategori', 'category', 'text', true)}
               {field('Deskripsi acara', 'description', 'text', true, 'Jelaskan kegiatan, pengisi acara, atau rangkaian kegiatan.')}
-              {field('Relevansi budaya', 'culturalRelevance', 'text', true, 'Jelaskan secara singkat kaitan acara dengan seni, tradisi, kriya, kuliner, sejarah, sastra, atau kegiatan budaya lain.')}
               <label className="portal-field"><span>Tautan informasi / pengumuman resmi</span><textarea rows={2} value={form.supportingLinksText} onChange={e => setForm({ ...form, supportingLinksText: e.target.value })} placeholder="Satu tautan per baris. Situs, media sosial penyelenggara atau mitra." /></label>
               <div className="portal-note"><AlertCircle size={17} /> Tautan resmi atau surat pernyataan tanggung jawab dapat diminta admin sesuai kebutuhan. Dokumen izin bukan persyaratan umum Eventara.</div>
             </div>}
