@@ -6153,6 +6153,8 @@ function getDetailEventStatus(item){
 }
 function openArchiveDetail(id){
   const data=archiveDetails[id];if(!data)return;
+  const archiveGallery=document.getElementById('detailGallery');
+  archiveGallery.hidden=true;archiveGallery.replaceChildren();
   document.getElementById('detailImage').src=data.image;
   document.getElementById('detailImage').alt='Dokumentasi '+data.title;
   Object.entries(detailFields).forEach(([key,fieldId])=>{document.getElementById(fieldId).textContent=data[key]||'Belum tersedia pada data statis.';});
@@ -9278,20 +9280,23 @@ async function uploadOrganizerPoster(file){
 document.getElementById('eventPosterFiles').addEventListener('change',event=>{
   const selected=Array.from(event.target.files||[]);
   const status=document.getElementById('organizerPosterUploadStatus');
+  let inputError='';
   for(const file of selected){
     if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
-      status.textContent='Format '+file.name+' tidak didukung. Gunakan JPG, PNG, atau WebP.';status.classList.add('error');continue;
+      inputError='Format '+file.name+' tidak didukung. Gunakan JPG, PNG, atau WebP.';continue;
     }
     if(file.size>organizerPosterMaxBytes){
-      status.textContent=file.name+' melebihi batas 8 MB.';status.classList.add('error');continue;
+      inputError=file.name+' melebihi batas 8 MB.';continue;
     }
     if(organizerPosterGalleryDraft.length>=organizerPosterMaxCount){
-      status.textContent='Maksimal '+organizerPosterMaxCount+' gambar untuk satu acara.';status.classList.add('error');break;
+      inputError='Maksimal '+organizerPosterMaxCount+' gambar untuk satu acara.';break;
     }
     organizerPosterGalleryDraft.push({file,name:file.name,contentType:file.type,existing:false,previewUrl:''});
   }
-  if(status&&!status.classList.contains('error'))status.textContent=selected.length?'Gambar siap diunggah saat pengajuan dikirim.':'';
-  if(status&&organizerPosterGalleryDraft.length<=organizerPosterMaxCount&&selected.every(file=>['image/jpeg','image/png','image/webp'].includes(file.type)&&file.size<=organizerPosterMaxBytes))status.classList.remove('error');
+  if(status){
+    status.textContent=inputError|| (selected.length?'Gambar siap diunggah saat pengajuan dikirim.':'');
+    status.classList.toggle('error',!!inputError);
+  }
   event.target.value='';
   renderOrganizerPosterGallery();
 });
