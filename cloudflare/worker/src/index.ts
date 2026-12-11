@@ -627,7 +627,7 @@ function submissionValidationError(fields: ReturnType<typeof cleanEvent>, poster
     for (let index = 0; index < ticketTypes.length; index += 1) {
       const ticket = ticketTypes[index];
       const priceParts = ticket.price.split(/[–-]/).map(part => Number(part));
-      if (!ticket.name || !ticket.price || !/^\\d+(?:[–-]\\d+)?$/.test(ticket.price) ||
+      if (!ticket.name || !ticket.price || !/^\d+(?:[–-]\d+)?$/.test(ticket.price) ||
           priceParts.some(value => !Number.isSafeInteger(value) || value < 1) ||
           (priceParts.length === 2 && priceParts[1] < priceParts[0])) {
         return "Nama dan harga tiket harus diisi dengan nominal yang valid untuk setiap jenis tiket.";
