@@ -4769,6 +4769,26 @@ body{background:var(--ivory);color:var(--forest)}
 @media(max-width:760px){
   #adminGoSettingsForm .admin-go-settings-grid{grid-template-columns:minmax(0,1fr)}
 }
+/* Upcoming agenda cards: full poster and readable wrapping text. */
+.upcoming-agenda-list{align-items:stretch}
+.upcoming-agenda-card{display:flex;flex-direction:row;align-items:stretch;min-height:138px;height:auto;text-align:left}
+.upcoming-agenda-image{display:flex;flex:0 0 clamp(88px,33%,112px);align-items:center;justify-content:center;align-self:stretch;width:auto;min-width:0;height:auto;min-height:138px;padding:5px;overflow:hidden;background:var(--sage,#E5EBDD);border-right:1px solid var(--sand,#D8CBB3)}
+.upcoming-agenda-image img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center;transform:none!important}
+.upcoming-agenda-card:hover .upcoming-agenda-image img{transform:none!important}
+.upcoming-agenda-info{display:flex;flex:1 1 auto;flex-direction:column;align-items:stretch;justify-content:center;gap:7px;min-width:0;min-height:0;padding:10px 12px}
+.upcoming-agenda-topline{display:flex;align-items:center;justify-content:space-between;gap:7px;width:100%;min-width:0}
+.upcoming-agenda-date{position:static;display:inline-flex;flex:0 1 auto;align-items:baseline;gap:4px;min-width:0;padding:4px 7px;border-radius:6px;box-shadow:none;white-space:nowrap}
+.upcoming-agenda-date strong{display:inline;font:700 13px/1 Georgia,serif}
+.upcoming-agenda-date small{display:inline;margin:0;font-size:9px;line-height:1;font-weight:700}
+.upcoming-agenda-info h3{display:block;width:100%;min-width:0;margin:0;overflow:visible;color:var(--forest,#0B3028);font:700 13px/1.3 'DM Sans',sans-serif;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+.upcoming-agenda-location{display:flex;align-items:flex-start;width:100%;min-width:0;gap:5px;overflow:visible;color:#68766D;font-size:10px;line-height:1.35;white-space:normal;text-overflow:clip;overflow-wrap:anywhere;word-break:normal}
+.upcoming-agenda-location svg{width:13px;height:13px;flex:0 0 13px;margin-top:1px}
+.upcoming-agenda-location-text{display:block;flex:1 1 auto;min-width:0;overflow:visible;white-space:normal;overflow-wrap:anywhere}
+.upcoming-agenda-ticket{flex:0 0 auto;justify-self:auto;padding:5px 9px;font-size:9px}
+.upcoming-agenda-card:focus-visible{outline:2px solid var(--gold,#D8B66F);outline-offset:3px}
+@media (min-width:1100px) and (max-width:1240px){.upcoming-agenda-card{flex-basis:calc((100% - 26px)/3)}}
+@media (min-width:761px) and (max-width:1099px){.upcoming-agenda-card{flex-basis:calc((100% - 13px)/2)}}
+@media (max-width:760px){.upcoming-agenda-card{flex:0 0 min(84vw,360px);min-height:138px}.upcoming-agenda-image{flex-basis:clamp(88px,32%,108px);min-height:138px;padding:4px}.upcoming-agenda-info{gap:7px;padding:10px 11px}.upcoming-agenda-info h3{font-size:13px;line-height:1.3}.upcoming-agenda-location{font-size:10px;line-height:1.35}.upcoming-agenda-ticket{font-size:9px}.upcoming-agenda-next{display:none}}
 </style>
 <script src="./config.js"></script>
 </head>
@@ -7227,18 +7247,18 @@ function renderUpcomingAgenda(){
     const dateBadge=document.createElement('span');dateBadge.className='upcoming-agenda-date';
     const day=document.createElement('strong');day.textContent=date?String(date.getDate()):'–';
     const month=document.createElement('small');month.textContent=date?date.toLocaleDateString('id-ID',{month:'short'}).replace('.',''):'Jadwal';
-    dateBadge.append(day,month);imageWrap.append(image,dateBadge);
+    dateBadge.append(day,month);imageWrap.append(image);
     const info=document.createElement('div');info.className='upcoming-agenda-info';
     const title=document.createElement('h3');title.textContent=item.title||'Tanpa nama';
     const location=document.createElement('span');location.className='upcoming-agenda-location';
     location.innerHTML=eventIcon('pin');
-    const locationText=document.createElement('span');locationText.textContent=catalogLocationLabel(item);
+    const locationText=document.createElement('span');locationText.className='upcoming-agenda-location-text';locationText.textContent=catalogLocationLabel(item);
     location.appendChild(locationText);
     const ticket=document.createElement('span');
     const isFree=(item.ticketType||'Gratis')==='Gratis';
     ticket.className='upcoming-agenda-ticket'+(isFree?'':' paid');
     ticket.textContent=isFree?'Gratis':'Berbayar';
-    info.append(title,location,ticket);
+    const topline=document.createElement('div');topline.className='upcoming-agenda-topline';topline.append(dateBadge,ticket);info.append(topline,title,location);
     card.append(imageWrap,info);
     const openAgendaDetail=()=>openPublicEventDetail(item);
     card.addEventListener('click',openAgendaDetail);
