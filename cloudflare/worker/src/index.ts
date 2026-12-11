@@ -1125,6 +1125,9 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (existing.status !== "pending") {
       return failure("Hanya pengajuan yang menunggu verifikasi yang dapat diproses. Muat ulang antrean admin.", 409);
     }
+    if (action === "approve" && !textValue(existing.organizer_name, 180)) {
+      return failure("Nama penyelenggara acara belum dicantumkan. Minta revisi agar pengaju melengkapinya sebelum acara diterbitkan.", 409);
+    }
     const timestamp = now();
     const status = action === "approve" ? "published" : action === "revision" ? "revision" : "rejected";
     const history = eventHistory(existing);
