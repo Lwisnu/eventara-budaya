@@ -2,19 +2,22 @@
 
 ## No-billing staging checks
 
-1. Install dependencies in `cloudflare/worker`.
-2. Generate Cloudflare binding types and run `npm run typecheck`.
-3. Apply D1 migrations locally and confirm `GET /api/_healthcheck` returns HTTP 200.
-4. Create a temporary Google Drive poster file and set sharing to **Anyone with the link — Viewer**.
-5. Submit the supported Drive share URL. Confirm the Worker stores a normalized thumbnail URL in D1.
-6. Reject non-HTTPS URLs, non-Drive hosts, malformed Drive links, and missing poster links for pending submissions.
-7. Confirm published catalog and archive filters, organizer ownership checks, and admin/superadmin role restrictions.
+1. Create the staging R2 bucket `eventara-budaya-media-staging` before deploying the staging Worker.
+2. Install dependencies in `cloudflare/worker`.
+3. Generate Cloudflare binding types and run `npm run typecheck`.
+4. Apply D1 migrations locally and confirm `GET /api/_healthcheck` returns HTTP 200 with storage reported as `cloudflare-r2-d1` when the R2 binding is available.
+5. Upload valid JPG, PNG, and WebP fixtures through the authenticated organizer media endpoint. Confirm the object is written to R2 with owner metadata and returned through the public media endpoint.
+6. Reject unsupported MIME types, mismatched image signatures, files larger than 8 MB, more than 10 gallery items, malformed keys, and keys owned by another organizer.
+7. Submit an event with multiple posters; verify order is preserved, the first image is the primary poster, and all poster URLs are returned by organizer/admin/public event APIs.
+8. Edit a multi-poster event, reorder and remove images, and confirm the updated gallery persists. Existing events with only a legacy Google Drive poster must remain readable and editable.
+9. Confirm published catalog and archive filters, organizer ownership checks, and admin/superadmin role restrictions.
 
 ## Privacy and behavior checks
 
-- Public poster links must be used only for event posters intended to be public.
-- Do not submit responsibility letters or other private documents through public Drive links.
-- Pending poster URLs are shown only through authenticated organizer/admin API responses, but the Drive file itself remains accessible to anyone with the share link.
+- Public R2 media is limited to the `posters/` key prefix and is served read-only through the Worker. Poster images are intentionally public after publication.
+- Uploads require a valid Google ID token and an organizer profile. R2 objects include owner metadata; event submission rejects keys belonging to another account.
+- Upload only images intended to be public. Do not upload responsibility letters or other private documents.
+- Legacy Drive posters remain supported for old event records; new submissions use direct R2 uploads.
 - Invalid or absent Google ID tokens are rejected for protected APIs.
 - An unverified email cannot receive admin or superadmin privileges.
 - Organizer A cannot read or update Organizer B's events.
@@ -79,3 +82,15 @@ The GitHub Actions workflow validates TypeScript only. It does not apply D1 migr
 - Submit and edit events with optional contact name, WhatsApp, contact information, and alternative contact. Confirm all fields round-trip through the API.
 - Verify public detail hides the contact block when all contact fields are empty, and only displays the WhatsApp action for a valid number.
 - Confirm updates from clients that omit ticket/contact fields preserve stored values, and updates from clients that submit new values replace them intentionally.
+
+
+## Multi-poster gallery and Cloudflare R2
+
+- The organizer form accepts up to 10 images per event, in JPG, PNG, or WebP format, with an 8 MB limit per image.
+- The first image is the event cover. Reordering the gallery updates the stored order and the public detail gallery.
+- Removing an image before submission removes it from the event gallery; existing uploaded R2 objects may remain orphaned until a future cleanup policy is introduced.
+- Public event detail shows all gallery images. Catalog cards and the main poster use the first image.
+- Verify the poster preview remains usable on mobile and desktop, including empty, one-image, and multi-image states.
+- Verify the old Google Drive poster field and internal storage disclaimer are absent from the organizer submission form.
+- Create the production R2 bucket `eventara-budaya-media` before deploying the Worker without the staging environment.
+- The GitHub Actions staging workflow applies D1 migrations before deploying. The staging R2 bucket must already exist.
