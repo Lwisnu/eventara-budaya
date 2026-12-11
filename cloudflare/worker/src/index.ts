@@ -801,6 +801,23 @@ async function route(request: Request, env: Env): Promise<Response> {
     return response({ events: await Promise.all(rows.map(row => toEvent(row, url.origin, env))) });
   }
 
+  const organizerAvatarMatch = path.match(/^\/api\/public\/organizers\/([^/]+)\/profile$/);
+  if (method === "GET" && organizerAvatarMatch) {
+    const id = decodeURIComponent(organizerAvatarMatch[1]);
+    const profile = await env.DB.prepare(
+      "SELECT id, owner_id, legacy_owner_id, avatar_data_url FROM organizer_profiles WHERE id = ? OR owner_id = ? OR legacy_owner_id = ? LIMIT 1"
+    ).bind(id, id, id).first<ProfileRow>();
+    if (!profile) return failure("Profil penyelenggara tidak ditemukan.", 404);
+    const ownerIds = [profile.owner_id, profile.legacy_owner_id || profile.id];
+    const publishedEvent = await env.DB.prepare(
+      "SELECT id FROM events WHERE (owner_id IN (?, ?) OR legacy_owner_id IN (?, ?)) AND status = 'published' LIMIT 1"
+    ).bind(...ownerIds, ...ownerIds).first<{ id: string }>();
+    if (!publishedEvent) return failure("Profil publik tersedia setelah acara pertama disetujui.", 404);
+    return response({ avatarDataUrl: profile.avatar_data_url || "" }, 200, {
+      "Cache-Control": "public, max-age=300, stale-while-revalidate=600",
+    });
+  }
+
   const organizerMatch = path.match(/^\/api\/public\/organizers\/([^/]+)$/);
   if (method === "GET" && organizerMatch) {
     const id = decodeURIComponent(organizerMatch[1]);
