@@ -7802,7 +7802,10 @@ function organizerApi(path,options={}){
   if(!config.apiReady)throw new Error('Alamat Cloudflare Worker belum diatur pada config.js.');
   const headers={'Content-Type':'application/json',...(options.headers||{})};
   if(organizerIdToken)headers.Authorization='Bearer '+organizerIdToken;
-  return fetch(eventaraApiBase+path,{...options,headers}).then(async response=>{
+  const requestOptions={...options,headers};
+  const method=String(requestOptions.method||'GET').toUpperCase();
+  if(method==='GET')requestOptions.cache='no-store';
+  return fetch(eventaraApiBase+path,requestOptions).then(async response=>{
     const result=await response.json().catch(()=>({}));
     if(!response.ok){if(response.status===401){organizerIdToken='';throw new Error('Sesi login tidak berlaku atau telah berakhir. Masuk kembali menggunakan Google.');}throw new Error(result.error||'Permintaan ke layanan Eventara gagal ('+response.status+').');}
     return result;
@@ -8145,9 +8148,12 @@ async function loadAdminQueue(){
         [approve,revision,reject].forEach(button=>button.disabled=true);
         organizerSetMessage('adminQueueMessage','Menyimpan keputusan admin…');
         try{
-          await organizerApi('/api/admin/events/'+encodeURIComponent(item.id)+'/review',{method:'POST',body:JSON.stringify({action,note:value})});
-          await loadOrganizerWorkspace();organizerShowView('organizerAdminView');await loadAdminQueue();
-          organizerSetMessage('adminQueueMessage',action==='approve'?'Acara berhasil disetujui dan diterbitkan.':action==='revision'?'Acara dikembalikan untuk revisi.':'Pengajuan ditolak.','success');
+          const result=await organizerApi('/api/admin/events/'+encodeURIComponent(item.id)+'/review',{method:'POST',body:JSON.stringify({action,note:value})});
+          const expectedStatus={approve:'published',revision:'revision',reject:'rejected'}[action];
+          if(result.status!==expectedStatus)throw new Error('Status pengajuan belum berubah sesuai keputusan. Muat ulang antrean dan periksa status acara.');
+          card.remove();
+          await loadAdminQueue();
+          organizerSetMessage('adminQueueMessage',action==='approve'?'Acara berhasil disetujui dan diterbitkan.':action==='revision'?'Acara dikembalikan untuk revisi dan dikeluarkan dari antrean verifikasi.':'Pengajuan ditolak dan dikeluarkan dari antrean verifikasi.','success');
         }catch(error){organizerSetMessage('adminQueueMessage',error.message||'Keputusan gagal disimpan.','error');[approve,revision,reject].forEach(button=>button.disabled=false);}
       }
       approve.addEventListener('click',()=>decide('approve'));
