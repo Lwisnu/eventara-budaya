@@ -64,3 +64,18 @@ The GitHub Actions workflow validates TypeScript only. It does not apply D1 migr
 - Edit an existing event and confirm omitted contact fields preserve previously stored values.
 - Existing rows receive empty contact defaults after migration `0009_event_contact_fields.sql`; no existing event data should be rewritten.
 - Confirm new submissions no longer require the retired cultural-relevance field, and editing an existing event without that field preserves its legacy value.
+
+## Structured tickets and organizer contacts
+
+- Apply migration `0010_event_ticket_types_and_contact_alternative.sql` after migration 0009; confirm existing event rows remain readable.
+- Submit a free event with an optional registration URL and optional registration conditions. Confirm it does not require ticket rows or a ticket price.
+- Submit a paid event with multiple ticket tiers. Every tier must have a name and a positive price; optional quota must be a positive integer.
+- Verify a tier may have no sale dates, or both a start and end date. Reject a one-sided date range, invalid dates, and an end date earlier than its start date.
+- Verify price input accepts a single Rupiah amount and a legacy-compatible amount range such as `50000–75000`.
+- Confirm the event-level purchase URL remains optional and is saved independently of all ticket tiers.
+- Confirm ticket tiers are returned by organizer and public API responses, and persist through organizer edit and admin review.
+- Confirm existing paid rows with only `ticket_price` and no structured ticket list remain visible as a legacy **Tiket Umum** price until edited.
+- Verify each ticket's public status is derived from its own sale dates: **Belum Dibuka**, **Sedang Dijual**, or **Penjualan Berakhir**. Do not infer **Sold Out** from quota.
+- Submit and edit events with optional contact name, WhatsApp, contact information, and alternative contact. Confirm all fields round-trip through the API.
+- Verify public detail hides the contact block when all contact fields are empty, and only displays the WhatsApp action for a valid number.
+- Confirm updates from clients that omit ticket/contact fields preserve stored values, and updates from clients that submit new values replace them intentionally.
