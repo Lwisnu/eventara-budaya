@@ -5035,6 +5035,7 @@ body{background:var(--ivory);color:var(--forest)}
       <section class="detail-block">
         <h3>Tiket &amp; Pendaftaran</h3>
         <p id="detailTicket"></p>
+        <div id="detailTicketTypes" class="detail-ticket-types" hidden></div>
         <p id="detailRegistration"></p>
         <a class="detail-registration-link" id="detailRegistrationLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Buka tautan pendaftaran <span aria-hidden="true">↗</span></a>
       </section>
@@ -5043,6 +5044,7 @@ body{background:var(--ivory);color:var(--forest)}
         <div class="detail-contact-card">
           <strong id="detailContactName"></strong>
           <p id="detailContactWhatsappNumber" hidden></p>
+          <p id="detailContactAlternative" hidden></p>
           <p id="detailContactInfo" hidden></p>
           <a class="detail-registration-link detail-contact-link" id="detailContactWhatsappLink" href="#" target="_blank" rel="noopener noreferrer" hidden><span aria-hidden="true">●</span> Hubungi melalui WhatsApp <span aria-hidden="true">↗</span></a>
         </div>
@@ -5740,11 +5742,16 @@ body{background:var(--ivory);color:var(--forest)}
                 <span aria-hidden="true">✓</span>
                 <p><strong>Acara tanpa biaya tiket</strong><small>Pengunjung tidak dikenakan biaya tiket. Pendaftaran tetap dapat diwajibkan oleh penyelenggara.</small></p>
               </div>
-              <label id="eventTicketPriceWrap" class="organizer-ticket-price-field" hidden>
-                <span>Rentang / harga tiket <em>*</em></span>
-                <input id="eventTicketPrice" maxlength="100" placeholder="Contoh: Rp25.000–Rp50.000">
-                <small>Masukkan harga tiket atau rentang harga yang berlaku.</small>
-              </label>
+              <div id="eventTicketTypesWrap" class="organizer-ticket-types-wrap" hidden>
+                <div class="organizer-ticket-types-heading">
+                  <div><strong>Manajemen Jenis Tiket</strong><small>Tambahkan kelas tiket beserta harga dan jadwal penjualannya.</small></div>
+                  <span class="organizer-ticket-types-count" id="eventTicketTypesCount">0 jenis tiket</span>
+                </div>
+                <div id="eventTicketTypesList" class="organizer-ticket-types-list"></div>
+                <button type="button" class="organizer-ticket-add" id="addEventTicketType"><span aria-hidden="true">＋</span> Tambah jenis tiket</button>
+                <small class="organizer-ticket-types-note">Nama dan harga wajib diisi. Kuota, periode penjualan, dan keterangan bersifat opsional. Isi tanggal mulai dan akhir secara berpasangan.</small>
+              </div>
+              <input id="eventTicketPrice" type="hidden" value="">
             </section>
 
             <section class="organizer-step-three-card organizer-registration-card">
@@ -5785,6 +5792,11 @@ body{background:var(--ivory);color:var(--forest)}
                   <span>Nomor WhatsApp <small class="organizer-ticket-optional">OPSIONAL</small></span>
                   <input id="eventContactWhatsapp" type="tel" inputmode="tel" maxlength="24" placeholder="Contoh: 081234567890">
                   <small>Nomor ini akan ditampilkan pada detail acara. Gunakan nomor aktif.</small>
+                </label>
+                <label>
+                  <span>Kontak alternatif <small class="organizer-ticket-optional">OPSIONAL</small></span>
+                  <input id="eventContactAlternative" type="text" maxlength="200" placeholder="Contoh: email@acara.id atau @instagram">
+                  <small>Email, nomor telepon lain, atau akun media sosial.</small>
                 </label>
                 <label class="organizer-contact-info-field">
                   <span>Informasi tambahan <small class="organizer-ticket-optional">OPSIONAL</small></span>
