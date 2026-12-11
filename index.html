@@ -8897,11 +8897,11 @@ function openOrganizerEventForEdit(item){
   const existingTicketTypes=Array.isArray(item.ticketTypes)?item.ticketTypes:[];
   organizerTicketTypesDraft=(item.ticketType||'Gratis')==='Berbayar'
     ?(existingTicketTypes.length?existingTicketTypes.map(ticket=>({
-      name:String(ticket.name||''),price:String(ticket.price||'').replace(/[^0-9]/g,''),
+      name:String(ticket.name||''),price:String(ticket.price||'').replace(/[^0-9–-]/g,''),
       quota:ticket.quota==null?'':String(ticket.quota),
       saleStartDate:String(ticket.saleStartDate||''),saleEndDate:String(ticket.saleEndDate||''),
       description:String(ticket.description||'')
-    })):(item.ticketPrice?[{name:'Tiket Umum',price:String(item.ticketPrice).replace(/[^0-9]/g,''),quota:'',saleStartDate:'',saleEndDate:'',description:''}]:[]))
+    })):(item.ticketPrice?[{name:'Tiket Umum',price:String(item.ticketPrice).replace(/[^0-9–-]/g,''),quota:'',saleStartDate:'',saleEndDate:'',description:''}]:[]))
     :[];
   renderOrganizerTicketTypes();
   renderOrganizerTicketType();
@@ -8992,12 +8992,12 @@ function validateOrganizerStep(){
     for(let index=0;index<organizerTicketTypesDraft.length;index++){
       const ticket=organizerTicketTypesDraft[index];
       const card=document.querySelector('#eventTicketTypesList [data-ticket-index="'+index+'"]');
-      if(!ticket.name.trim()||!ticket.price.trim()||!/^\\d+(?:[–-]\\d+)?$/.test(ticket.price)||ticket.price.split(/[–-]/).some(value=>!Number.isSafeInteger(Number(value))||Number(value)<1)||(ticket.price.split(/[–-]/).length===2&&Number(ticket.price.split(/[–-]/)[1])<Number(ticket.price.split(/[–-]/)[0]))){
+      if(!ticket.name.trim()||!ticket.price.trim()||!/^\d+(?:[–-]\d+)?$/.test(ticket.price)||ticket.price.split(/[–-]/).some(value=>!Number.isSafeInteger(Number(value))||Number(value)<1)||(ticket.price.split(/[–-]/).length===2&&Number(ticket.price.split(/[–-]/)[1])<Number(ticket.price.split(/[–-]/)[0]))){
         organizerSetMessage('organizerFormMessage','Isi nama dan harga yang valid untuk setiap jenis tiket.','error');
         const field=!ticket.name.trim()?'name':'price';
         card?.querySelector('[data-ticket-field="'+field+'"]')?.focus();return false;
       }
-      if(ticket.quota&&(!/^\\d+$/.test(ticket.quota)||Number(ticket.quota)<1)){
+      if(ticket.quota&&(!/^\d+$/.test(ticket.quota)||Number(ticket.quota)<1)){
         organizerSetMessage('organizerFormMessage','Kuota harus berupa bilangan bulat lebih dari nol.','error');
         card?.querySelector('[data-ticket-field="quota"]')?.focus();return false;
       }
@@ -9111,7 +9111,7 @@ document.getElementById('organizerEventForm').addEventListener('submit',async ev
       longitude:document.getElementById('eventLongitude').value,
       ticketType:document.getElementById('eventTicketType').value,
       ticketTypes:document.getElementById('eventTicketType').value==='Berbayar'
-        ?organizerTicketTypesDraft.map(ticket=>({...ticket,price:String(ticket.price||'').replace(/[^0-9]/g,'')}))
+        ?organizerTicketTypesDraft.map(ticket=>({...ticket,price:String(ticket.price||'').replace(/[^0-9–-]/g,'')}))
         :[],
       ticketPrice:document.getElementById('eventTicketPrice').value.trim(),
       ticketLink:document.getElementById('eventTicketLink').value.trim(),
