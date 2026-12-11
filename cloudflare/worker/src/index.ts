@@ -555,12 +555,13 @@ function cleanEvent(input: EventInput) {
       ? [{ name: "Tiket Umum", price: textValue(input.ticketPrice, 100) }]
       : []))
     : [];
-  const cleanTicketTypes = ticketTypes.map((ticket) => {
+  const cleanTicketTypes = ticketTypes.map((rawTicket) => {
+    const ticket = rawTicket && typeof rawTicket === "object" ? rawTicket : {};
     const quotaText = ticket.quota === null || ticket.quota === undefined || ticket.quota === "" ? "" : String(ticket.quota).trim();
     const quotaNumber = quotaText ? Number(quotaText) : null;
     return {
       name: textValue(ticket.name, 100),
-      price: textValue(ticket.price, 30).replace(/[^0-9]/g, ""),
+      price: textValue(ticket.price, 50).replace(/[^0-9–-]/g, ""),
       quota: quotaNumber !== null && Number.isInteger(quotaNumber) && quotaNumber >= 1 && quotaNumber <= 100000000 ? quotaNumber : null,
       saleStartDate: textValue(ticket.saleStartDate, 10),
       saleEndDate: textValue(ticket.saleEndDate, 10),
@@ -625,8 +626,11 @@ function submissionValidationError(fields: ReturnType<typeof cleanEvent>, poster
     if (!ticketTypes.length) return "Tambahkan minimal satu jenis tiket untuk acara berbayar.";
     for (let index = 0; index < ticketTypes.length; index += 1) {
       const ticket = ticketTypes[index];
-      if (!ticket.name || !ticket.price || !/^\\d+$/.test(ticket.price) || Number(ticket.price) < 1) {
-        return "Nama dan harga wajib diisi untuk setiap jenis tiket.";
+      const priceParts = ticket.price.split(/[–-]/).map(part => Number(part));
+      if (!ticket.name || !ticket.price || !/^\\d+(?:[–-]\\d+)?$/.test(ticket.price) ||
+          priceParts.some(value => !Number.isSafeInteger(value) || value < 1) ||
+          (priceParts.length === 2 && priceParts[1] < priceParts[0])) {
+        return "Nama dan harga tiket harus diisi dengan nominal yang valid untuk setiap jenis tiket.";
       }
       const hasStart = Boolean(ticket.saleStartDate);
       const hasEnd = Boolean(ticket.saleEndDate);
