@@ -28,7 +28,8 @@ type EventRow = {
   venue: string; address: string; district: string; map_link: string;
   latitude: number | null; longitude: number | null; ticket_type: string;
   ticket_price: string; ticket_link: string; registration_info: string;
-  contact_name: string; contact_whatsapp: string; contact_info: string;
+  ticket_types_json: string;
+  contact_name: string; contact_whatsapp: string; contact_info: string; contact_alternative: string;
   responsibility_letter_name: string; poster_path: string; poster_name: string;
   poster_content_type: string; responsibility_letter_path: string; status: string;
   admin_note: string; created_at: string; updated_at: string; published_at: string;
@@ -148,11 +149,18 @@ async function toEvent(row: EventRow, origin: string, env: Env) {
     longitude: row.longitude,
     ticketType: row.ticket_type,
     ticketPrice: row.ticket_price,
+    ticketTypes: parseJson<Array<{ name: string; price: string; quota: number | null; saleStartDate: string; saleEndDate: string; description: string }>>(
+      row.ticket_types_json,
+      row.ticket_type === "Berbayar" && row.ticket_price
+        ? [{ name: "Tiket Umum", price: row.ticket_price, quota: null, saleStartDate: "", saleEndDate: "", description: "" }]
+        : [],
+    ),
     ticketLink: row.ticket_link,
     registrationInfo: row.registration_info,
     contactName: row.contact_name || "",
     contactWhatsapp: row.contact_whatsapp || "",
     contactInfo: row.contact_info || "",
+    contactAlternative: row.contact_alternative || "",
     responsibilityLetterName: row.responsibility_letter_name,
     posterPath: row.poster_path,
     posterName: row.poster_name,
@@ -308,8 +316,12 @@ type EventInput = {
   supportingLinks?: string[]; format?: string; startDate?: string; endDate?: string;
   startTime?: string; endTime?: string; venue?: string; address?: string; district?: string;
   mapLink?: string; latitude?: string | number; longitude?: string | number;
-  ticketType?: string; ticketPrice?: string; ticketLink?: string; registrationInfo?: string;
-  contactName?: string; contactWhatsapp?: string; contactInfo?: string;
+  ticketType?: string; ticketPrice?: string; ticketTypes?: Array<{
+    name?: string; price?: string | number; quota?: string | number | null;
+    saleStartDate?: string; saleEndDate?: string; description?: string;
+  }>;
+  ticketLink?: string; registrationInfo?: string;
+  contactName?: string; contactWhatsapp?: string; contactInfo?: string; contactAlternative?: string;
   status?: string; posterUrl?: string; posterName?: string;
   responsibilityLetterName?: string;
   submissionKey?: string;
@@ -537,6 +549,24 @@ function cleanEvent(input: EventInput) {
     : [];
   const latitude = Number(input.latitude);
   const longitude = Number(input.longitude);
+  const rawTicketTypes = Array.isArray(input.ticketTypes) ? input.ticketTypes.slice(0, 100) : [];
+  const ticketTypes = input.ticketType === "Berbayar"
+    ? (rawTicketTypes.length ? rawTicketTypes : (textValue(input.ticketPrice, 100)
+      ? [{ name: "Tiket Umum", price: textValue(input.ticketPrice, 100) }]
+      : []))
+    : [];
+  const cleanTicketTypes = ticketTypes.map((ticket) => {
+    const quotaText = ticket.quota === null || ticket.quota === undefined || ticket.quota === "" ? "" : String(ticket.quota).trim();
+    const quotaNumber = quotaText ? Number(quotaText) : null;
+    return {
+      name: textValue(ticket.name, 100),
+      price: textValue(ticket.price, 30).replace(/[^0-9]/g, ""),
+      quota: quotaNumber !== null && Number.isInteger(quotaNumber) && quotaNumber >= 1 && quotaNumber <= 100000000 ? quotaNumber : null,
+      saleStartDate: textValue(ticket.saleStartDate, 10),
+      saleEndDate: textValue(ticket.saleEndDate, 10),
+      description: textValue(ticket.description, 500),
+    };
+  });
   return {
     title: textValue(input.title, 200),
     category: textValue(input.category, 100),
@@ -555,12 +585,14 @@ function cleanEvent(input: EventInput) {
     latitude: Number.isFinite(latitude) && input.latitude !== "" && latitude >= -90 && latitude <= 90 ? latitude : null,
     longitude: Number.isFinite(longitude) && input.longitude !== "" && longitude >= -180 && longitude <= 180 ? longitude : null,
     ticket_type: input.ticketType === "Berbayar" ? "Berbayar" : "Gratis",
-    ticket_price: textValue(input.ticketPrice, 100),
+    ticket_price: cleanTicketTypes[0]?.price || "",
+    ticket_types_json: JSON.stringify(cleanTicketTypes),
     ticket_link: /^https?:\/\//i.test(String(input.ticketLink || "")) ? textValue(input.ticketLink, 1000) : "",
     registration_info: textValue(input.registrationInfo, 2000),
     contact_name: textValue(input.contactName, 100),
     contact_whatsapp: textValue(input.contactWhatsapp, 24),
     contact_info: textValue(input.contactInfo, 500),
+    contact_alternative: textValue(input.contactAlternative, 200),
     responsibility_letter_name: textValue(input.responsibilityLetterName, 200),
   };
 }
@@ -588,7 +620,22 @@ function submissionValidationError(fields: ReturnType<typeof cleanEvent>, poster
     return "Waktu selesai tidak boleh sebelum waktu mulai.";
   }
   if (!fields.venue) return "Lokasi atau nama tempat acara wajib diisi.";
-  if (fields.ticket_type === "Berbayar" && !fields.ticket_price) return "Harga tiket wajib diisi untuk acara berbayar.";
+  if (fields.ticket_type === "Berbayar") {
+    const ticketTypes = parseJson<Array<{ name: string; price: string; saleStartDate: string; saleEndDate: string }>>(fields.ticket_types_json, []);
+    if (!ticketTypes.length) return "Tambahkan minimal satu jenis tiket untuk acara berbayar.";
+    for (let index = 0; index < ticketTypes.length; index += 1) {
+      const ticket = ticketTypes[index];
+      if (!ticket.name || !ticket.price || !/^\\d+$/.test(ticket.price) || Number(ticket.price) < 1) {
+        return "Nama dan harga wajib diisi untuk setiap jenis tiket.";
+      }
+      const hasStart = Boolean(ticket.saleStartDate);
+      const hasEnd = Boolean(ticket.saleEndDate);
+      if (hasStart !== hasEnd) return "Tanggal mulai dan akhir penjualan harus diisi berpasangan untuk setiap jenis tiket.";
+      if (hasStart && (!isValidIsoDate(ticket.saleStartDate) || !isValidIsoDate(ticket.saleEndDate) || ticket.saleEndDate < ticket.saleStartDate)) {
+        return "Periksa kembali tanggal penjualan pada setiap jenis tiket.";
+      }
+    }
+  }
   return "";
 }
 
@@ -841,6 +888,9 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (!Object.prototype.hasOwnProperty.call(body, "contactName")) fields.contact_name = existing.contact_name || "";
     if (!Object.prototype.hasOwnProperty.call(body, "contactWhatsapp")) fields.contact_whatsapp = existing.contact_whatsapp || "";
     if (!Object.prototype.hasOwnProperty.call(body, "contactInfo")) fields.contact_info = existing.contact_info || "";
+    if (!Object.prototype.hasOwnProperty.call(body, "contactAlternative")) fields.contact_alternative = existing.contact_alternative || "";
+    if (!Object.prototype.hasOwnProperty.call(body, "ticketTypes")) fields.ticket_types_json = existing.ticket_types_json || "[]";
+    if (!Object.prototype.hasOwnProperty.call(body, "ticketTypes")) fields.ticket_price = existing.ticket_price || "";
     if (!fields.title) return failure("Nama acara wajib diisi.", 400);
     const submittedPosterPath = body.posterUrl ? drivePosterUrl(textValue(body.posterUrl, 1000)) : "";
     if (body.posterUrl && !submittedPosterPath) return failure("Gunakan tautan berbagi file Google Drive yang valid.", 400);
