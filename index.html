@@ -8629,15 +8629,97 @@ function newOrganizerSubmissionKey(){
   const bytes=new Uint8Array(16);window.crypto.getRandomValues(bytes);
   return Array.from(bytes,value=>value.toString(16).padStart(2,'0')).join('');
 }
+let organizerTicketTypesDraft=[];
+let organizerTicketTypeCounter=0;
+function syncLegacyTicketPrice(){
+  const field=document.getElementById('eventTicketPrice');
+  if(field)field.value=document.getElementById('eventTicketType').value==='Berbayar'
+    ?String(organizerTicketTypesDraft[0]?.price||'')
+    :'';
+}
+function createOrganizerTicketField(labelText,key,value,type='text',options={}){
+  const label=document.createElement('label');
+  label.className='organizer-ticket-editor-field'+(options.wide?' is-wide':'');
+  const title=document.createElement('span');
+  title.textContent=labelText+(options.required?' *':'');
+  const input=options.multiline?document.createElement('textarea'):document.createElement('input');
+  if(!options.multiline)input.type=type;
+  else input.rows=2;
+  input.className='organizer-ticket-field-input';
+  input.dataset.ticketField=key;
+  input.value=value==null?'':String(value);
+  if(options.placeholder)input.placeholder=options.placeholder;
+  if(options.min!==undefined)input.min=String(options.min);
+  if(options.step!==undefined)input.step=String(options.step);
+  if(options.maxlength)input.maxLength=options.maxlength;
+  if(options.inputmode)input.inputMode=options.inputmode;
+  input.addEventListener('input',()=>{
+    const index=Number(label.closest('[data-ticket-index]')?.dataset.ticketIndex);
+    if(!Number.isInteger(index)||!organizerTicketTypesDraft[index])return;
+    organizerTicketTypesDraft[index][key]=input.value;
+    syncLegacyTicketPrice();
+  });
+  label.append(title,input);
+  return label;
+}
+function renderOrganizerTicketTypes(){
+  const list=document.getElementById('eventTicketTypesList');
+  const count=document.getElementById('eventTicketTypesCount');
+  if(!list||!count)return;
+  list.replaceChildren();
+  count.textContent=organizerTicketTypesDraft.length+' jenis tiket';
+  organizerTicketTypesDraft.forEach((ticket,index)=>{
+    const card=document.createElement('article');
+    card.className='organizer-ticket-editor-card';
+    card.dataset.ticketIndex=String(index);
+    const head=document.createElement('div');head.className='organizer-ticket-editor-head';
+    const title=document.createElement('strong');title.textContent='Jenis Tiket '+(index+1);
+    const remove=document.createElement('button');remove.type='button';remove.className='organizer-ticket-remove';remove.textContent='Hapus';
+    remove.setAttribute('aria-label','Hapus jenis tiket '+(ticket.name||index+1));
+    remove.addEventListener('click',()=>{
+      organizerTicketTypesDraft.splice(index,1);
+      renderOrganizerTicketTypes();
+      syncLegacyTicketPrice();
+    });
+    head.append(title,remove);
+    const fields=document.createElement('div');fields.className='organizer-ticket-editor-grid';
+    fields.append(
+      createOrganizerTicketField('Nama tiket','name',ticket.name,'text',{required:true,placeholder:'Contoh: Reguler',maxlength:100}),
+      createOrganizerTicketField('Harga (Rupiah)','price',ticket.price,'number',{required:true,placeholder:'Contoh: 50000',min:1,step:1,inputmode:'numeric'}),
+      createOrganizerTicketField('Kuota tiket (opsional)','quota',ticket.quota,'number',{placeholder:'Contoh: 100',min:1,step:1,inputmode:'numeric'}),
+      createOrganizerTicketField('Mulai penjualan (opsional)','saleStartDate',ticket.saleStartDate,'date'),
+      createOrganizerTicketField('Akhir penjualan (opsional)','saleEndDate',ticket.saleEndDate,'date'),
+      createOrganizerTicketField('Keterangan tiket (opsional)','description',ticket.description,'text',{wide:true,placeholder:'Contoh: Termasuk tempat duduk khusus atau merchandise.',maxlength:500})
+    );
+    card.append(head,fields);
+    list.appendChild(card);
+  });
+  syncLegacyTicketPrice();
+}
+function addOrganizerTicketType(ticket={}){
+  organizerTicketTypesDraft.push({
+    name:String(ticket.name||''),
+    price:String(ticket.price||'').replace(/[^0-9]/g,''),
+    quota:ticket.quota==null?'':String(ticket.quota),
+    saleStartDate:String(ticket.saleStartDate||''),
+    saleEndDate:String(ticket.saleEndDate||''),
+    description:String(ticket.description||'')
+  });
+  renderOrganizerTicketTypes();
+  const names=document.querySelectorAll('#eventTicketTypesList [data-ticket-field="name"]');
+  names[names.length-1]?.focus();
+}
+document.getElementById('addEventTicketType').addEventListener('click',()=>addOrganizerTicketType());
 function resetOrganizerEventForm(){
   editingEventId='';existingPosterUrl='';currentSubmissionKey=newOrganizerSubmissionKey();
+  organizerTicketTypesDraft=[];
   document.getElementById('organizerEventForm').reset();
   const categoryPrompt=document.querySelector('#eventCategory option[value=""]');if(categoryPrompt)categoryPrompt.textContent='Pilih kategori acara';
   updateOrganizerCategoryHelp();
   document.getElementById('eventFormat').value='Luring';
   document.getElementById('eventTicketType').value='Gratis';
+  renderOrganizerTicketTypes();
   renderOrganizerTicketType();
-  document.getElementById('eventTicketPriceWrap').hidden=true;
   document.getElementById('eventPosterUrl').value='';
   renderOrganizerLocationMode();
   organizerStep=1;renderOrganizerStep();updateOrganizerPreview();organizerSetMessage('organizerFormMessage','');
@@ -8674,16 +8756,25 @@ function openOrganizerEventForEdit(item){
   setEventField('eventLatitude',item.latitude);
   setEventField('eventLongitude',item.longitude);
   setEventField('eventTicketType',item.ticketType||'Gratis');
+  const existingTicketTypes=Array.isArray(item.ticketTypes)?item.ticketTypes:[];
+  organizerTicketTypesDraft=(item.ticketType||'Gratis')==='Berbayar'
+    ?(existingTicketTypes.length?existingTicketTypes.map(ticket=>({
+      name:String(ticket.name||''),price:String(ticket.price||'').replace(/[^0-9]/g,''),
+      quota:ticket.quota==null?'':String(ticket.quota),
+      saleStartDate:String(ticket.saleStartDate||''),saleEndDate:String(ticket.saleEndDate||''),
+      description:String(ticket.description||'')
+    })):(item.ticketPrice?[{name:'Tiket Umum',price:String(item.ticketPrice).replace(/[^0-9]/g,''),quota:'',saleStartDate:'',saleEndDate:'',description:''}]:[]))
+    :[];
+  renderOrganizerTicketTypes();
   renderOrganizerTicketType();
-  setEventField('eventTicketPrice',item.ticketPrice);
   setEventField('eventTicketLink',item.ticketLink);
   setEventField('eventRegistrationInfo',item.registrationInfo);
   setEventField('eventContactName',item.contactName);
   setEventField('eventContactWhatsapp',item.contactWhatsapp);
   setEventField('eventContactInfo',item.contactInfo);
+  setEventField('eventContactAlternative',item.contactAlternative);
   setEventField('eventPosterUrl',existingPosterUrl);
   renderOrganizerLocationMode();
-  document.getElementById('eventTicketPriceWrap').hidden=document.getElementById('eventTicketType').value!=='Berbayar';
   document.getElementById('eventConsent').checked=true;
   document.getElementById('organizerProfileNote').textContent='Perbaiki pengajuan acara ini sesuai catatan admin. Setelah dikirim ulang, status kembali menjadi menunggu verifikasi.';
   organizerStep=1;renderOrganizerStep();updateOrganizerPreview();
@@ -8755,8 +8846,33 @@ function validateOrganizerStep(){
       return false;
     }
   }
-  if(organizerStep===3&&document.getElementById('eventTicketType').value==='Berbayar'&&!document.getElementById('eventTicketPrice').value.trim()){
-    document.getElementById('eventTicketPrice').focus();organizerSetMessage('organizerFormMessage','Isi harga tiket untuk acara berbayar.','error');return false;
+  if(organizerStep===3&&document.getElementById('eventTicketType').value==='Berbayar'){
+    if(!organizerTicketTypesDraft.length){
+      organizerSetMessage('organizerFormMessage','Tambahkan minimal satu jenis tiket untuk acara berbayar.','error');
+      document.getElementById('addEventTicketType').focus();return false;
+    }
+    for(let index=0;index<organizerTicketTypesDraft.length;index++){
+      const ticket=organizerTicketTypesDraft[index];
+      const card=document.querySelector('#eventTicketTypesList [data-ticket-index="'+index+'"]');
+      if(!ticket.name.trim()||!ticket.price.trim()||!/^\\d+$/.test(ticket.price)||Number(ticket.price)<1){
+        organizerSetMessage('organizerFormMessage','Isi nama dan harga yang valid untuk setiap jenis tiket.','error');
+        const field=!ticket.name.trim()?'name':'price';
+        card?.querySelector('[data-ticket-field="'+field+'"]')?.focus();return false;
+      }
+      if(ticket.quota&&(!/^\\d+$/.test(ticket.quota)||Number(ticket.quota)<1)){
+        organizerSetMessage('organizerFormMessage','Kuota harus berupa bilangan bulat lebih dari nol.','error');
+        card?.querySelector('[data-ticket-field="quota"]')?.focus();return false;
+      }
+      const hasStart=!!ticket.saleStartDate,hasEnd=!!ticket.saleEndDate;
+      if(hasStart!==hasEnd){
+        organizerSetMessage('organizerFormMessage','Tanggal mulai dan akhir penjualan harus diisi berpasangan.','error');
+        card?.querySelector('[data-ticket-field="'+(hasStart?'saleEndDate':'saleStartDate')+'"]')?.focus();return false;
+      }
+      if(hasStart&&(ticket.saleEndDate<ticket.saleStartDate||Number.isNaN(new Date(ticket.saleStartDate+'T00:00:00').getTime())||Number.isNaN(new Date(ticket.saleEndDate+'T00:00:00').getTime()))){
+        organizerSetMessage('organizerFormMessage','Periksa kembali tanggal penjualan. Tanggal akhir tidak boleh lebih awal daripada tanggal mulai.','error');
+        card?.querySelector('[data-ticket-field="saleStartDate"]')?.focus();return false;
+      }
+    }
   }
   return true;
 }
@@ -8785,13 +8901,14 @@ function renderOrganizerTicketType(){
     card.setAttribute('aria-pressed',String(selected));
   });
   const paid=type==='Berbayar';
-  document.getElementById('eventTicketPriceWrap').hidden=!paid;
+  document.getElementById('eventTicketTypesWrap').hidden=!paid;
   document.getElementById('organizerTicketFreeNote').hidden=paid;
   const heading=document.getElementById('organizerRegistrationHeading');
   const intro=document.getElementById('organizerRegistrationIntro');
   const label=document.getElementById('eventTicketLinkLabel');
   const help=document.getElementById('eventTicketLinkHelp');
   const link=document.getElementById('eventTicketLink');
+  const termsLabel=document.querySelector('label:has(#eventRegistrationInfo) span');
   if(heading)heading.textContent=paid?'Pembelian & Pendaftaran':'Pendaftaran & Informasi Peserta';
   if(intro)intro.textContent=paid
     ?'Tambahkan cara memperoleh tiket dan informasi bagi calon peserta.'
@@ -8801,6 +8918,8 @@ function renderOrganizerTicketType(){
     ?'Masukkan tautan resmi pembelian atau reservasi tiket jika tersedia.'
     :'Masukkan tautan formulir pendaftaran atau reservasi peserta jika tersedia.';
   if(link)link.placeholder=paid?'https://tautan-pembelian-tiket.com':'https://formulir-pendaftaran.com';
+  if(termsLabel)termsLabel.firstChild.textContent=paid?'Syarat pembelian dan pendaftaran ':'Syarat pendaftaran ';
+  syncLegacyTicketPrice();
 }
 document.querySelectorAll('.organizer-ticket-choice').forEach(card=>{
   card.addEventListener('click',()=>{
@@ -8811,10 +8930,7 @@ document.querySelectorAll('.organizer-ticket-choice').forEach(card=>{
 });
 document.getElementById('eventTicketType').addEventListener('change',()=>{
   const nextType=document.getElementById('eventTicketType').value;
-  if(nextType!==renderedOrganizerTicketType){
-    document.getElementById('eventTicketLink').value='';
-    if(nextType==='Gratis')document.getElementById('eventTicketPrice').value='';
-  }
+  if(nextType==='Berbayar'&&!organizerTicketTypesDraft.length)addOrganizerTicketType();
   renderOrganizerTicketType();
 });
 document.getElementById('eventTitle').addEventListener('input',updateOrganizerPreview);
@@ -8856,12 +8972,16 @@ document.getElementById('organizerEventForm').addEventListener('submit',async ev
       latitude:document.getElementById('eventLatitude').value,
       longitude:document.getElementById('eventLongitude').value,
       ticketType:document.getElementById('eventTicketType').value,
+      ticketTypes:document.getElementById('eventTicketType').value==='Berbayar'
+        ?organizerTicketTypesDraft.map(ticket=>({...ticket,price:String(ticket.price||'').replace(/[^0-9]/g,'')}))
+        :[],
       ticketPrice:document.getElementById('eventTicketPrice').value.trim(),
       ticketLink:document.getElementById('eventTicketLink').value.trim(),
       registrationInfo:document.getElementById('eventRegistrationInfo').value.trim(),
       contactName:document.getElementById('eventContactName').value.trim(),
       contactWhatsapp:document.getElementById('eventContactWhatsapp').value.trim(),
       contactInfo:document.getElementById('eventContactInfo').value.trim(),
+      contactAlternative:document.getElementById('eventContactAlternative').value.trim(),
       posterUrl,
       posterName:'Poster Google Drive',
       status:'pending',
