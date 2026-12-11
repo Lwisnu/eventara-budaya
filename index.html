@@ -5954,7 +5954,7 @@ body{background:var(--ivory);color:var(--forest)}
                     <p class="organizer-preview-meta" id="previewDate"></p>
                     <p class="organizer-preview-meta" id="previewLocation"></p>
                     <p id="previewDescription"></p>
-                    <div class="organizer-preview-extra"><span id="previewTicket">Informasi tiket belum diisi.</span><span id="previewContact">Narahubung belum dicantumkan.</span></div>
+                    <div class="organizer-preview-extra"><span id="previewTicket">Informasi tiket belum diisi.</span><span id="previewContact">Narahubung belum dicantumkan.</span><span id="previewOrganizer">Penyelenggara belum diisi.</span></div>
                   </div>
                 </div>
               </section>
@@ -6366,8 +6366,8 @@ function openPublicEventDetail(item){
   loadPublicPublisherAvatar(item.ownerId);
   const organizerByline=document.getElementById('detailOrganizerByline');
   const hasOrganizer=!!(item.organizerName&&String(item.organizerName).trim());
-  document.getElementById('detailOrganizerHeader').textContent=hasOrganizer?String(item.organizerName).trim():'';
-  organizerByline.hidden=!hasOrganizer;
+  document.getElementById('detailOrganizerHeader').textContent=hasOrganizer?String(item.organizerName).trim():'Belum dicantumkan';
+  organizerByline.hidden=false;
   document.getElementById('detailTicketFact').textContent=values.ticketFact||'Informasi tiket belum tersedia.';
   setDetailTicketBadge(values.ticketFact);
   renderPublicEventTicketTypes(item);
@@ -9278,6 +9278,7 @@ function updateOrganizerPreview(){
   document.getElementById('previewDate').textContent=(v('eventStartDate')||'Tanggal mulai')+(v('eventEndDate')&&v('eventEndDate')!==v('eventStartDate')?' – '+v('eventEndDate'):'');
   document.getElementById('previewLocation').textContent=(v('eventVenue')||'Tempat belum diisi')+' · '+v('eventDistrict');
   document.getElementById('previewDescription').textContent=v('eventDescription')||'Deskripsi acara akan tampil di sini.';
+  document.getElementById('previewOrganizer').textContent=v('eventOrganizerName')?'Penyelenggara: '+v('eventOrganizerName'):'Penyelenggara belum diisi.';
   const paid=v('eventTicketType')==='Berbayar';
   const ticketCount=paid?organizerTicketTypesDraft.length:0;
   document.getElementById('previewTicket').textContent=paid?'Berbayar · '+ticketCount+' jenis tiket':'Gratis';
@@ -9341,6 +9342,7 @@ document.getElementById('eventEndDate').addEventListener('change',updateOrganize
 document.getElementById('eventVenue').addEventListener('input',updateOrganizerPreview);
 document.getElementById('eventDistrict').addEventListener('change',updateOrganizerPreview);
 document.getElementById('eventDescription').addEventListener('input',updateOrganizerPreview);
+document.getElementById('eventOrganizerName').addEventListener('input',updateOrganizerPreview);
 function normalizeOrganizerDrivePosterUrl(value){
   const raw=String(value||'').trim();
   if(!raw)return '';
