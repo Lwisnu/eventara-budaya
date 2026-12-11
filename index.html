@@ -5580,10 +5580,6 @@ body{background:var(--ivory);color:var(--forest)}
                   <textarea id="eventDescription" rows="3" required maxlength="10000" placeholder="Jelaskan kegiatan dan rangkaian acara."></textarea>
                   <small>Ceritakan secara ringkas tentang kegiatan, tujuan, dan rangkaian acara.</small>
                 </label>
-                <label class="organizer-step-one-field-wide">Relevansi budaya <em>*</em>
-                  <textarea id="eventCulturalRelevance" rows="3" required maxlength="3000" placeholder="Jelaskan kaitan acara dengan seni, tradisi, kriya, sejarah, sastra, atau budaya lokal."></textarea>
-                  <small>Terangkan nilai budaya yang diangkat atau dilestarikan melalui acara ini.</small>
-                </label>
                 <label class="organizer-step-one-field-wide">Tautan informasi / pengumuman resmi <span class="organizer-field-optional">OPSIONAL</span>
                   <span class="organizer-step-one-input-with-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/></svg><textarea id="eventSupportingLinks" rows="2" placeholder="Satu tautan per baris (opsional)."></textarea></span>
                   <small>Gunakan tautan resmi seperti website atau media sosial acara.</small>
@@ -8567,7 +8563,6 @@ function openOrganizerEventForEdit(item){
   setEventField('eventTitle',item.title);
   setOrganizerEventCategory(item.category);
   setEventField('eventDescription',item.description);
-  setEventField('eventCulturalRelevance',item.culturalRelevance);
   setEventField('eventSupportingLinks',Array.isArray(item.supportingLinks)?item.supportingLinks.join('\n'):'');
   setEventField('eventFormat',item.format||'Luring');
   setEventField('eventStartDate',item.startDate);
@@ -8724,7 +8719,6 @@ document.getElementById('organizerEventForm').addEventListener('submit',async ev
       title:document.getElementById('eventTitle').value.trim(),
       category:document.getElementById('eventCategory').value,
       description:document.getElementById('eventDescription').value.trim(),
-      culturalRelevance:document.getElementById('eventCulturalRelevance').value.trim(),
       supportingLinks:document.getElementById('eventSupportingLinks').value.split('\n').map(v=>v.trim()).filter(Boolean),
       format:document.getElementById('eventFormat').value,
       startDate:document.getElementById('eventStartDate').value,
