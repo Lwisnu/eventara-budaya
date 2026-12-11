@@ -9319,7 +9319,7 @@ document.getElementById('organizerEventForm').addEventListener('submit',async ev
     const firstPoster=uploadedGallery[0];
     const posterUrl=firstPoster.url||'';
     organizerSetMessage('organizerFormMessage','Menyimpan pengajuan acara…');
-    const payload=
+    const payload={
       title:document.getElementById('eventTitle').value.trim(),
       category:document.getElementById('eventCategory').value,
       description:document.getElementById('eventDescription').value.trim(),
