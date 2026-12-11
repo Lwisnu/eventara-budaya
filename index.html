@@ -1390,6 +1390,7 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   -webkit-overflow-scrolling: touch;
 }
 .upcoming-agenda-list::-webkit-scrollbar { display: none; }
+.upcoming-agenda-list.is-auto-scrolling { scroll-snap-type: none; scroll-behavior: auto; }
 .upcoming-agenda-card {
   flex: 0 0 calc((100% - 39px) / 4);
   scroll-snap-align: start;
@@ -7010,6 +7011,8 @@ function stopUpcomingAgendaAuto(){
     upcomingAgendaAnimationFrame=0;
   }
   upcomingAgendaPreviousFrame=0;
+  const list=document.getElementById('upcomingAgendaList');
+  if(list)list.classList.remove('is-auto-scrolling');
 }
 function startUpcomingAgendaAuto(){
   stopUpcomingAgendaAuto();
@@ -7018,6 +7021,7 @@ function startUpcomingAgendaAuto(){
   if(!carousel||!list||upcomingAgendaLoopDistance<=0||document.hidden)return;
   if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   if(carousel.matches(':hover')||carousel.contains(document.activeElement)||document.querySelector('dialog[open]'))return;
+  list.classList.add('is-auto-scrolling');
   const animate=timestamp=>{
     if(!list.isConnected||document.hidden||
       (window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)||
