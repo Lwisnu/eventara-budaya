@@ -6572,7 +6572,7 @@ function renderCompletedEvents(){
     imageWrap.append(image,badge);
     const copy=document.createElement('span');copy.className='completed-event-copy';
     const category=document.createElement('span');category.className='completed-event-category';
-    category.textContent=item.category||'Acara budaya';
+    category.textContent=getEventCategoryLabel(item.category);
     const title=document.createElement('strong');title.textContent=item.title||'Tanpa nama';
     const date=document.createElement('span');date.className='completed-event-meta';
     date.innerHTML=eventIcon('calendar');
@@ -6681,7 +6681,7 @@ function renderNearbyRecommendations(){
     copy.className='iven-explore-copy';
     const category=document.createElement('span');
     category.className='iven-explore-category';
-    category.textContent=item.category||'Acara budaya';
+    category.textContent=getEventCategoryLabel(item.category);
     const title=document.createElement('strong');
     title.textContent=item.title||'Tanpa nama';
     const date=document.createElement('span');
@@ -7734,7 +7734,7 @@ function renderOrganizerDashboard(){
     poster.onerror=()=>{if(poster.src!==fallbackEventImage)poster.src=fallbackEventImage;};
     posterWrap.appendChild(poster);
     const left=document.createElement('div');left.className='organizer-dashboard-event-copy';
-    const category=document.createElement('span');category.className='event-kicker';category.textContent=item.category||'Acara budaya';
+    const category=document.createElement('span');category.className='event-kicker';category.textContent=getEventCategoryLabel(item.category);
     const title=document.createElement('h4');title.textContent=item.title||'Tanpa nama';
     const meta=document.createElement('p');meta.textContent=(item.startDate||'Tanggal belum diatur')+(item.startTime?' · '+item.startTime:'');
     const location=document.createElement('p');location.textContent=[item.venue,item.district].filter(Boolean).join(' · ')||'Lokasi belum diatur';
