@@ -164,7 +164,7 @@ export const handler = router({
       if (!profile) return error('Lengkapi profil penyelenggara sebelum mengajukan acara.', 400);
       const fields = cleanEvent(input);
       if (!fields.title) return error('Nama acara wajib diisi.', 400);
-      if (input.status === 'pending' && (!input.posterBase64 || !fields.startDate || !fields.endDate || !fields.venue || !fields.culturalRelevance)) return error('Poster, tanggal, lokasi, dan relevansi budaya wajib dilengkapi untuk pengajuan.', 400);
+      if (input.status === 'pending' && (!input.posterBase64 || !fields.startDate || !fields.endDate || !fields.venue)) return error('Poster, tanggal, dan lokasi wajib dilengkapi untuk pengajuan.', 400);
       const id = 'evt_' + crypto.randomUUID().replace(/-/g, '');
       let posterPath = '';
       if (input.posterBase64 && input.posterContentType && ['image/jpeg', 'image/png', 'application/pdf'].includes(input.posterContentType)) {
@@ -204,8 +204,10 @@ export const handler = router({
       const [profile] = await db.get<Record<string, unknown>>('organizer_profiles', [user.userId], { consistent: true });
       if (!profile) return error('Profil penyelenggara tidak ditemukan.', 400);
       const fields = cleanEvent(input);
+      // The form no longer collects cultural relevance. Keep any legacy value when an existing event is edited.
+      if (!Object.prototype.hasOwnProperty.call(input, 'culturalRelevance')) fields.culturalRelevance = String(existing.culturalRelevance || '');
       if (!fields.title) return error('Nama acara wajib diisi.', 400);
-      if (input.status === 'pending' && (!fields.startDate || !fields.endDate || !fields.venue || !fields.culturalRelevance || (!(input.posterBase64) && !existing.posterPath))) return error('Poster, tanggal, lokasi, dan relevansi budaya wajib dilengkapi untuk pengajuan.', 400);
+      if (input.status === 'pending' && (!fields.startDate || !fields.endDate || !fields.venue || (!(input.posterBase64) && !existing.posterPath))) return error('Poster, tanggal, dan lokasi wajib dilengkapi untuk pengajuan.', 400);
       let posterPath = String(existing.posterPath || '');
       if (input.posterBase64 && input.posterContentType && ['image/jpeg', 'image/png', 'application/pdf'].includes(input.posterContentType)) {
         posterPath = 'event-posters/' + safe(user.userId) + '/' + id + '/' + safe(input.posterName || 'poster');
