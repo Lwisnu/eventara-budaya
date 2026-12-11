@@ -2,7 +2,6 @@ import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
 
 interface Env {
   DB: D1Database;
-  MEDIA?: R2Bucket;
   OIDC_ISSUER: string;
   OIDC_AUDIENCE: string;
   OIDC_JWKS_URL: string;
@@ -124,17 +123,12 @@ function drivePosterUrl(value: string) {
 }
 
 type StoredPoster = {
-  key?: string;
-  url?: string;
+  url: string;
   name: string;
   contentType: string;
 };
 
-function publicMediaUrl(origin: string, key: string) {
-  return origin + "/api/public/media/" + key.split("/").map(part => encodeURIComponent(part)).join("/");
-}
-
-async function normalizePosterGallery(input: unknown, user: AuthUser, env: Env): Promise<{ items: StoredPoster[]; error: string }> {
+function normalizePosterGallery(input: unknown): { items: StoredPoster[]; error: string } {
   if (!Array.isArray(input)) return { items: [], error: "Format galeri poster tidak valid." };
   if (input.length < 1 || input.length > 10) return { items: [], error: "Satu acara harus memiliki 1 sampai 10 poster." };
   const items: StoredPoster[] = [];
@@ -142,34 +136,15 @@ async function normalizePosterGallery(input: unknown, user: AuthUser, env: Env):
   for (const raw of input) {
     if (!raw || typeof raw !== "object") return { items: [], error: "Data poster tidak valid." };
     const item = raw as Record<string, unknown>;
-    const key = textValue(item.key, 400);
-    const name = textValue(item.name, 180) || "Poster acara";
-    const suppliedType = textValue(item.contentType, 40).toLowerCase();
-    if (key) {
-      const prefix = "posters/" + encodeURIComponent(user.subject) + "/";
-      if (!key.startsWith(prefix) || key.includes("..") ||
-          !/^posters\/[^/]+\/[A-Za-z0-9-]+\.(?:jpg|png|webp)$/.test(key)) {
-        return { items: [], error: "Poster tidak dikenali. Unggah kembali gambar tersebut." };
-      }
-      if (!env.MEDIA) return { items: [], error: "Penyimpanan poster belum dikonfigurasi. Hubungi administrator." };
-      const object = await env.MEDIA.head(key);
-      if (!object || object.customMetadata?.ownerId !== user.subject) {
-        return { items: [], error: "Poster tidak ditemukan atau bukan milik akun penyelenggara ini." };
-      }
-      const contentType = String(object.httpMetadata?.contentType || suppliedType);
-      if (!["image/jpeg", "image/png", "image/webp"].includes(contentType)) {
-        return { items: [], error: "Jenis berkas poster tidak didukung." };
-      }
-      if (seen.has(key)) continue;
-      seen.add(key);
-      items.push({ key, name, contentType });
-    } else {
-      const url = drivePosterUrl(textValue(item.url, 1000));
-      if (!url) return { items: [], error: "Poster lama harus berupa tautan gambar Google Drive yang valid." };
-      if (seen.has(url)) continue;
-      seen.add(url);
-      items.push({ url, name, contentType: suppliedType || "image/*" });
-    }
+    const url = drivePosterUrl(textValue(item.url, 1000));
+    if (!url) return { items: [], error: "Setiap poster harus menggunakan tautan berbagi Google Drive yang valid." };
+    if (seen.has(url)) continue;
+    seen.add(url);
+    items.push({
+      url,
+      name: textValue(item.name, 180) || "Poster acara",
+      contentType: "image/*",
+    });
   }
   if (!items.length) return { items: [], error: "Tambahkan minimal satu poster acara." };
   return { items, error: "" };
@@ -191,8 +166,7 @@ async function toEvent(row: EventRow, origin: string, env: Env) {
       : [];
   const storedPosters = parseJson<StoredPoster[]>(row.poster_gallery_json, []);
   const posterGallery = storedPosters.map(poster => ({
-    key: poster.key || "",
-    url: poster.key ? publicMediaUrl(origin, poster.key) : poster.url || "",
+    url: poster.url || "",
     name: poster.name || "Poster acara",
     contentType: poster.contentType || "image/*",
   })).filter(poster => !!poster.url);
@@ -762,58 +736,10 @@ async function route(request: Request, env: Env): Promise<Response> {
   const method = request.method.toUpperCase();
 
   if (method === "GET" && path === "/api/_healthcheck") {
-    return response({ message: "Success", service: "eventara-budaya-api", storage: env.MEDIA ? "cloudflare-r2-d1" : "cloudflare-d1" });
+    return response({ message: "Success", service: "eventara-budaya-api", storage: "cloudflare-d1-google-drive-links" });
   }
 
   const user = await authenticate(request, env);
-
-  const publicMediaMatch = path.match(/^\/api\/public\/media\/(.+)$/);
-  if (method === "GET" && publicMediaMatch) {
-    if (!env.MEDIA) return failure("Penyimpanan poster belum tersedia.", 404);
-    let key = "";
-    try { key = decodeURIComponent(publicMediaMatch[1]); } catch { return failure("Alamat poster tidak valid.", 400); }
-    if (!key.startsWith("posters/") || key.includes("..") || key.includes("\\")) return failure("Alamat poster tidak valid.", 400);
-    const object = await env.MEDIA.get(key);
-    if (!object) return failure("Poster tidak ditemukan.", 404);
-    const headers = new Headers();
-    object.writeHttpMetadata(headers);
-    headers.set("Content-Type", object.httpMetadata?.contentType || "application/octet-stream");
-    headers.set("Cache-Control", "public, max-age=31536000, immutable");
-    headers.set("X-Content-Type-Options", "nosniff");
-    if (object.httpEtag) headers.set("ETag", object.httpEtag);
-    return new Response(object.body, { headers });
-  }
-
-  if (method === "POST" && path === "/api/organizer/media") {
-    if (!user) return failure("Autentikasi diperlukan.", 401);
-    if (!env.MEDIA) return failure("Penyimpanan poster belum dikonfigurasi. Hubungi administrator.", 503);
-    if (!(await allProfilesFor(user, env))) return failure("Lengkapi profil penyelenggara sebelum mengunggah poster.", 400);
-    const contentType = (request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
-    if (!["image/jpeg", "image/png", "image/webp"].includes(contentType)) {
-      return failure("Format gambar harus JPG, PNG, atau WebP.", 415);
-    }
-    const declaredLength = Number(request.headers.get("Content-Length") || 0);
-    if (declaredLength > 8 * 1024 * 1024) return failure("Ukuran setiap poster maksimal 8 MB.", 413);
-    const bytes = new Uint8Array(await request.arrayBuffer());
-    if (!bytes.length || bytes.byteLength > 8 * 1024 * 1024) return failure("Ukuran setiap poster maksimal 8 MB.", 413);
-    const isJpeg = contentType === "image/jpeg" && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-    const isPng = contentType === "image/png" && bytes.length >= 8 &&
-      bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 &&
-      bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
-    const isWebp = contentType === "image/webp" && bytes.length >= 12 &&
-      String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
-    if (!isJpeg && !isPng && !isWebp) return failure("Isi berkas tidak sesuai dengan format gambar yang dipilih.", 415);
-    let originalName = request.headers.get("X-File-Name") || "poster";
-    try { originalName = decodeURIComponent(originalName); } catch { originalName = "poster"; }
-    originalName = originalName.replace(/[\\/\x00-\x1f]/g, "").slice(0, 180) || "poster";
-    const extension = contentType === "image/jpeg" ? "jpg" : contentType === "image/png" ? "png" : "webp";
-    const key = "posters/" + encodeURIComponent(user.subject) + "/" + crypto.randomUUID() + "." + extension;
-    await env.MEDIA.put(key, bytes, {
-      httpMetadata: { contentType, cacheControl: "public, max-age=31536000, immutable" },
-      customMetadata: { ownerId: user.subject, originalName, uploadedAt: now() },
-    });
-    return response({ key, url: publicMediaUrl(url.origin, key), name: originalName, contentType, size: bytes.byteLength }, 201);
-  }
 
   if (method === "GET" && path === "/api/public/events") {
     const today = jakartaToday();
@@ -947,7 +873,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     const status = body.status === "pending" ? "pending" : "draft";
     const hasPosterGallery = Object.prototype.hasOwnProperty.call(body, "posterGallery");
     const galleryResult = hasPosterGallery
-      ? await normalizePosterGallery(body.posterGallery, user, env)
+      ? await normalizePosterGallery(body.posterGallery)
       : { items: [] as StoredPoster[], error: "" };
     if (galleryResult.error) return failure(galleryResult.error, 400);
     const posterPathFromLink = body.posterUrl ? drivePosterUrl(textValue(body.posterUrl, 1000)) : "";
@@ -1024,7 +950,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (!fields.title) return failure("Nama acara wajib diisi.", 400);
     const hasPosterGallery = Object.prototype.hasOwnProperty.call(body, "posterGallery");
     const galleryResult = hasPosterGallery
-      ? await normalizePosterGallery(body.posterGallery, user, env)
+      ? await normalizePosterGallery(body.posterGallery)
       : { items: parseJson<StoredPoster[]>(existing.poster_gallery_json, []), error: "" };
     if (galleryResult.error) return failure(galleryResult.error, 400);
     const submittedPosterPath = body.posterUrl ? drivePosterUrl(textValue(body.posterUrl, 1000)) : "";
