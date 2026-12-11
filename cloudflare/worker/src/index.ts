@@ -22,7 +22,7 @@ type Role = "superadmin" | "admin" | "organizer" | "visitor";
 
 type EventRow = {
   id: string; legacy_event_id: string | null; owner_id: string; legacy_owner_id?: string | null;
-  organizer_name: string; title: string; category: string; description: string;
+  organizer_name: string; publisher_name: string; title: string; category: string; description: string;
   cultural_relevance: string; supporting_links_json: string; format: string;
   start_date: string; end_date: string; start_time: string; end_time: string;
   venue: string; address: string; district: string; map_link: string;
@@ -175,7 +175,8 @@ async function toEvent(row: EventRow, origin: string, env: Env) {
     id: row.id,
     eventId: row.legacy_event_id || row.id,
     ownerId: row.owner_id,
-    organizerName: row.organizer_name,
+    organizerName: row.organizer_name || "",
+    publisherName: row.publisher_name || "",
     title: row.title,
     category: row.category,
     description: row.description,
@@ -353,7 +354,7 @@ async function audit(env: Env, user: AuthUser, action: string, target = "", deta
 }
 
 type EventInput = {
-  title?: string; category?: string; description?: string; culturalRelevance?: string;
+  title?: string; organizerName?: string; category?: string; description?: string; culturalRelevance?: string;
   supportingLinks?: string[]; format?: string; startDate?: string; endDate?: string;
   startTime?: string; endTime?: string; venue?: string; address?: string; district?: string;
   mapLink?: string; latitude?: string | number; longitude?: string | number;
@@ -884,6 +885,8 @@ async function route(request: Request, env: Env): Promise<Response> {
     const body = await readBody(request) as EventInput;
     const profile = await allProfilesFor(user, env);
     if (!profile) return failure("Lengkapi profil penyelenggara sebelum mengajukan acara.", 400);
+    const eventOrganizerName = textValue(body.organizerName, 180);
+    if (!eventOrganizerName) return failure("Nama pihak penyelenggara acara wajib diisi.", 400);
     let fields = cleanEvent(body);
     fields = await resolveEventLocationFields(fields, String(fields.map_link || ''), env);
     if (!fields.title) return failure("Nama acara wajib diisi.", 400);
@@ -918,7 +921,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     try {
       await insertEvent(env, {
         id, legacy_event_id: null, owner_id: user.subject, legacy_owner_id: ids.find(value => value !== user.subject) || null,
-        organizer_name: profile.display_name, ...fields,
+        organizer_name: eventOrganizerName, publisher_name: profile.display_name, ...fields,
         poster_path: posterPath,
         poster_name: galleryResult.items[0]?.name || textValue(body.posterName, 200) || "Poster acara",
         poster_content_type: galleryResult.items[0]?.contentType || (posterPath ? "image/*" : ""),
@@ -954,6 +957,8 @@ async function route(request: Request, env: Env): Promise<Response> {
     const body = await readBody(request) as EventInput;
     const profile = await allProfilesFor(user, env);
     if (!profile) return failure("Profil penyelenggara tidak ditemukan.", 400);
+    const eventOrganizerName = textValue(body.organizerName ?? existing.organizer_name, 180);
+    if (!eventOrganizerName) return failure("Nama pihak penyelenggara acara wajib diisi.", 400);
     let fields = cleanEvent(body);
     fields = await resolveEventLocationFields(fields, String(fields.map_link || ''), env, existing);
     // Preserve legacy data when a client no longer submits these retired/optional fields.
@@ -998,10 +1003,13 @@ async function route(request: Request, env: Env): Promise<Response> {
         ? "Perubahan acara terbit diajukan untuk verifikasi ulang"
         : status === "pending" ? "Pengajuan dikirim ulang" : "Draf diperbarui",
     });
+    if (String(existing.organizer_name || "").trim() !== eventOrganizerName) {
+      history.push({ at: timestamp, action: "Nama penyelenggara acara diperbarui", note: eventOrganizerName });
+    }
     const ids = await legacyOwnerIds(user, env);
     const ok = await updateEvent(env, existing.id, {
       ...fields, owner_id: user.subject, legacy_owner_id: existing.legacy_owner_id || (existing.owner_id !== user.subject ? existing.owner_id : ids.find(value => value !== user.subject) || null),
-      organizer_name: profile.display_name, poster_path: posterPath,
+      organizer_name: eventOrganizerName, publisher_name: existing.publisher_name || profile.display_name, poster_path: posterPath,
       poster_name: hasPosterGallery
         ? (galleryResult.items[0]?.name || textValue(body.posterName, 200) || "Poster acara")
         : submittedPosterPath ? (textValue(body.posterName, 200) || "Poster acara") : existing.poster_name,
