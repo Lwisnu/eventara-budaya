@@ -6036,10 +6036,13 @@ function openArchiveDetail(id){
   if(data.location){map.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([data.address,data.location].filter(Boolean).join(', '));map.hidden=false;}else{map.hidden=true;}
   const registrationLink=document.getElementById('detailRegistrationLink');
   registrationLink.hidden=true;registrationLink.removeAttribute('href');
+  const ticketTypes=document.getElementById('detailTicketTypes');
+  ticketTypes.replaceChildren();ticketTypes.hidden=true;
   const contactBlock=document.getElementById('detailContactBlock');
   contactBlock.hidden=true;
   document.getElementById('detailContactName').textContent='';
   document.getElementById('detailContactWhatsappNumber').hidden=true;
+  document.getElementById('detailContactAlternative').hidden=true;
   document.getElementById('detailContactInfo').hidden=true;
   const contactLink=document.getElementById('detailContactWhatsappLink');
   contactLink.hidden=true;contactLink.removeAttribute('href');
@@ -6052,6 +6055,66 @@ document.querySelectorAll('.archive-card[data-event-id]').forEach(card=>{
 });
 function closeArchiveDetail(){detailDialog.close();}
 
+function getEventTicketTypeRecords(item){
+  if(Array.isArray(item&&item.ticketTypes)&&item.ticketTypes.length){
+    return item.ticketTypes.map(ticket=>({
+      name:String(ticket.name||'Jenis tiket'),
+      price:String(ticket.price||''),
+      quota:ticket.quota==null?'':String(ticket.quota),
+      saleStartDate:String(ticket.saleStartDate||''),
+      saleEndDate:String(ticket.saleEndDate||''),
+      description:String(ticket.description||'')
+    }));
+  }
+  if((item&&item.ticketType)==='Berbayar'&&item.ticketPrice){
+    return [{name:'Tiket Umum',price:String(item.ticketPrice),quota:'',saleStartDate:'',saleEndDate:'',description:''}];
+  }
+  return [];
+}
+function formatEventTicketPrice(value){
+  const raw=String(value||'').trim();
+  const digits=raw.replace(/[^0-9]/g,'');
+  if(!digits)return raw||'Harga belum tersedia';
+  const amount=Number(digits);
+  if(!Number.isSafeInteger(amount))return raw;
+  return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(amount);
+}
+function getTicketSaleStatus(ticket){
+  const start=String(ticket.saleStartDate||'');
+  const end=String(ticket.saleEndDate||'');
+  if(!start&&!end)return 'Jadwal penjualan tidak dicantumkan';
+  if(!start||!end)return 'Jadwal penjualan belum lengkap';
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  if(today<start)return 'Belum Dibuka';
+  if(today>end)return 'Penjualan Berakhir';
+  return 'Sedang Dijual';
+}
+function renderPublicEventTicketTypes(item){
+  const list=document.getElementById('detailTicketTypes');
+  if(!list)return;
+  list.replaceChildren();
+  const tickets=getEventTicketTypeRecords(item);
+  list.hidden=(item.ticketType||'Gratis')!=='Berbayar'||!tickets.length;
+  if(list.hidden)return;
+  tickets.forEach(ticket=>{
+    const card=document.createElement('article');card.className='detail-ticket-item';
+    const head=document.createElement('div');head.className='detail-ticket-item-head';
+    const name=document.createElement('strong');name.textContent=ticket.name;
+    const price=document.createElement('strong');price.className='detail-ticket-price';price.textContent=formatEventTicketPrice(ticket.price);
+    head.append(name,price);card.appendChild(head);
+    const status=document.createElement('span');status.className='detail-ticket-status';
+    const saleStatus=getTicketSaleStatus(ticket);status.textContent=saleStatus;
+    status.dataset.status=saleStatus==='Sedang Dijual'?'active':saleStatus==='Belum Dibuka'?'upcoming':saleStatus==='Penjualan Berakhir'?'ended':'unspecified';
+    card.appendChild(status);
+    const facts=[];
+    if(ticket.quota)facts.push('Kuota '+new Intl.NumberFormat('id-ID').format(Number(ticket.quota))+' tiket');
+    if(ticket.saleStartDate&&ticket.saleEndDate)facts.push('Penjualan '+formatCatalogDate(ticket.saleStartDate)+' – '+formatCatalogDate(ticket.saleEndDate));
+    else facts.push('Jadwal penjualan tidak dicantumkan');
+    if(facts.length){const meta=document.createElement('p');meta.className='detail-ticket-meta';meta.textContent=facts.join(' · ');card.appendChild(meta);}
+    if(ticket.description){const description=document.createElement('p');description.className='detail-ticket-description';description.textContent=ticket.description;card.appendChild(description);}
+    list.appendChild(card);
+  });
+}
 function getEventWhatsappUrl(value){
   let digits=String(value||'').replace(/[^0-9]/g,'');
   if(digits.startsWith('0'))digits='62'+digits.slice(1);
@@ -6077,8 +6140,10 @@ function openPublicEventDetail(item){
     address:item.address||location,
     description:item.description||'Deskripsi belum tersedia.',
     organizer:item.organizerName||'Informasi penyelenggara belum tersedia.',
-    ticket:(item.ticketType||'Gratis')==='Berbayar'?'Berbayar'+(item.ticketPrice?' · '+item.ticketPrice:''):'Gratis',
-    ticketFact:(item.ticketType||'Gratis')==='Berbayar'?'Berbayar'+(item.ticketPrice?' · '+item.ticketPrice:''):'Gratis',
+    ticket:(item.ticketType||'Gratis')==='Berbayar'?'Berbayar'+(getEventTicketTypeRecords(item).length?' · '+getEventTicketTypeRecords(item).length+' jenis tiket':''):'Gratis',
+    ticketFact:(item.ticketType||'Gratis')==='Berbayar'
+      ?'Berbayar'+(getEventTicketTypeRecords(item).length?' · '+getEventTicketTypeRecords(item).length+' jenis tiket':'')
+      :'Gratis',
     registration:item.registrationInfo||(item.ticketLink?((item.ticketType||'Gratis')==='Berbayar'?'Pembelian tiket tersedia melalui tautan berikut.':'Pendaftaran tersedia melalui tautan berikut.'):'Informasi pendaftaran belum tersedia.')
   };
   Object.entries(detailFields).forEach(([key,fieldId])=>{document.getElementById(fieldId).textContent=values[key]||'Belum tersedia.';});
@@ -6088,6 +6153,7 @@ function openPublicEventDetail(item){
   organizerByline.hidden=!hasOrganizer;
   document.getElementById('detailTicketFact').textContent=values.ticketFact||'Informasi tiket belum tersedia.';
   setDetailTicketBadge(values.ticketFact);
+  renderPublicEventTicketTypes(item);
   document.querySelector('.detail-status').textContent=getDetailEventStatus(item);
   const map=document.getElementById('detailMapLink');
   const hasCustomMap=typeof item.mapLink==='string'&&/^https:\/\//i.test(item.mapLink);
@@ -6104,15 +6170,19 @@ function openPublicEventDetail(item){
   const contactName=String(item.contactName||'').trim();
   const contactWhatsapp=String(item.contactWhatsapp||'').trim();
   const contactInfo=String(item.contactInfo||'').trim();
+  const contactAlternative=String(item.contactAlternative||'').trim();
   const contactBlock=document.getElementById('detailContactBlock');
   const contactNameNode=document.getElementById('detailContactName');
   const contactNumberNode=document.getElementById('detailContactWhatsappNumber');
+  const contactAlternativeNode=document.getElementById('detailContactAlternative');
   const contactInfoNode=document.getElementById('detailContactInfo');
   const contactLink=document.getElementById('detailContactWhatsappLink');
-  contactBlock.hidden=!(contactName||contactWhatsapp||contactInfo);
+  contactBlock.hidden=!(contactName||contactWhatsapp||contactInfo||contactAlternative);
   contactNameNode.textContent=contactName||'Narahubung acara';
   contactNumberNode.textContent=contactWhatsapp?'WhatsApp: '+contactWhatsapp:'';
   contactNumberNode.hidden=!contactWhatsapp;
+  contactAlternativeNode.textContent=contactAlternative?'Kontak alternatif: '+contactAlternative:'';
+  contactAlternativeNode.hidden=!contactAlternative;
   contactInfoNode.textContent=contactInfo;
   contactInfoNode.hidden=!contactInfo;
   const whatsappUrl=getEventWhatsappUrl(contactWhatsapp);
@@ -7871,7 +7941,24 @@ async function loadAdminQueue(){
       const facts=adminText('p','admin-review-facts',[item.venue,item.address,item.organizerName].filter(Boolean).join(' | '));
       const description=adminText('p','admin-review-description',item.description||'Deskripsi belum tersedia.');
       const relevance=adminText('p','admin-review-description','Relevansi budaya: '+(item.culturalRelevance||'Belum diisi.'));
-      card.append(title,meta,facts,description,relevance);
+      const adminTickets=getEventTicketTypeRecords(item);
+      const ticketSummary=adminTickets.length
+        ?'Jenis tiket: '+adminTickets.map(ticket=>ticket.name+' ('+formatEventTicketPrice(ticket.price)+')').join(' · ')
+        :'Jenis tiket: Gratis';
+      const ticketMeta=adminText('p','admin-review-facts',ticketSummary);
+      const contactMeta=adminText('p','admin-review-facts',[
+        item.contactName,
+        item.contactWhatsapp?'WhatsApp '+item.contactWhatsapp:'',
+        item.contactAlternative?'Kontak alternatif '+item.contactAlternative:'',
+        item.contactInfo
+      ].filter(Boolean).join(' · ')||'Narahubung belum ditambahkan.');
+      card.append(title,meta,facts,description,relevance,ticketMeta,contactMeta);
+      if(item.ticketLink&&/^https?:\/\//i.test(item.ticketLink)){
+        const ticketLink=document.createElement('a');
+        ticketLink.href=item.ticketLink;ticketLink.target='_blank';ticketLink.rel='noopener noreferrer';
+        ticketLink.textContent=item.ticketType==='Berbayar'?'Buka tautan pembelian tiket':'Buka tautan pendaftaran';
+        ticketLink.className='admin-review-poster';card.appendChild(ticketLink);
+      }
       if(item.posterUrl&&/^https:\/\//i.test(item.posterUrl)){
         const poster=document.createElement('a');poster.href=item.posterUrl;poster.target='_blank';poster.rel='noopener noreferrer';poster.textContent='Buka poster acara';poster.className='admin-review-poster';card.appendChild(poster);
       }
