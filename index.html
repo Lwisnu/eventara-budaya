@@ -4852,6 +4852,64 @@ body{background:var(--ivory);color:var(--forest)}
   .detail-ticket-item{padding:11px}
   .detail-ticket-price{font-size:12px}
 }
+ 
+/* Organizer step 4: publication preview and multi-poster gallery */
+.organizer-step-lead{margin:-2px 0 18px;color:#718076;font-size:12px;line-height:1.65}
+.organizer-review-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(270px,.85fr);gap:16px;align-items:start;margin:0 0 17px}
+.organizer-review-card,.organizer-poster-manager{min-width:0;border:1px solid #e0e4db;border-radius:9px;background:#fff;overflow:hidden}
+.organizer-review-card-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;background:#f7f5ed;border-bottom:1px solid #e9e8df}
+.organizer-review-card-heading>span{font-size:9px;font-weight:800;letter-spacing:1.5px;color:#92743e}
+.organizer-review-card-heading small{font-size:10px;color:#849087}
+.organizer-live-preview{padding:0;border:0;border-radius:0;overflow:hidden}
+.organizer-preview-gallery{background:#17362e;min-height:175px;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;overflow:hidden}
+.organizer-preview-cover{display:block;width:100%;max-height:270px;object-fit:contain;aspect-ratio:16/9;background:#102a23;border-radius:5px}
+.organizer-preview-thumbnails{display:flex;gap:7px;max-width:100%;overflow:auto;padding:9px 12px;background:#f7f5ed}
+.organizer-preview-thumbnails img{width:58px;height:58px;flex:0 0 auto;object-fit:cover;border-radius:4px;border:1px solid #d8dfd5}
+.organizer-preview-empty{color:#e9e5d9;font-size:11px;text-align:center;padding:30px 10px}
+.organizer-preview-content{padding:18px 19px 20px}
+.organizer-preview-content .eyebrow{color:#9d8148}
+.organizer-preview-content h3{font:600 26px/1.1 Oswald,sans-serif;color:#17382e;margin:0 0 10px;overflow-wrap:anywhere}
+.organizer-preview-content p:not(.eyebrow){font-size:12px;line-height:1.65;color:#65746b;margin:6px 0}
+.organizer-preview-meta{font-weight:600}
+.organizer-preview-extra{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.organizer-preview-extra span{display:inline-flex;padding:6px 9px;border-radius:999px;background:#edf1e8;color:#42604c;font-size:10px;line-height:1.4}
+.organizer-poster-manager{padding-bottom:12px}
+.organizer-poster-intro{margin:12px 14px;color:#6d7b70;font-size:11px;line-height:1.6}
+.organizer-file-picker{position:relative;display:grid!important;justify-items:center;gap:5px;margin:0 13px 12px;padding:17px 12px;border:1px dashed #b7c3b5;border-radius:7px;background:#f8faf5;color:#284b3a!important;text-align:center;cursor:pointer}
+.organizer-file-picker:hover{border-color:#ad8b49;background:#fbf8ef}
+.organizer-file-picker-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#e5ebdf;color:#315b43;font-size:20px}
+.organizer-file-picker strong{font-size:12px}
+.organizer-file-picker small{font-size:10px;color:#7b867d;font-weight:400}
+.organizer-file-picker input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.organizer-poster-upload-list{display:grid;gap:8px;padding:0 13px}
+.organizer-poster-empty{margin:0;padding:15px 10px;border:1px dashed #d7ddd3;border-radius:6px;color:#879187;font-size:10px;text-align:center;line-height:1.6}
+.organizer-poster-item{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:9px;align-items:center;padding:7px;border:1px solid #e3e7df;border-radius:6px;background:#fff}
+.organizer-poster-item>img{width:58px;height:58px;object-fit:cover;border-radius:4px;background:#edf0e9}
+.organizer-poster-item-copy{min-width:0;display:grid;gap:4px}
+.organizer-poster-item-copy strong{font-size:10px;color:#284a3a}
+.organizer-poster-item-copy small{font-size:9px;color:#7a857c;overflow-wrap:anywhere}
+.organizer-poster-item-actions{display:flex;flex-direction:column;gap:3px}
+.organizer-poster-item-actions button{width:27px;height:25px;border:1px solid #dce2d8;border-radius:4px;background:#f8f9f5;color:#345443;font-size:12px}
+.organizer-poster-item-actions button:hover{background:#e5ebdf}
+.organizer-poster-item-actions button:disabled{opacity:.35;cursor:not-allowed}
+.organizer-poster-item-actions button[data-action="remove"]{color:#a34b3d}
+.organizer-poster-status{min-height:16px;margin:7px 14px 0;color:#6f7c72;font-size:10px;line-height:1.5}
+.organizer-poster-status.error{color:#a13c32}
+.detail-gallery{display:flex;gap:9px;overflow-x:auto;padding:13px 0 4px;scroll-snap-type:x mandatory}
+.detail-gallery[hidden]{display:none!important}
+.detail-gallery button{width:82px;height:82px;flex:0 0 auto;padding:3px;border:1px solid #d8dfd2;border-radius:6px;background:#fff;scroll-snap-align:start;cursor:pointer}
+.detail-gallery button[aria-current="true"]{border:2px solid #b18b45;background:#f4ead2}
+.detail-gallery img{width:100%;height:100%;display:block;object-fit:cover;border-radius:3px}
+@media(max-width:760px){
+ .organizer-review-layout{grid-template-columns:minmax(0,1fr)}
+ .organizer-review-card-heading{padding:11px 12px}
+ .organizer-preview-gallery{min-height:145px}
+ .organizer-preview-cover{max-height:220px}
+ .organizer-preview-content{padding:15px}
+ .organizer-poster-upload-list{grid-template-columns:minmax(0,1fr)}
+ .detail-gallery button{width:68px;height:68px}
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -5035,6 +5093,7 @@ body{background:var(--ivory);color:var(--forest)}
         <p class="detail-organizer-byline" id="detailOrganizerByline"><span>Diselenggarakan oleh</span><strong id="detailOrganizerHeader"></strong></p>
       </div>
     </header>
+    <div class="detail-gallery" id="detailGallery" hidden aria-label="Galeri poster acara"></div>
     <div class="detail-content">
       <div class="detail-facts" aria-label="Informasi utama acara">
         <div class="detail-fact-card">
@@ -5861,10 +5920,36 @@ body{background:var(--ivory);color:var(--forest)}
           </div>
           <div class="organizer-step" data-organizer-step="4" hidden>
             <h3>Pratinjau dan kelengkapan</h3>
-            <div class="organizer-preview"><p class="eyebrow" id="previewCategory"></p><h3 id="previewTitle">Nama acara</h3><p id="previewDate"></p><p id="previewLocation"></p><p id="previewDescription"></p></div>
-            <label class="organizer-upload">Tautan poster Google Drive *<span>Unggah poster ke Google Drive, ubah akses menjadi “Siapa saja yang memiliki link” dengan peran “Pelihat”, lalu tempel tautan berbagi di bawah.</span><input id="eventPosterUrl" type="url" placeholder="https://drive.google.com/file/d/..." required></label>
-            <label class="organizer-consent"><input type="checkbox" id="eventConsent"> Saya menyatakan informasi yang diberikan benar dan memiliki hak menggunakan poster serta materi yang dibagikan.</label>
-            <div class="organizer-note">Penyimpanan poster menggunakan tautan Google Drive untuk versi awal tanpa biaya. Surat tanggung jawab belum didukung pada versi ini; jangan membagikan dokumen yang bersifat pribadi melalui tautan publik.</div>
+            <p class="organizer-step-lead">Periksa kembali tampilan acara sebelum dikirim. Poster pertama akan menjadi sampul utama.</p>
+            <div class="organizer-review-layout">
+              <section class="organizer-review-card">
+                <div class="organizer-review-card-heading"><span>PRATINJAU PUBLIKASI</span><small>tampilan pengunjung</small></div>
+                <div class="organizer-preview organizer-live-preview">
+                  <div class="organizer-preview-gallery" id="previewPosterGallery"><div class="organizer-preview-empty">Poster acara akan tampil di sini.</div></div>
+                  <div class="organizer-preview-content">
+                    <p class="eyebrow" id="previewCategory"></p>
+                    <h3 id="previewTitle">Nama acara</h3>
+                    <p class="organizer-preview-meta" id="previewDate"></p>
+                    <p class="organizer-preview-meta" id="previewLocation"></p>
+                    <p id="previewDescription"></p>
+                    <div class="organizer-preview-extra"><span id="previewTicket">Informasi tiket belum diisi.</span><span id="previewContact">Narahubung belum dicantumkan.</span></div>
+                  </div>
+                </div>
+              </section>
+              <aside class="organizer-poster-manager">
+                <div class="organizer-review-card-heading"><span>GALERI POSTER</span><small id="organizerPosterCount">0/10 gambar</small></div>
+                <p class="organizer-poster-intro">Unggah poster utama dan materi pendukung, seperti susunan acara, pengisi acara, harga tiket, atau denah.</p>
+                <label class="organizer-file-picker" for="eventPosterFiles">
+                  <span class="organizer-file-picker-icon" aria-hidden="true">＋</span>
+                  <strong>Tambah gambar</strong>
+                  <small>JPG, PNG, atau WebP · maksimal 8 MB per gambar</small>
+                  <input id="eventPosterFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                </label>
+                <div class="organizer-poster-upload-list" id="organizerPosterUploadList"><p class="organizer-poster-empty">Belum ada poster. Tambahkan minimal satu gambar.</p></div>
+                <p class="organizer-poster-status" id="organizerPosterUploadStatus" role="status"></p>
+              </aside>
+            </div>
+            <label class="organizer-consent"><input type="checkbox" id="eventConsent"> Saya menyatakan informasi acara benar dan memiliki hak atau izin untuk menggunakan seluruh gambar serta materi yang diunggah.</label>
           </div>
           <p id="organizerFormMessage" class="organizer-feedback" role="status"></p>
           <div class="organizer-form-actions"><button type="button" class="organizer-secondary" id="organizerFormBack">Kembali</button><div><button type="button" class="organizer-secondary" id="organizerStepPrevious" hidden>Sebelumnya</button><button type="button" class="organizer-primary" id="organizerStepNext">Lanjut <span aria-hidden="true">→</span></button><button type="submit" class="organizer-primary" id="organizerSubmit" hidden>Kirim untuk verifikasi</button></div></div>
@@ -6174,11 +6259,31 @@ function getEventWhatsappUrl(value){
   if(digits.length<9||digits.length>15)return '';
   return 'https://wa.me/'+digits;
 }
+function renderPublicPosterGallery(item){
+  const image=document.getElementById('detailImage');
+  const gallery=document.getElementById('detailGallery');
+  const posters=Array.isArray(item.posterGallery)?item.posterGallery.filter(poster=>poster&&poster.url):[];
+  const list=posters.length?posters:[{url:item.posterUrl||item.posterPath||fallbackEventImage,name:'Poster acara'}];
+  image.src=list[0].url;image.alt='Poster '+String(item.title||'acara');
+  image.onerror=()=>{image.src=fallbackEventImage;};
+  gallery.replaceChildren();
+  if(list.length<=1){gallery.hidden=true;return;}
+  gallery.hidden=false;
+  list.forEach((poster,index)=>{
+    const button=document.createElement('button');button.type='button';button.setAttribute('aria-label','Tampilkan poster '+(index+1));
+    button.setAttribute('aria-current',index===0?'true':'false');
+    const thumb=document.createElement('img');thumb.src=poster.url;thumb.alt=poster.name||'Poster '+(index+1);
+    thumb.onerror=()=>{button.hidden=true;};button.appendChild(thumb);
+    button.addEventListener('click',()=>{
+      image.src=poster.url;image.alt=poster.name||'Poster '+(index+1);
+      gallery.querySelectorAll('button').forEach(node=>node.setAttribute('aria-current',String(node===button)));
+    });
+    gallery.appendChild(button);
+  });
+}
 function openPublicEventDetail(item){
   const image=document.getElementById('detailImage');
-  image.src=item.posterUrl||item.posterPath||fallbackEventImage;
-  image.alt='Poster '+String(item.title||'acara');
-  image.onerror=()=>{image.src=fallbackEventImage;};
+  renderPublicPosterGallery(item);
   const date=item.startDate===item.endDate?formatCatalogDate(item.startDate):formatCatalogDate(item.startDate)+' – '+formatCatalogDate(item.endDate);
   const time=[item.startTime,item.endTime].filter(Boolean).join(' – ')||'Waktu belum tersedia';
   const location=catalogLocation(item)||'Lokasi menyusul';
@@ -7661,6 +7766,9 @@ let organizerRole='organizer';
 let organizerStep=1;
 let editingEventId='';
 let existingPosterUrl='';
+let organizerPosterGalleryDraft=[];
+const organizerPosterMaxCount=10;
+const organizerPosterMaxBytes=8*1024*1024;
 let currentSubmissionKey='';
 let googleButtonReady=false;
 const organizerDialog=document.getElementById('organizerDialog');
@@ -8866,7 +8974,10 @@ function resetOrganizerEventForm(){
   document.getElementById('eventTicketType').value='Gratis';
   renderOrganizerTicketTypes();
   renderOrganizerTicketType();
-  document.getElementById('eventPosterUrl').value='';
+  organizerPosterGalleryDraft.forEach(item=>{if(item.previewUrl&&item.file)URL.revokeObjectURL(item.previewUrl);});
+  organizerPosterGalleryDraft=[];
+  const posterInput=document.getElementById('eventPosterFiles');if(posterInput)posterInput.value='';
+  renderOrganizerPosterGallery();
   renderOrganizerLocationMode();
   organizerStep=1;renderOrganizerStep();updateOrganizerPreview();organizerSetMessage('organizerFormMessage','');
 }
@@ -8886,6 +8997,9 @@ function openOrganizerEventForEdit(item){
   resetOrganizerEventForm();
   editingEventId=item.id;
   existingPosterUrl=item.posterPath||item.posterUrl||'';
+  organizerPosterGalleryDraft=(Array.isArray(item.posterGallery)&&item.posterGallery.length
+    ?item.posterGallery.map(poster=>({key:String(poster.key||''),url:String(poster.url||''),name:String(poster.name||'Poster acara'),contentType:String(poster.contentType||'image/*'),existing:true}))
+    :(existingPosterUrl?[{key:'',url:existingPosterUrl,name:String(item.posterName||'Poster acara'),contentType:String(item.posterContentType||'image/*'),existing:true}]:[]));
   setEventField('eventTitle',item.title);
   setOrganizerEventCategory(item.category);
   setEventField('eventDescription',item.description);
@@ -8919,7 +9033,7 @@ function openOrganizerEventForEdit(item){
   setEventField('eventContactWhatsapp',item.contactWhatsapp);
   setEventField('eventContactInfo',item.contactInfo);
   setEventField('eventContactAlternative',item.contactAlternative);
-  setEventField('eventPosterUrl',existingPosterUrl);
+  renderOrganizerPosterGallery();
   renderOrganizerLocationMode();
   document.getElementById('eventConsent').checked=true;
   document.getElementById('organizerProfileNote').textContent='Perbaiki pengajuan acara ini sesuai catatan admin. Setelah dikirim ulang, status kembali menjadi menunggu verifikasi.';
@@ -9022,6 +9136,68 @@ function validateOrganizerStep(){
   }
   return true;
 }
+function renderOrganizerPosterGallery(){
+  const list=document.getElementById('organizerPosterUploadList');
+  const preview=document.getElementById('previewPosterGallery');
+  const count=document.getElementById('organizerPosterCount');
+  if(count)count.textContent=organizerPosterGalleryDraft.length+'/'+organizerPosterMaxCount+' gambar';
+  if(list){
+    list.replaceChildren();
+    if(!organizerPosterGalleryDraft.length){
+      const empty=document.createElement('p');empty.className='organizer-poster-empty';empty.textContent='Belum ada poster. Tambahkan minimal satu gambar.';list.appendChild(empty);
+    }
+    organizerPosterGalleryDraft.forEach((item,index)=>{
+      const card=document.createElement('article');card.className='organizer-poster-item';
+      const img=document.createElement('img');img.alt='Pratinjau '+(index===0?'poster utama':'poster '+(index+1));
+      if(item.file){
+        if(!item.previewUrl)item.previewUrl=URL.createObjectURL(item.file);
+        img.src=item.previewUrl;
+      }else img.src=item.url||'';
+      img.onerror=()=>{img.style.visibility='hidden';};
+      const copy=document.createElement('div');copy.className='organizer-poster-item-copy';
+      const title=document.createElement('strong');title.textContent=index===0?'Poster utama':'Poster pendukung '+index;
+      const name=document.createElement('small');name.textContent=item.name||'Poster acara';
+      copy.append(title,name);
+      const actions=document.createElement('div');actions.className='organizer-poster-item-actions';
+      const up=document.createElement('button');up.type='button';up.textContent='↑';up.title='Pindahkan ke atas';up.disabled=index===0;up.dataset.action='up';
+      const down=document.createElement('button');down.type='button';down.textContent='↓';down.title='Pindahkan ke bawah';down.disabled=index===organizerPosterGalleryDraft.length-1;down.dataset.action='down';
+      const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.title='Hapus gambar';remove.dataset.action='remove';
+      actions.append(up,down,remove);card.append(img,copy,actions);list.appendChild(card);
+      actions.addEventListener('click',event=>{
+        const action=event.target.closest('button')?.dataset.action;if(!action)return;
+        if(action==='remove'){
+          const removed=organizerPosterGalleryDraft.splice(index,1)[0];
+          if(removed?.previewUrl&&removed.file)URL.revokeObjectURL(removed.previewUrl);
+        }else{
+          const next=index+(action==='up'?-1:1);
+          if(next<0||next>=organizerPosterGalleryDraft.length)return;
+          const [moved]=organizerPosterGalleryDraft.splice(index,1);organizerPosterGalleryDraft.splice(next,0,moved);
+        }
+        renderOrganizerPosterGallery();
+      });
+    });
+  }
+  if(preview){
+    preview.replaceChildren();
+    if(!organizerPosterGalleryDraft.length){
+      const empty=document.createElement('div');empty.className='organizer-preview-empty';empty.textContent='Poster acara akan tampil di sini.';preview.appendChild(empty);
+    }else{
+      const main=document.createElement('img');main.className='organizer-preview-cover';main.alt='Poster utama acara';
+      const first=organizerPosterGalleryDraft[0];
+      if(first.file){if(!first.previewUrl)first.previewUrl=URL.createObjectURL(first.file);main.src=first.previewUrl;}else main.src=first.url||'';
+      preview.appendChild(main);
+      if(organizerPosterGalleryDraft.length>1){
+        const thumbs=document.createElement('div');thumbs.className='organizer-preview-thumbnails';
+        organizerPosterGalleryDraft.slice(1).forEach((item,index)=>{
+          const img=document.createElement('img');img.alt='Poster pendukung '+(index+1);
+          if(item.file){if(!item.previewUrl)item.previewUrl=URL.createObjectURL(item.file);img.src=item.previewUrl;}else img.src=item.url||'';
+          thumbs.appendChild(img);
+        });
+        preview.appendChild(thumbs);
+      }
+    }
+  }
+}
 function updateOrganizerPreview(){
   const v=id=>document.getElementById(id).value.trim();
   document.getElementById('previewCategory').textContent=v('eventCategory').toUpperCase();
@@ -9029,6 +9205,12 @@ function updateOrganizerPreview(){
   document.getElementById('previewDate').textContent=(v('eventStartDate')||'Tanggal mulai')+(v('eventEndDate')&&v('eventEndDate')!==v('eventStartDate')?' – '+v('eventEndDate'):'');
   document.getElementById('previewLocation').textContent=(v('eventVenue')||'Tempat belum diisi')+' · '+v('eventDistrict');
   document.getElementById('previewDescription').textContent=v('eventDescription')||'Deskripsi acara akan tampil di sini.';
+  const paid=v('eventTicketType')==='Berbayar';
+  const ticketCount=paid?organizerTicketTypesDraft.length:0;
+  document.getElementById('previewTicket').textContent=paid?'Berbayar · '+ticketCount+' jenis tiket':'Gratis';
+  const contact=[v('eventContactName'),v('eventContactWhatsapp'),v('eventContactAlternative')].filter(Boolean);
+  document.getElementById('previewContact').textContent=contact.length?'Narahubung: '+contact.join(' · '):'Narahubung tidak dicantumkan';
+  renderOrganizerPosterGallery();
 }
 document.getElementById('organizerStepNext').addEventListener('click',()=>{
   if(!validateOrganizerStep())return;organizerSetMessage('organizerFormMessage','');
@@ -9086,22 +9268,58 @@ document.getElementById('eventEndDate').addEventListener('change',updateOrganize
 document.getElementById('eventVenue').addEventListener('input',updateOrganizerPreview);
 document.getElementById('eventDistrict').addEventListener('change',updateOrganizerPreview);
 document.getElementById('eventDescription').addEventListener('input',updateOrganizerPreview);
-function isGoogleDriveShareLink(value){
-  try{
-    const url=new URL(value);
-    return url.protocol==='https:'&&url.hostname==='drive.google.com'&&
-      (/^\/file\/d\/[A-Za-z0-9_-]{10,}/.test(url.pathname)||url.searchParams.has('id'));
-  }catch{return false;}
+async function uploadOrganizerPoster(file){
+  const headers={Authorization:'Bearer '+organizerIdToken,'Content-Type':file.type,'X-File-Name':encodeURIComponent(file.name)};
+  const response=await fetch(eventaraApiBase+'/api/organizer/media',{method:'POST',headers,body:file});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||'Unggah poster gagal ('+response.status+').');
+  return result;
 }
+document.getElementById('eventPosterFiles').addEventListener('change',event=>{
+  const selected=Array.from(event.target.files||[]);
+  const status=document.getElementById('organizerPosterUploadStatus');
+  for(const file of selected){
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
+      status.textContent='Format '+file.name+' tidak didukung. Gunakan JPG, PNG, atau WebP.';status.classList.add('error');continue;
+    }
+    if(file.size>organizerPosterMaxBytes){
+      status.textContent=file.name+' melebihi batas 8 MB.';status.classList.add('error');continue;
+    }
+    if(organizerPosterGalleryDraft.length>=organizerPosterMaxCount){
+      status.textContent='Maksimal '+organizerPosterMaxCount+' gambar untuk satu acara.';status.classList.add('error');break;
+    }
+    organizerPosterGalleryDraft.push({file,name:file.name,contentType:file.type,existing:false,previewUrl:''});
+  }
+  if(status&&!status.classList.contains('error'))status.textContent=selected.length?'Gambar siap diunggah saat pengajuan dikirim.':'';
+  if(status&&organizerPosterGalleryDraft.length<=organizerPosterMaxCount&&selected.every(file=>['image/jpeg','image/png','image/webp'].includes(file.type)&&file.size<=organizerPosterMaxBytes))status.classList.remove('error');
+  event.target.value='';
+  renderOrganizerPosterGallery();
+});
 document.getElementById('organizerEventForm').addEventListener('submit',async event=>{
   event.preventDefault();
   if(organizerStep!==4||!validateOrganizerStep())return;
   if(!document.getElementById('eventConsent').checked){organizerSetMessage('organizerFormMessage','Konfirmasi kebenaran informasi wajib dicentang.','error');return;}
-  const button=document.getElementById('organizerSubmit');button.disabled=true;button.textContent='Mengirim…';organizerSetMessage('organizerFormMessage','Memeriksa tautan poster Google Drive…');
+  if(!organizerPosterGalleryDraft.length){organizerSetMessage('organizerPosterUploadStatus','Tambahkan minimal satu poster acara.','error');return;}
+  const button=document.getElementById('organizerSubmit');button.disabled=true;button.textContent='Mengirim…';
+  const uploadedGallery=[];
   try{
-    const posterUrl=document.getElementById('eventPosterUrl').value.trim();
-    if(!isGoogleDriveShareLink(posterUrl))throw new Error('Masukkan tautan berbagi file Google Drive yang valid.');
-    const payload={
+    for(let index=0;index<organizerPosterGalleryDraft.length;index++){
+      const item=organizerPosterGalleryDraft[index];
+      if(item.file){
+        organizerSetMessage('organizerFormMessage','Mengunggah poster '+(index+1)+' dari '+organizerPosterGalleryDraft.length+'…');
+        const uploaded=await uploadOrganizerPoster(item.file);
+        uploadedGallery.push({key:uploaded.key,name:item.name,contentType:uploaded.contentType});
+      }else if(item.key){
+        uploadedGallery.push({key:item.key,name:item.name,contentType:item.contentType});
+      }else if(item.url){
+        uploadedGallery.push({url:item.url,name:item.name,contentType:item.contentType});
+      }
+    }
+    if(!uploadedGallery.length)throw new Error('Tambahkan minimal satu poster yang valid.');
+    const firstPoster=uploadedGallery[0];
+    const posterUrl=firstPoster.url||'';
+    organizerSetMessage('organizerFormMessage','Menyimpan pengajuan acara…');
+    const payload=
       title:document.getElementById('eventTitle').value.trim(),
       category:document.getElementById('eventCategory').value,
       description:document.getElementById('eventDescription').value.trim(),
@@ -9129,7 +9347,8 @@ document.getElementById('organizerEventForm').addEventListener('submit',async ev
       contactInfo:document.getElementById('eventContactInfo').value.trim(),
       contactAlternative:document.getElementById('eventContactAlternative').value.trim(),
       posterUrl,
-      posterName:'Poster Google Drive',
+      posterName:firstPoster.name||'Poster acara',
+      posterGallery:uploadedGallery,
       status:'pending',
       submissionKey:currentSubmissionKey
     };
@@ -9156,7 +9375,7 @@ document.getElementById('organizerEventForm').addEventListener('submit',async ev
       }
     }
   }catch(error){organizerSetMessage('organizerFormMessage',error.message||'Pengajuan gagal dikirim.','error');}
-  finally{button.disabled=false;button.textContent='Kirim untuk verifikasi';}
+  finally{button.disabled=false;button.textContent=editingEventId?'Kirim ulang untuk verifikasi':'Kirim untuk verifikasi';}
 });
 
 if(eventaraAdminEntry)organizerOpen();
