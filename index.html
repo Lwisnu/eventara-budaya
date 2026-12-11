@@ -6118,11 +6118,17 @@ function getEventTicketTypeRecords(item){
 }
 function formatEventTicketPrice(value){
   const raw=String(value||'').trim();
-  const digits=raw.replace(/[^0-9]/g,'');
-  if(!digits)return raw||'Harga belum tersedia';
-  const amount=Number(digits);
-  if(!Number.isSafeInteger(amount))return raw;
-  return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(amount);
+  const formatAmount=digits=>{
+    const amount=Number(digits);
+    return Number.isSafeInteger(amount)
+      ?new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(amount)
+      :raw;
+  };
+  const parts=raw.match(/[0-9]+/g)||[];
+  if(!parts.length)return raw||'Harga belum tersedia';
+  if(/[–-]/.test(raw)&&parts.length===2)return parts.map(formatAmount).join(' – ');
+  if(parts.length>1)return raw;
+  return formatAmount(parts[0]);
 }
 function getTicketSaleStatus(ticket){
   const start=String(ticket.saleStartDate||'');
@@ -8817,7 +8823,7 @@ function renderOrganizerTicketTypes(){
     const fields=document.createElement('div');fields.className='organizer-ticket-editor-grid';
     fields.append(
       createOrganizerTicketField('Nama tiket','name',ticket.name,'text',{required:true,placeholder:'Contoh: Reguler',maxlength:100}),
-      createOrganizerTicketField('Harga (Rupiah)','price',ticket.price,'number',{required:true,placeholder:'Contoh: 50000',min:1,step:1,inputmode:'numeric'}),
+      createOrganizerTicketField('Harga (Rupiah)','price',ticket.price,'text',{required:true,placeholder:'Contoh: 50000 atau 50000–75000',inputmode:'numeric',maxlength:50}),
       createOrganizerTicketField('Kuota tiket (opsional)','quota',ticket.quota,'number',{placeholder:'Contoh: 100',min:1,step:1,inputmode:'numeric'}),
       createOrganizerTicketField('Mulai penjualan (opsional)','saleStartDate',ticket.saleStartDate,'date'),
       createOrganizerTicketField('Akhir penjualan (opsional)','saleEndDate',ticket.saleEndDate,'date'),
@@ -8831,7 +8837,7 @@ function renderOrganizerTicketTypes(){
 function addOrganizerTicketType(ticket={}){
   organizerTicketTypesDraft.push({
     name:String(ticket.name||''),
-    price:String(ticket.price||'').replace(/[^0-9]/g,''),
+    price:String(ticket.price||'').replace(/[^0-9–-]/g,''),
     quota:ticket.quota==null?'':String(ticket.quota),
     saleStartDate:String(ticket.saleStartDate||''),
     saleEndDate:String(ticket.saleEndDate||''),
@@ -8986,7 +8992,7 @@ function validateOrganizerStep(){
     for(let index=0;index<organizerTicketTypesDraft.length;index++){
       const ticket=organizerTicketTypesDraft[index];
       const card=document.querySelector('#eventTicketTypesList [data-ticket-index="'+index+'"]');
-      if(!ticket.name.trim()||!ticket.price.trim()||!/^\\d+$/.test(ticket.price)||Number(ticket.price)<1){
+      if(!ticket.name.trim()||!ticket.price.trim()||!/^\\d+(?:[–-]\\d+)?$/.test(ticket.price)||ticket.price.split(/[–-]/).some(value=>!Number.isSafeInteger(Number(value))||Number(value)<1)||(ticket.price.split(/[–-]/).length===2&&Number(ticket.price.split(/[–-]/)[1])<Number(ticket.price.split(/[–-]/)[0]))){
         organizerSetMessage('organizerFormMessage','Isi nama dan harga yang valid untuk setiap jenis tiket.','error');
         const field=!ticket.name.trim()?'name':'price';
         card?.querySelector('[data-ticket-field="'+field+'"]')?.focus();return false;
