@@ -1758,16 +1758,15 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 .recommendation-card-copy-title {
   position: relative;
   z-index: 1;
-  display: -webkit-box;
+  display: block;
   width: 100%;
   min-width: 0;
   margin: 0;
   overflow: hidden;
   color: #FFFDF5;
   font: 700 13px/1.2 'DM Sans', sans-serif;
-  text-overflow: ellipsis;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  white-space: nowrap;
+  text-overflow: clip;
 }
 .recommendation-card-meta {
   position: relative;
@@ -1789,6 +1788,97 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   height: 12px;
   flex: 0 0 12px;
   color: #F0CE7A;
+}
+.recommendation-card-date {
+  align-items: flex-start;
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+}
+.recommendation-card-date-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.recommendation-marquee {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.recommendation-marquee-track {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 36px;
+  width: max-content;
+  white-space: nowrap;
+}
+.recommendation-marquee-copy {
+  display: inline-block;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.recommendation-marquee:not(.is-overflowing) .recommendation-marquee-copy-duplicate {
+  display: none;
+}
+.recommendation-marquee.is-overflowing .recommendation-marquee-track {
+  animation: recommendation-text-marquee var(--recommendation-marquee-duration, 14s) linear infinite;
+}
+@keyframes recommendation-text-marquee {
+  0%, 14% { transform: translateX(0); }
+  50%, 64% { transform: translateX(calc(var(--recommendation-marquee-distance) * -1)); }
+  100% { transform: translateX(0); }
+}
+.recommendation-card:hover .recommendation-marquee,
+.recommendation-card:focus-visible .recommendation-marquee {
+  overflow: visible;
+  white-space: normal;
+}
+.recommendation-card:hover .recommendation-marquee-track,
+.recommendation-card:focus-visible .recommendation-marquee-track {
+  display: block;
+  width: auto;
+  animation: none;
+  transform: none;
+}
+.recommendation-card:hover .recommendation-marquee-copy,
+.recommendation-card:focus-visible .recommendation-marquee-copy {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.recommendation-card:hover .recommendation-marquee-copy-duplicate,
+.recommendation-card:focus-visible .recommendation-marquee-copy-duplicate {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .recommendation-marquee,
+  .recommendation-card:hover .recommendation-marquee,
+  .recommendation-card:focus-visible .recommendation-marquee {
+    overflow: visible;
+    white-space: normal;
+  }
+  .recommendation-marquee-track,
+  .recommendation-card:hover .recommendation-marquee-track,
+  .recommendation-card:focus-visible .recommendation-marquee-track {
+    display: block;
+    width: auto;
+    animation: none !important;
+    transform: none !important;
+  }
+  .recommendation-marquee-copy,
+  .recommendation-card:hover .recommendation-marquee-copy,
+  .recommendation-card:focus-visible .recommendation-marquee-copy {
+    display: block;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .recommendation-marquee-copy-duplicate {
+    display: none !important;
+  }
 }
 .recommendation-card-cta {
   position: relative;
@@ -6731,6 +6821,62 @@ function createRecommendationEmptyState(){
   return empty;
 }
 
+let recommendationMarqueeResizeObserver=null;
+
+function createRecommendationMarquee(value,className=''){
+  const text=String(value||'Informasi belum tersedia');
+  const viewport=document.createElement('span');
+  viewport.className='recommendation-marquee'+(className?' '+className:'');
+  viewport.setAttribute('aria-label',text);
+  viewport.title=text;
+  const marqueeTrack=document.createElement('span');
+  marqueeTrack.className='recommendation-marquee-track';
+  const primary=document.createElement('span');
+  primary.className='recommendation-marquee-copy';
+  primary.textContent=text;
+  const duplicate=document.createElement('span');
+  duplicate.className='recommendation-marquee-copy recommendation-marquee-copy-duplicate';
+  duplicate.textContent=text;
+  duplicate.setAttribute('aria-hidden','true');
+  marqueeTrack.append(primary,duplicate);
+  viewport.appendChild(marqueeTrack);
+  return viewport;
+}
+
+function updateRecommendationMarquee(viewport){
+  const primary=viewport.querySelector('.recommendation-marquee-copy:not(.recommendation-marquee-copy-duplicate)');
+  if(!primary)return;
+  const overflowing=primary.scrollWidth>viewport.clientWidth+1;
+  viewport.classList.toggle('is-overflowing',overflowing);
+  if(overflowing){
+    const distance=Math.ceil(primary.scrollWidth+36);
+    viewport.style.setProperty('--recommendation-marquee-distance',distance+'px');
+    viewport.style.setProperty('--recommendation-marquee-duration',Math.max(8,(distance*2)/15+3)+'s');
+  }else{
+    viewport.style.removeProperty('--recommendation-marquee-distance');
+    viewport.style.removeProperty('--recommendation-marquee-duration');
+  }
+}
+
+function refreshRecommendationMarquees(track){
+  const marquees=Array.from(track.querySelectorAll('.recommendation-marquee'));
+  marquees.forEach(updateRecommendationMarquee);
+  if(typeof ResizeObserver!=='undefined'){
+    if(!recommendationMarqueeResizeObserver){
+      recommendationMarqueeResizeObserver=new ResizeObserver(entries=>{
+        entries.forEach(entry=>updateRecommendationMarquee(entry.target));
+      });
+    }
+    recommendationMarqueeResizeObserver.disconnect();
+    marquees.forEach(viewport=>recommendationMarqueeResizeObserver.observe(viewport));
+  }
+  if(document.fonts&&document.fonts.ready){
+    document.fonts.ready.then(()=>{
+      if(track.isConnected)Array.from(track.querySelectorAll('.recommendation-marquee')).forEach(updateRecommendationMarquee);
+    }).catch(()=>{});
+  }
+}
+
 function renderRecommendations(){
   const track=document.getElementById('recommendationTrack');
   if(!track)return;
@@ -6770,15 +6916,15 @@ function renderRecommendations(){
     badge.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 2.8 6 6.6 1-4.8 4.7 1.1 6.6-5.7-3.1-5.8 3.1 1.1-6.6L2.5 9l6.6-1L12 2Z"/></svg> Eventara Pilihan';
     imageWrap.append(image,badge);
     const copy=document.createElement('span');copy.className='recommendation-card-copy';
-    const title=document.createElement('span');title.className='recommendation-card-copy-title';
-    title.textContent=item.title||'Tanpa nama';
-    const date=document.createElement('span');date.className='recommendation-card-meta';
+    const title=createRecommendationMarquee(item.title||'Tanpa nama','recommendation-card-copy-title');
+    const date=document.createElement('span');date.className='recommendation-card-meta recommendation-card-date';
     date.innerHTML=eventIcon('calendar');
-    const dateText=document.createElement('span');dateText.textContent=recommendationDateLabel(item);
+    const dateText=document.createElement('span');dateText.className='recommendation-card-date-text';
+    dateText.textContent=recommendationDateLabel(item);
     date.appendChild(dateText);
     const location=document.createElement('span');location.className='recommendation-card-meta';
     location.innerHTML=eventIcon('pin');
-    const locationText=document.createElement('span');locationText.textContent=catalogLocationLabel(item);
+    const locationText=createRecommendationMarquee(catalogLocationLabel(item));
     location.appendChild(locationText);
     const cta=document.createElement('span');cta.className='recommendation-card-cta';cta.textContent='Lihat Detail →';
     copy.append(title,date,location,cta);
@@ -6809,6 +6955,7 @@ function renderRecommendations(){
     });
   }
 
+  refreshRecommendationMarquees(track);
   if(recommendationResumeTimer){clearTimeout(recommendationResumeTimer);recommendationResumeTimer=null;}
   startRecommendationAuto();
 }
