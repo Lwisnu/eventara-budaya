@@ -1091,34 +1091,26 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
     right: max(16px, 4.5%);
     bottom: 19px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 164px;
+    grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr) 164px;
     align-items: center;
-    gap: 30px;
+    gap: 16px;
     z-index: 3;
   }
+  /* Each hero control is an independent surface, not one shared search/location panel. */
   .hero-search-column {
-    min-width: 0;
+    display: contents;
+  }
+  .hero-search {
+    width: 100%;
     height: 40px;
-    display: grid;
-    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
-    align-items: center;
+    min-width: 0;
+    gap: 12px;
+    padding: 0 15px;
     border: 1px solid rgba(236,235,220,.64);
     border-radius: 9px;
     background: rgba(3,25,22,.77);
     box-shadow: 0 5px 18px rgba(0,0,0,.14);
     backdrop-filter: blur(12px);
-    overflow: hidden;
-  }
-  .hero-search {
-    width: 100%;
-    height: 38px;
-    gap: 12px;
-    padding: 0 15px;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    backdrop-filter: none;
   }
   .hero-search>svg {
     width: 20px;
@@ -1140,18 +1132,17 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
   .nearby-card {
     min-width: 0;
     width: 100%;
-    height: 38px;
-    min-height: 38px;
+    height: 40px;
+    min-height: 40px;
     display: flex;
     align-items: center;
     gap: 9px;
     padding: 0 10px 0 14px;
-    border: 0;
-    border-left: 1px solid rgba(236,235,220,.65);
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    backdrop-filter: none;
+    border: 1px solid rgba(236,235,220,.64);
+    border-radius: 9px;
+    background: rgba(3,25,22,.77);
+    box-shadow: 0 5px 18px rgba(0,0,0,.14);
+    backdrop-filter: blur(12px);
   }
   .nearby-card-heading {
     min-width: 0;
@@ -2297,8 +2288,8 @@ body{background:var(--ivory);color:var(--forest)}
 .site-shell>.hero .hero h1{color:var(--ivory)}
 .site-shell>.hero .hero h1 span{color:var(--gold)}
 .site-shell>.hero .hero-search{
-  border-color:var(--gold);
-  background:rgba(11,48,40,.88);
+  border-color:var(--sand);
+  background:rgba(11,48,40,.94);
   color:var(--ivory);
 }
 .site-shell>.hero .hero-search input{color:var(--ivory)}
@@ -3718,10 +3709,7 @@ body{background:var(--ivory);color:var(--forest)}
   z-index:4;
 }
 .hero.has-premium-promotions .hero-search-column{
-  display:grid;
-  grid-template-columns:minmax(0,1.2fr) minmax(255px,.8fr);
-  align-items:center;
-  gap:10px;
+  display:contents;
 }
 .hero.has-premium-promotions .hero-search{min-width:0;height:50px}
 .hero.has-premium-promotions .nearby-card{min-height:50px;min-width:0;padding:5px 8px 5px 10px;gap:8px}
@@ -3751,10 +3739,16 @@ body{background:var(--ivory);color:var(--forest)}
     top:40%;right:4%;width:min(55vw,580px);
   }
   .hero.has-premium-promotions .hero-controls{
-    bottom:28px;grid-template-columns:minmax(0,1fr) auto;gap:9px;
+    bottom:28px;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"search" "nearby" "filter";
+    gap:9px;
     left:4%;right:4%;
   }
-  .hero.has-premium-promotions .hero-search-column{grid-template-columns:minmax(0,1fr);gap:8px}
+  .hero.has-premium-promotions .hero-search{grid-area:search}
+  .hero.has-premium-promotions .nearby-card{grid-area:nearby}
+  .hero.has-premium-promotions .filter-trigger{grid-area:filter;justify-self:start}
+  .hero.has-premium-promotions .hero-search-column{display:contents}
   .hero.has-premium-promotions .nearby-card{min-height:45px}
   .hero.has-premium-promotions .nearby-button{min-height:36px}
 }
@@ -3809,10 +3803,14 @@ body{background:var(--ivory);color:var(--forest)}
     bottom:auto;
     display:grid;
     grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"search" "nearby" "filter";
     gap:10px;
     margin:18px 22px 0;
   }
-  .hero.has-premium-promotions .hero-search-column{grid-template-columns:minmax(0,1fr);gap:9px}
+  .hero.has-premium-promotions .hero-search{grid-area:search}
+  .hero.has-premium-promotions .nearby-card{grid-area:nearby}
+  .hero.has-premium-promotions .filter-trigger{grid-area:filter;justify-self:start}
+  .hero.has-premium-promotions .hero-search-column{display:contents}
   .hero.has-premium-promotions .hero-search{height:48px}
   .hero.has-premium-promotions .nearby-card{min-height:55px}
   .hero.has-premium-promotions .filter-trigger{justify-self:start;min-height:38px;padding:0 11px}
