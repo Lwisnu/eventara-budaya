@@ -5812,7 +5812,7 @@ body{background:var(--ivory);color:var(--forest)}
                   <input id="eventTicketLink" type="url" placeholder="https://">
                   <small id="eventTicketLinkHelp">Masukkan tautan formulir pendaftaran atau reservasi peserta jika tersedia.</small>
                 </label>
-                <label>
+                <label id="eventRegistrationInfoLabel">
                   <span>Syarat pendaftaran <small class="organizer-ticket-optional">OPSIONAL</small></span>
                   <textarea id="eventRegistrationInfo" rows="3" maxlength="2000" placeholder="Misalnya pendaftaran daring, batas usia, atau ketentuan peserta."></textarea>
                   <small>Jelaskan ketentuan yang perlu diketahui pengunjung sebelum mendaftar.</small>
@@ -8794,10 +8794,17 @@ function createOrganizerTicketField(labelText,key,value,type='text',options={}){
   input.addEventListener('input',()=>{
     const index=Number(label.closest('[data-ticket-index]')?.dataset.ticketIndex);
     if(!Number.isInteger(index)||!organizerTicketTypesDraft[index])return;
-    organizerTicketTypesDraft[index][key]=input.value;
+    const nextValue=key==='price'?input.value.replace(/[^0-9–-]/g,''):input.value;
+    if(input.value!==nextValue)input.value=nextValue;
+    organizerTicketTypesDraft[index][key]=nextValue;
     syncLegacyTicketPrice();
   });
   label.append(title,input);
+  if(key==='price'){
+    const help=document.createElement('small');help.className='organizer-ticket-field-help';
+    help.textContent='Masukkan angka tanpa Rp atau titik. Rentang harga boleh menggunakan tanda –.';
+    label.appendChild(help);
+  }
   return label;
 }
 function renderOrganizerTicketTypes(){
@@ -9046,7 +9053,7 @@ function renderOrganizerTicketType(){
   const label=document.getElementById('eventTicketLinkLabel');
   const help=document.getElementById('eventTicketLinkHelp');
   const link=document.getElementById('eventTicketLink');
-  const termsLabel=document.querySelector('label:has(#eventRegistrationInfo) span');
+  const termsLabel=document.querySelector('#eventRegistrationInfoLabel > span');
   if(heading)heading.textContent=paid?'Pembelian & Pendaftaran':'Pendaftaran & Informasi Peserta';
   if(intro)intro.textContent=paid
     ?'Tambahkan cara memperoleh tiket dan informasi bagi calon peserta.'
