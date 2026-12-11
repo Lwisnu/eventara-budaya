@@ -4875,6 +4875,11 @@ body{background:var(--ivory);color:var(--forest)}
 .organizer-preview-extra span{display:inline-flex;padding:6px 9px;border-radius:999px;background:#edf1e8;color:#42604c;font-size:10px;line-height:1.4}
 .organizer-poster-manager{padding-bottom:12px}
 .organizer-poster-intro{margin:12px 14px;color:#6d7b70;font-size:11px;line-height:1.6}
+.organizer-drive-poster-entry{display:grid;gap:9px;margin:0 13px 12px;padding:13px;border:1px dashed #b7c3b5;border-radius:7px;background:#f8faf5}
+.organizer-drive-poster-entry label{display:grid;gap:7px;color:#284b3a;font-size:10px;font-weight:700;letter-spacing:.5px}
+.organizer-drive-poster-entry textarea{width:100%;min-width:0;resize:vertical;border:1px solid #d4dbd1;background:#fff;color:#19382f;border-radius:5px;padding:10px;font:400 11px/1.55 'DM Sans',sans-serif;outline:none}
+.organizer-drive-poster-entry textarea:focus{border-color:#b9964c;box-shadow:0 0 0 3px #c9a45f25}
+.organizer-drive-poster-entry>small{font-size:10px;line-height:1.55;color:#748076}
 .organizer-file-picker{position:relative;display:grid!important;justify-items:center;gap:5px;margin:0 13px 12px;padding:17px 12px;border:1px dashed #b7c3b5;border-radius:7px;background:#f8faf5;color:#284b3a!important;text-align:center;cursor:pointer}
 .organizer-file-picker:hover{border-color:#ad8b49;background:#fbf8ef}
 .organizer-file-picker-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#e5ebdf;color:#315b43;font-size:20px}
@@ -5939,12 +5944,13 @@ body{background:var(--ivory);color:var(--forest)}
               <aside class="organizer-poster-manager">
                 <div class="organizer-review-card-heading"><span>GALERI POSTER</span><small id="organizerPosterCount">0/10 gambar</small></div>
                 <p class="organizer-poster-intro">Unggah poster utama dan materi pendukung, seperti susunan acara, pengisi acara, harga tiket, atau denah.</p>
-                <label class="organizer-file-picker" for="eventPosterFiles">
-                  <span class="organizer-file-picker-icon" aria-hidden="true">＋</span>
-                  <strong>Tambah gambar</strong>
-                  <small>JPG, PNG, atau WebP · maksimal 8 MB per gambar</small>
-                  <input id="eventPosterFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-                </label>
+                <div class="organizer-drive-poster-entry">
+                  <label for="eventPosterDriveLinks">TAUTAN GOOGLE DRIVE
+                    <textarea id="eventPosterDriveLinks" rows="3" placeholder="Tempel satu tautan Google Drive per baris&#10;https://drive.google.com/file/d/…/view"></textarea>
+                  </label>
+                  <button type="button" class="organizer-secondary" id="organizerAddPosterLinks">Tambahkan ke galeri</button>
+                  <small>Atur akses setiap file menjadi “Siapa saja yang memiliki link” dengan peran Viewer. Maksimal 10 poster.</small>
+                </div>
                 <div class="organizer-poster-upload-list" id="organizerPosterUploadList"><p class="organizer-poster-empty">Belum ada poster. Tambahkan minimal satu gambar.</p></div>
                 <p class="organizer-poster-status" id="organizerPosterUploadStatus" role="status"></p>
               </aside>
@@ -7770,7 +7776,6 @@ let editingEventId='';
 let existingPosterUrl='';
 let organizerPosterGalleryDraft=[];
 const organizerPosterMaxCount=10;
-const organizerPosterMaxBytes=8*1024*1024;
 let currentSubmissionKey='';
 let googleButtonReady=false;
 const organizerDialog=document.getElementById('organizerDialog');
@@ -8978,7 +8983,7 @@ function resetOrganizerEventForm(){
   renderOrganizerTicketType();
   organizerPosterGalleryDraft.forEach(item=>{if(item.previewUrl&&item.file)URL.revokeObjectURL(item.previewUrl);});
   organizerPosterGalleryDraft=[];
-  const posterInput=document.getElementById('eventPosterFiles');if(posterInput)posterInput.value='';
+  const posterLinksInput=document.getElementById('eventPosterDriveLinks');if(posterLinksInput)posterLinksInput.value='';
   renderOrganizerPosterGallery();
   renderOrganizerLocationMode();
   organizerStep=1;renderOrganizerStep();updateOrganizerPreview();organizerSetMessage('organizerFormMessage','');
@@ -9270,34 +9275,50 @@ document.getElementById('eventEndDate').addEventListener('change',updateOrganize
 document.getElementById('eventVenue').addEventListener('input',updateOrganizerPreview);
 document.getElementById('eventDistrict').addEventListener('change',updateOrganizerPreview);
 document.getElementById('eventDescription').addEventListener('input',updateOrganizerPreview);
-async function uploadOrganizerPoster(file){
-  const headers={Authorization:'Bearer '+organizerIdToken,'Content-Type':file.type,'X-File-Name':encodeURIComponent(file.name)};
-  const response=await fetch(eventaraApiBase+'/api/organizer/media',{method:'POST',headers,body:file});
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(result.error||'Unggah poster gagal ('+response.status+').');
-  return result;
+function normalizeOrganizerDrivePosterUrl(value){
+  const raw=String(value||'').trim();
+  if(!raw)return '';
+  try{
+    const url=new URL(raw);
+    if(url.protocol!=='https:'||url.hostname.toLowerCase()!=='drive.google.com')return '';
+    const pathMatch=url.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]+)/);
+    const fileId=pathMatch?.[1]||url.searchParams.get('id')||'';
+    if(!/^[A-Za-z0-9_-]{10,}$/.test(fileId))return '';
+    return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(fileId)+'&sz=w1600';
+  }catch{return '';}
 }
-document.getElementById('eventPosterFiles').addEventListener('change',event=>{
-  const selected=Array.from(event.target.files||[]);
+document.getElementById('organizerAddPosterLinks').addEventListener('click',()=>{
+  const input=document.getElementById('eventPosterDriveLinks');
   const status=document.getElementById('organizerPosterUploadStatus');
-  let inputError='';
-  for(const file of selected){
-    if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
-      inputError='Format '+file.name+' tidak didukung. Gunakan JPG, PNG, atau WebP.';continue;
-    }
-    if(file.size>organizerPosterMaxBytes){
-      inputError=file.name+' melebihi batas 8 MB.';continue;
-    }
-    if(organizerPosterGalleryDraft.length>=organizerPosterMaxCount){
-      inputError='Maksimal '+organizerPosterMaxCount+' gambar untuk satu acara.';break;
-    }
-    organizerPosterGalleryDraft.push({file,name:file.name,contentType:file.type,existing:false,previewUrl:''});
+  const lines=String(input?.value||'').split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
+  if(!lines.length){
+    if(status){status.textContent='Tempel minimal satu tautan Google Drive terlebih dahulu.';status.classList.add('error');}
+    return;
   }
+  const normalized=lines.map(normalizeOrganizerDrivePosterUrl);
+  const invalidIndex=normalized.findIndex(url=>!url);
+  if(invalidIndex>=0){
+    if(status){status.textContent='Tautan pada baris '+(invalidIndex+1)+' tidak valid. Gunakan tautan berbagi dari drive.google.com.';status.classList.add('error');}
+    return;
+  }
+  const existing=new Set(organizerPosterGalleryDraft.map(item=>normalizeOrganizerDrivePosterUrl(item.url)).filter(Boolean));
+  const additions=normalized.filter((url,index)=>!existing.has(url)&&normalized.indexOf(url)===index);
+  if(organizerPosterGalleryDraft.length+additions.length>organizerPosterMaxCount){
+    if(status){status.textContent='Maksimal '+organizerPosterMaxCount+' poster. Kurangi jumlah tautan yang ditambahkan.';status.classList.add('error');}
+    return;
+  }
+  additions.forEach(url=>{
+    organizerPosterGalleryDraft.push({
+      key:'',url,name:'Poster acara '+(organizerPosterGalleryDraft.length+1),
+      contentType:'image/*',existing:false
+    });
+  });
+  input.value='';
   if(status){
-    status.textContent=inputError|| (selected.length?'Gambar siap diunggah saat pengajuan dikirim.':'');
-    status.classList.toggle('error',!!inputError);
+    const duplicates=normalized.length-additions.length;
+    status.textContent=additions.length+' poster ditambahkan ke galeri.'+(duplicates?' '+duplicates+' tautan duplikat diabaikan.':'')+' Pastikan gambar dapat dilihat publik.';
+    status.classList.remove('error');
   }
-  event.target.value='';
   renderOrganizerPosterGallery();
 });
 document.getElementById('organizerEventForm').addEventListener('submit',async event=>{
@@ -9310,15 +9331,9 @@ document.getElementById('organizerEventForm').addEventListener('submit',async ev
   try{
     for(let index=0;index<organizerPosterGalleryDraft.length;index++){
       const item=organizerPosterGalleryDraft[index];
-      if(item.file){
-        organizerSetMessage('organizerFormMessage','Mengunggah poster '+(index+1)+' dari '+organizerPosterGalleryDraft.length+'…');
-        const uploaded=await uploadOrganizerPoster(item.file);
-        uploadedGallery.push({key:uploaded.key,name:item.name,contentType:uploaded.contentType});
-      }else if(item.key){
-        uploadedGallery.push({key:item.key,name:item.name,contentType:item.contentType});
-      }else if(item.url){
-        uploadedGallery.push({url:item.url,name:item.name,contentType:item.contentType});
-      }
+      const driveUrl=normalizeOrganizerDrivePosterUrl(item.url);
+      if(!driveUrl)throw new Error('Poster '+(index+1)+' tidak memiliki tautan Google Drive yang valid. Periksa kembali galeri poster.');
+      uploadedGallery.push({url:driveUrl,name:item.name||'Poster acara',contentType:'image/*'});
     }
     if(!uploadedGallery.length)throw new Error('Tambahkan minimal satu poster yang valid.');
     const firstPoster=uploadedGallery[0];
