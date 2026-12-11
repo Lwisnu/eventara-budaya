@@ -28,6 +28,7 @@ type EventRow = {
   venue: string; address: string; district: string; map_link: string;
   latitude: number | null; longitude: number | null; ticket_type: string;
   ticket_price: string; ticket_link: string; registration_info: string;
+  contact_name: string; contact_whatsapp: string; contact_info: string;
   responsibility_letter_name: string; poster_path: string; poster_name: string;
   poster_content_type: string; responsibility_letter_path: string; status: string;
   admin_note: string; created_at: string; updated_at: string; published_at: string;
@@ -149,6 +150,9 @@ async function toEvent(row: EventRow, origin: string, env: Env) {
     ticketPrice: row.ticket_price,
     ticketLink: row.ticket_link,
     registrationInfo: row.registration_info,
+    contactName: row.contact_name || "",
+    contactWhatsapp: row.contact_whatsapp || "",
+    contactInfo: row.contact_info || "",
     responsibilityLetterName: row.responsibility_letter_name,
     posterPath: row.poster_path,
     posterName: row.poster_name,
@@ -305,6 +309,7 @@ type EventInput = {
   startTime?: string; endTime?: string; venue?: string; address?: string; district?: string;
   mapLink?: string; latitude?: string | number; longitude?: string | number;
   ticketType?: string; ticketPrice?: string; ticketLink?: string; registrationInfo?: string;
+  contactName?: string; contactWhatsapp?: string; contactInfo?: string;
   status?: string; posterUrl?: string; posterName?: string;
   responsibilityLetterName?: string;
   submissionKey?: string;
@@ -553,6 +558,9 @@ function cleanEvent(input: EventInput) {
     ticket_price: textValue(input.ticketPrice, 100),
     ticket_link: /^https?:\/\//i.test(String(input.ticketLink || "")) ? textValue(input.ticketLink, 1000) : "",
     registration_info: textValue(input.registrationInfo, 2000),
+    contact_name: textValue(input.contactName, 100),
+    contact_whatsapp: textValue(input.contactWhatsapp, 24),
+    contact_info: textValue(input.contactInfo, 500),
     responsibility_letter_name: textValue(input.responsibilityLetterName, 200),
   };
 }
@@ -568,7 +576,6 @@ function isValidIsoDate(value: string) {
 function submissionValidationError(fields: ReturnType<typeof cleanEvent>, posterPath: string) {
   if (!fields.category) return "Kategori acara wajib dipilih.";
   if (!fields.description) return "Deskripsi acara wajib diisi.";
-  if (!fields.cultural_relevance) return "Relevansi budaya wajib diisi.";
   if (!posterPath) return "Poster Google Drive wajib dilampirkan.";
   if (!isValidIsoDate(fields.start_date) || !isValidIsoDate(fields.end_date)) {
     return "Tanggal mulai dan selesai harus menggunakan tanggal yang valid.";
@@ -829,11 +836,16 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (!profile) return failure("Profil penyelenggara tidak ditemukan.", 400);
     let fields = cleanEvent(body);
     fields = await resolveEventLocationFields(fields, String(fields.map_link || ''), env, existing);
+    // Preserve legacy data when a client no longer submits these retired/optional fields.
+    if (!Object.prototype.hasOwnProperty.call(body, "culturalRelevance")) fields.cultural_relevance = existing.cultural_relevance || "";
+    if (!Object.prototype.hasOwnProperty.call(body, "contactName")) fields.contact_name = existing.contact_name || "";
+    if (!Object.prototype.hasOwnProperty.call(body, "contactWhatsapp")) fields.contact_whatsapp = existing.contact_whatsapp || "";
+    if (!Object.prototype.hasOwnProperty.call(body, "contactInfo")) fields.contact_info = existing.contact_info || "";
     if (!fields.title) return failure("Nama acara wajib diisi.", 400);
     const submittedPosterPath = body.posterUrl ? drivePosterUrl(textValue(body.posterUrl, 1000)) : "";
     if (body.posterUrl && !submittedPosterPath) return failure("Gunakan tautan berbagi file Google Drive yang valid.", 400);
-    if (body.status === "pending" && (!fields.start_date || !fields.end_date || !fields.venue || !fields.cultural_relevance || !(submittedPosterPath || existing.poster_path))) {
-      return failure("Tautan poster Google Drive, tanggal, lokasi, dan relevansi budaya wajib dilengkapi untuk pengajuan.", 400);
+    if (body.status === "pending" && (!fields.start_date || !fields.end_date || !fields.venue || !(submittedPosterPath || existing.poster_path))) {
+      return failure("Tautan poster Google Drive, tanggal, dan lokasi wajib dilengkapi untuk pengajuan.", 400);
     }
     const posterPath = submittedPosterPath || existing.poster_path || "";
     const timestamp = now();
