@@ -4806,6 +4806,51 @@ body{background:var(--ivory);color:var(--forest)}
   .organizer-contact-fields{grid-template-columns:minmax(0,1fr)}
   .organizer-contact-fields .organizer-contact-info-field{grid-column:auto}
 }
+
+/* Dynamic ticket tiers for organizer event submissions. */
+.organizer-ticket-types-wrap{
+  margin-top:15px;padding:15px;border:1px solid #D8CBB3;border-radius:9px;background:#FFFEFB;
+}
+.organizer-ticket-types-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.organizer-ticket-types-heading>div{display:flex;flex-direction:column;gap:4px}
+.organizer-ticket-types-heading strong{color:#24483B;font-size:13px}
+.organizer-ticket-types-heading small,.organizer-ticket-types-note{color:#788075;font-size:10px;line-height:1.55}
+.organizer-ticket-types-count{flex:0 0 auto;padding:5px 8px;border:1px solid #D8CBB3;border-radius:20px;color:#68766D;font-size:9px;font-weight:700}
+.organizer-ticket-types-list{display:grid;gap:12px}
+.organizer-ticket-editor-card{padding:13px;border:1px solid #E3DDCE;border-radius:8px;background:#F8F6EF}
+.organizer-ticket-editor-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:11px}
+.organizer-ticket-editor-head strong{color:#24483B;font-size:12px}
+.organizer-ticket-remove{border:1px solid #D9B9AA;border-radius:5px;padding:5px 9px;background:#FFF8F5;color:#9A4C36;font:700 10px 'DM Sans',sans-serif;cursor:pointer}
+.organizer-ticket-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.organizer-ticket-editor-field{display:flex;flex-direction:column;gap:5px;min-width:0;color:#344C40;font-size:10px;font-weight:700}
+.organizer-ticket-editor-field.is-wide{grid-column:1/-1}
+.organizer-ticket-field-input{box-sizing:border-box;width:100%;min-width:0;min-height:39px;padding:8px 10px;border:1px solid #D8CBB3;border-radius:6px;background:#fff;color:#243B32;font:400 12px/1.45 'DM Sans',sans-serif}
+.organizer-ticket-field-input:focus{outline:none;border-color:#B58D4B;box-shadow:0 0 0 3px rgba(216,182,111,.17)}
+.organizer-ticket-editor-field textarea{min-height:58px;resize:vertical}
+.organizer-ticket-add{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:9px 12px;border:1px dashed #9DAF9F;border-radius:6px;background:#F3F5EE;color:#315448;font:700 11px 'DM Sans',sans-serif;cursor:pointer}
+.organizer-ticket-add span{font-size:17px;line-height:1}
+.organizer-ticket-types-note{display:block;margin-top:10px}
+#eventTicketTypesWrap[hidden],#detailTicketTypes[hidden]{display:none!important}
+
+/* Ticket details for visitors. */
+.detail-ticket-types{display:grid;gap:10px;margin:12px 0 15px}
+.detail-ticket-item{padding:13px 14px;border:1px solid #31564B;border-radius:8px;background:#17483D}
+.detail-ticket-item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.detail-ticket-item-head strong:first-child{color:#F5F0E5;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.detail-ticket-price{flex:0 0 auto;color:#D8B66F;font-size:13px;line-height:1.45;text-align:right}
+.detail-ticket-status{display:inline-flex;align-items:center;margin-top:8px;padding:4px 7px;border-radius:4px;background:#DDE8D7;color:#24483B;font-size:9px;font-weight:800}
+.detail-ticket-status[data-status="upcoming"]{background:#F0E7CF;color:#80652F}
+.detail-ticket-status[data-status="ended"]{background:#E7E4DD;color:#72756E}
+.detail-ticket-status[data-status="unspecified"]{background:#E7E4DD;color:#72756E}
+.detail-ticket-meta,.detail-ticket-description{margin:7px 0 0;color:#C6D3C9;font-size:10px;line-height:1.6;overflow-wrap:anywhere}
+.detail-ticket-description{color:#E1E5DC}
+@media(max-width:760px){
+  .organizer-ticket-types-wrap{padding:11px}
+  .organizer-ticket-editor-grid{grid-template-columns:minmax(0,1fr)}
+  .organizer-ticket-editor-field.is-wide{grid-column:auto}
+  .detail-ticket-item{padding:11px}
+  .detail-ticket-price{font-size:12px}
+}
 </style>
 <script src="./config.js"></script>
 </head>
