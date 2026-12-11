@@ -553,7 +553,7 @@ function cleanEvent(input: EventInput) {
     : [];
   const latitude = Number(input.latitude);
   const longitude = Number(input.longitude);
-  const rawTicketTypes = Array.isArray(input.ticketTypes) ? input.ticketTypes.slice(0, 100) : [];
+  const rawTicketTypes = Array.isArray(input.ticketTypes) ? input.ticketTypes : [];
   const ticketTypes = input.ticketType === "Berbayar"
     ? (rawTicketTypes.length ? rawTicketTypes : (textValue(input.ticketPrice, 100)
       ? [{ name: "Tiket Umum", price: textValue(input.ticketPrice, 100) }]
