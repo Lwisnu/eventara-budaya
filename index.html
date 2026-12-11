@@ -2694,6 +2694,7 @@ body{background:var(--ivory);color:var(--forest)}
 .detail-organizer-avatar svg{width:23px;height:23px}
 .detail-organizer-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
 .detail-organizer-avatar img[hidden],.detail-organizer-avatar svg[hidden]{display:none!important}
+.detail-publisher-explainer{margin:9px 0 0;color:#9db6aa;font-size:11px;line-height:1.6}
 .detail-organizer-card>div{display:flex;flex-direction:column;gap:4px;min-width:0}
 .detail-organizer-card strong{color:#F5F0E5;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 .detail-registration-link{margin-top:5px}
@@ -3169,6 +3170,10 @@ body{background:var(--ivory);color:var(--forest)}
 }
 .organizer-step-one-heading-rule{height:1px;flex:1;min-width:12px;margin-left:7px;background:#D8CBB3}
 .organizer-step-one-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 17px}
+.organizer-publisher-notice{grid-column:1/-1;display:grid;gap:4px;padding:12px 14px;border:1px solid #d9dfd3;border-left:3px solid #c9a45f;border-radius:6px;background:#f2f5ed}
+.organizer-publisher-notice span{color:#7a6947;font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}
+.organizer-publisher-notice strong{color:#244b3a;font-size:13px}
+.organizer-publisher-notice small{color:#758076;font-size:10px;line-height:1.5}
 .organizer-step-one-fields>label{
   display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;
   color:#253D32;font-size:12px;font-weight:700;line-height:1.4;
@@ -5137,11 +5142,12 @@ body{background:var(--ivory);color:var(--forest)}
       </section>
 
       <section class="detail-block">
-        <h3>Penyelenggara</h3>
+        <h3>Dipublikasikan oleh</h3>
         <div class="detail-organizer-card">
-          <span class="detail-organizer-avatar" id="detailOrganizerAvatar" aria-hidden="true"><svg id="detailOrganizerAvatarPlaceholder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg><img id="detailOrganizerAvatarImage" alt="" hidden></span>
-          <div><small>Diselenggarakan oleh</small><strong id="detailOrganizer"></strong></div>
+          <span class="detail-organizer-avatar" id="detailPublisherAvatar" aria-hidden="true"><svg id="detailPublisherAvatarPlaceholder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg><img id="detailPublisherAvatarImage" alt="" hidden></span>
+          <div><small>Pengaju melalui akun Eventara</small><strong id="detailPublisher"></strong></div>
         </div>
+        <p class="detail-publisher-explainer">Identitas akun yang mengajukan dan memublikasikan informasi acara. Pihak ini tidak selalu merupakan penyelenggara acara.</p>
       </section>
 
       <section class="detail-block">
@@ -5712,6 +5718,15 @@ body{background:var(--ivory);color:var(--forest)}
                   <input id="eventTitle" required maxlength="200" placeholder="Contoh: Festival Gamelan Yogyakarta">
                   <small>Gunakan nama resmi acara yang akan ditampilkan di katalog.</small>
                 </label>
+                <label>Acara diselenggarakan oleh <em>*</em>
+                  <input id="eventOrganizerName" required maxlength="180" placeholder="Contoh: Jazz Kota Baru">
+                  <small>Masukkan nama pihak yang benar-benar menyelenggarakan acara. Bisa berupa individu, komunitas, sanggar, organisasi, atau instansi.</small>
+                </label>
+                <div class="organizer-publisher-notice">
+                  <span>Dipublikasikan melalui akun Eventara</span>
+                  <strong id="eventPublisherName">Akun pengaju</strong>
+                  <small>Nama akun ini ditampilkan terpisah dari penyelenggara pada halaman publik.</small>
+                </div>
                 <label>Kategori <em>*</em>
                   <select id="eventCategory" required><option value="" selected disabled>Pilih kategori acara</option><option>Seni Pertunjukan</option><option>Musik</option><option>Pameran &amp; Seni Rupa</option><option>Tradisi &amp; Warisan Budaya</option><option>Festival &amp; Perayaan</option><option>Workshop &amp; Edukasi</option><option>Lomba &amp; Kompetisi</option></select>
                   <small id="eventCategoryHelp">Pilih kategori yang paling menggambarkan kegiatan utama acara.</small>
@@ -6139,7 +6154,7 @@ const archiveDetails={
   }
 };
 const detailDialog=document.getElementById('eventDetailDialog');
-const detailFields={category:'detailCategory',title:'detailTitle',date:'detailDate',location:'detailLocation',time:'detailTime',format:'detailFormat',address:'detailAddress',description:'detailDescription',organizer:'detailOrganizer',ticket:'detailTicket',registration:'detailRegistration'};
+const detailFields={category:'detailCategory',title:'detailTitle',date:'detailDate',location:'detailLocation',time:'detailTime',format:'detailFormat',address:'detailAddress',description:'detailDescription',publisher:'detailPublisher',ticket:'detailTicket',registration:'detailRegistration'};
 function setDetailTicketBadge(ticketText){
   const badge=document.getElementById('detailTicketBadge');
   const value=String(ticketText||'').trim();
@@ -6170,7 +6185,7 @@ function openArchiveDetail(id){
   const organizerByline=document.getElementById('detailOrganizerByline');
   const hasOrganizer=!!(data.organizer&&!/belum tersedia/i.test(data.organizer));
   document.getElementById('detailOrganizerHeader').textContent=hasOrganizer?data.organizer:'';
-  loadPublicOrganizerAvatar('');
+  loadPublicPublisherAvatar('');
   organizerByline.hidden=!hasOrganizer;
   document.getElementById('detailTicketFact').textContent=data.ticket||'Informasi tiket belum tersedia.';
   setDetailTicketBadge(data.ticket);
@@ -6292,12 +6307,12 @@ function renderPublicPosterGallery(item){
     gallery.appendChild(button);
   });
 }
-let detailOrganizerAvatarRequest=0;
-const publicOrganizerAvatarCache=new Map();
-async function loadPublicOrganizerAvatar(ownerId){
-  const requestId=++detailOrganizerAvatarRequest;
-  const image=document.getElementById('detailOrganizerAvatarImage');
-  const placeholder=document.getElementById('detailOrganizerAvatarPlaceholder');
+let detailPublisherAvatarRequest=0;
+const publicPublisherAvatarCache=new Map();
+async function loadPublicPublisherAvatar(ownerId){
+  const requestId=++detailPublisherAvatarRequest;
+  const image=document.getElementById('detailPublisherAvatarImage');
+  const placeholder=document.getElementById('detailPublisherAvatarPlaceholder');
   if(!image||!placeholder)return;
   image.hidden=true;image.removeAttribute('src');placeholder.hidden=false;
   const id=String(ownerId||'').trim();
@@ -6305,8 +6320,8 @@ async function loadPublicOrganizerAvatar(ownerId){
   if(!id||!base)return;
   try{
     let avatar;
-    if(publicOrganizerAvatarCache.has(id)){
-      avatar=publicOrganizerAvatarCache.get(id);
+    if(publicPublisherAvatarCache.has(id)){
+      avatar=publicPublisherAvatarCache.get(id);
     }else{
       const response=await fetch(base+'/api/public/organizers/'+encodeURIComponent(id)+'/profile',{
         method:'GET',headers:{Accept:'application/json'},cache:'no-store'
@@ -6315,14 +6330,14 @@ async function loadPublicOrganizerAvatar(ownerId){
       const payload=await response.json();
       avatar=typeof payload.avatarDataUrl==='string'&&payload.avatarDataUrl.startsWith('data:image/jpeg;base64,')
         ?payload.avatarDataUrl:'';
-      publicOrganizerAvatarCache.set(id,avatar);
+      publicPublisherAvatarCache.set(id,avatar);
     }
-    if(requestId!==detailOrganizerAvatarRequest||!detailDialog.open||!avatar)return;
-    image.onload=()=>{if(requestId===detailOrganizerAvatarRequest){image.hidden=false;placeholder.hidden=true;}};
+    if(requestId!==detailPublisherAvatarRequest||!detailDialog.open||!avatar)return;
+    image.onload=()=>{if(requestId===detailPublisherAvatarRequest){image.hidden=false;placeholder.hidden=true;}};
     image.onerror=()=>{image.hidden=true;placeholder.hidden=false;};
     image.src=avatar;
   }catch(error){
-    if(requestId===detailOrganizerAvatarRequest){image.hidden=true;placeholder.hidden=false;}
+    if(requestId===detailPublisherAvatarRequest){image.hidden=true;placeholder.hidden=false;}
   }
 }
 function openPublicEventDetail(item){
@@ -6340,7 +6355,7 @@ function openPublicEventDetail(item){
     format:'Format: '+(item.format||'Belum tersedia'),
     address:item.address||location,
     description:item.description||'Deskripsi belum tersedia.',
-    organizer:item.organizerName||'Informasi penyelenggara belum tersedia.',
+    publisher:item.publisherName||'Informasi akun publisher tidak tersedia.',
     ticket:(item.ticketType||'Gratis')==='Berbayar'?'Berbayar'+(getEventTicketTypeRecords(item).length?' · '+getEventTicketTypeRecords(item).length+' jenis tiket':''):'Gratis',
     ticketFact:(item.ticketType||'Gratis')==='Berbayar'
       ?'Berbayar'+(getEventTicketTypeRecords(item).length?' · '+getEventTicketTypeRecords(item).length+' jenis tiket':'')
@@ -6348,7 +6363,7 @@ function openPublicEventDetail(item){
     registration:item.registrationInfo||(item.ticketLink?((item.ticketType||'Gratis')==='Berbayar'?'Pembelian tiket tersedia melalui tautan berikut.':'Pendaftaran tersedia melalui tautan berikut.'):((item.ticketType||'Gratis')==='Berbayar'?'Informasi pembelian tiket belum tersedia.':'Informasi pendaftaran belum tersedia.'))
   };
   Object.entries(detailFields).forEach(([key,fieldId])=>{document.getElementById(fieldId).textContent=values[key]||'Belum tersedia.';});
-  loadPublicOrganizerAvatar(item.ownerId);
+  loadPublicPublisherAvatar(item.ownerId);
   const organizerByline=document.getElementById('detailOrganizerByline');
   const hasOrganizer=!!(item.organizerName&&String(item.organizerName).trim());
   document.getElementById('detailOrganizerHeader').textContent=hasOrganizer?String(item.organizerName).trim():'';
@@ -6713,7 +6728,7 @@ function getFilteredCatalogEvents(){
     periodEnd=new Date(today.getFullYear(),today.getMonth()+1,0);
   }
   const filtered=catalogState.events.filter(item=>{
-    const searchable=[item.title,item.category,item.venue,item.address,item.district,item.organizerName].join(' ').toLowerCase();
+    const searchable=[item.title,item.category,item.venue,item.address,item.district,item.organizerName,item.publisherName].join(' ').toLowerCase();
     if(query&&!searchable.includes(query))return false;
     if(category&&normalizeEventCategory(item.category)!==category)return false;
     if(region!=='Semua wilayah'&&item.district!==region&&!catalogLocation(item).includes(region.replace('Kab. ','')))return false;
@@ -8145,7 +8160,9 @@ async function loadAdminQueue(){
       const card=adminText('article','admin-review-item','');
       const title=adminText('h3','',item.title||'Tanpa nama');
       const meta=adminText('p','admin-review-meta',[getEventCategoryLabel(item.category),item.startDate,item.startTime,item.district].filter(Boolean).join(' · '));
-      const facts=adminText('p','admin-review-facts',[item.venue,item.address,item.organizerName].filter(Boolean).join(' | '));
+      const facts=adminText('p','admin-review-facts',[item.venue,item.address].filter(Boolean).join(' | '));
+      const organizerMeta=adminText('p','admin-review-facts','Penyelenggara: '+(item.organizerName||'Belum dicantumkan'));
+      const publisherMeta=adminText('p','admin-review-facts','Dipublikasikan oleh: '+(item.publisherName||'Identitas publisher tidak tercatat pada data lama'));
       const description=adminText('p','admin-review-description',item.description||'Deskripsi belum tersedia.');
       const relevance=adminText('p','admin-review-description','Relevansi budaya: '+(item.culturalRelevance||'Belum diisi.'));
       const adminTickets=getEventTicketTypeRecords(item);
@@ -8159,7 +8176,7 @@ async function loadAdminQueue(){
         item.contactAlternative?'Kontak alternatif '+item.contactAlternative:'',
         item.contactInfo
       ].filter(Boolean).join(' · ')||'Narahubung belum ditambahkan.');
-      card.append(title,meta,facts,description,relevance,ticketMeta,contactMeta);
+      card.append(title,meta,facts,organizerMeta,publisherMeta,description,relevance,ticketMeta,contactMeta);
       if(item.ticketLink&&/^https?:\/\//i.test(item.ticketLink)){
         const ticketLink=document.createElement('a');
         ticketLink.href=item.ticketLink;ticketLink.target='_blank';ticketLink.rel='noopener noreferrer';
@@ -8257,7 +8274,7 @@ function renderAdminManageEvents(){
   const query=document.getElementById('adminEventSearch').value.trim().toLowerCase();
   const status=document.getElementById('adminEventStatus').value;
   const items=adminManagedEvents.filter(item=>{
-    const text=[item.title,item.organizerName,item.category,item.venue,item.address,item.district].join(' ').toLowerCase();
+    const text=[item.title,item.organizerName,item.publisherName,item.category,item.venue,item.address,item.district].join(' ').toLowerCase();
     return (!query||text.includes(query))&&(status==='all'||item.status===status);
   }).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
   list.replaceChildren();
@@ -8266,12 +8283,14 @@ function renderAdminManageEvents(){
     const card=adminText('article','admin-manage-card','');
     const head=adminText('div','admin-manage-head','');
     const titleArea=adminText('div','','');
-    titleArea.append(adminText('h3','',item.title||'Tanpa nama'),adminText('p','admin-manage-meta',[getEventCategoryLabel(item.category),item.startDate,item.organizerName].filter(Boolean).join(' · ')));
+    titleArea.append(adminText('h3','',item.title||'Tanpa nama'),adminText('p','admin-manage-meta',[getEventCategoryLabel(item.category),item.startDate].filter(Boolean).join(' · ')));
     const statusPill=adminText('span','admin-status-pill',adminStatusLabel(item.status));
     head.append(titleArea,statusPill);
     const place=adminText('p','admin-manage-meta',[item.venue,item.address,item.district].filter(Boolean).join(' · ')||'Lokasi belum diisi');
+    const organizerMeta=adminText('p','admin-manage-meta','Penyelenggara: '+(item.organizerName||'Belum dicantumkan'));
+    const publisherMeta=adminText('p','admin-manage-meta','Dipublikasikan oleh: '+(item.publisherName||'Identitas publisher tidak tercatat pada data lama'));
     const created=adminText('p','admin-manage-meta','Diperbarui: '+(item.updatedAt||'—'));
-    card.append(head,place,created);
+    card.append(head,place,organizerMeta,publisherMeta,created);
     if(item.status==='archived'&&item.archiveNote)card.appendChild(adminText('p','admin-manage-note','Alasan arsip: '+item.archiveNote));
     const actions=adminText('div','admin-manage-actions','');
     if(organizerRole==='superadmin'){
@@ -8452,7 +8471,7 @@ function renderAdminDesktopRecentEvents(){
   const list=document.getElementById('adminDesktopRecentEvents');if(!list)return;
   const query=(document.getElementById('adminDesktopSearch')?.value||'').trim().toLowerCase();
   const recent=adminManagedEvents.slice().sort((a,b)=>String(b.updatedAt||b.createdAt||'').localeCompare(String(a.updatedAt||a.createdAt||'')))
-    .filter(item=>!query||[item.title,item.organizerName,item.category,item.venue,item.address,item.district].join(' ').toLowerCase().includes(query)).slice(0,4);
+    .filter(item=>!query||[item.title,item.organizerName,item.publisherName,item.category,item.venue,item.address,item.district].join(' ').toLowerCase().includes(query)).slice(0,4);
   list.replaceChildren();
   if(!recent.length){list.appendChild(adminText('div','admin-empty',query?'Tidak ada acara yang cocok dengan pencarian.':'Belum ada acara yang tercatat.'));return;}
   recent.forEach(item=>{
@@ -9018,6 +9037,9 @@ function resetOrganizerEventForm(){
   editingEventId='';existingPosterUrl='';currentSubmissionKey=newOrganizerSubmissionKey();
   organizerTicketTypesDraft=[];
   document.getElementById('organizerEventForm').reset();
+  const publisherName=String(organizerProfile?.displayName||organizerUser?.name||'Akun Eventara').trim();
+  const publisherNameNode=document.getElementById('eventPublisherName');
+  if(publisherNameNode)publisherNameNode.textContent=publisherName;
   const categoryPrompt=document.querySelector('#eventCategory option[value=""]');if(categoryPrompt)categoryPrompt.textContent='Pilih kategori acara';
   updateOrganizerCategoryHelp();
   document.getElementById('eventFormat').value='Luring';
@@ -9051,6 +9073,7 @@ function openOrganizerEventForEdit(item){
     ?item.posterGallery.map(poster=>({key:String(poster.key||''),url:String(poster.url||''),name:String(poster.name||'Poster acara'),contentType:String(poster.contentType||'image/*'),existing:true}))
     :(existingPosterUrl?[{key:'',url:existingPosterUrl,name:String(item.posterName||'Poster acara'),contentType:String(item.posterContentType||'image/*'),existing:true}]:[]));
   setEventField('eventTitle',item.title);
+  setEventField('eventOrganizerName',item.organizerName);
   setOrganizerEventCategory(item.category);
   setEventField('eventDescription',item.description);
   setEventField('eventSupportingLinks',Array.isArray(item.supportingLinks)?item.supportingLinks.join('\n'):'');
@@ -9384,6 +9407,7 @@ document.getElementById('organizerEventForm').addEventListener('submit',async ev
     organizerSetMessage('organizerFormMessage','Menyimpan pengajuan acara…');
     const payload={
       title:document.getElementById('eventTitle').value.trim(),
+      organizerName:document.getElementById('eventOrganizerName').value.trim(),
       category:document.getElementById('eventCategory').value,
       description:document.getElementById('eventDescription').value.trim(),
       supportingLinks:document.getElementById('eventSupportingLinks').value.split('\n').map(v=>v.trim()).filter(Boolean),
