@@ -126,6 +126,15 @@ async function signedMediaUrl(row: EventRow, _origin: string, _env: Env) {
 }
 
 async function toEvent(row: EventRow, origin: string, env: Env) {
+  const storedTicketTypes = parseJson<Array<{ name: string; price: string; quota: number | null; saleStartDate: string; saleEndDate: string; description: string }>>(
+    row.ticket_types_json,
+    [],
+  );
+  const ticketTypes = storedTicketTypes.length
+    ? storedTicketTypes
+    : row.ticket_type === "Berbayar" && row.ticket_price
+      ? [{ name: "Tiket Umum", price: row.ticket_price, quota: null, saleStartDate: "", saleEndDate: "", description: "" }]
+      : [];
   return {
     id: row.id,
     eventId: row.legacy_event_id || row.id,
@@ -149,12 +158,7 @@ async function toEvent(row: EventRow, origin: string, env: Env) {
     longitude: row.longitude,
     ticketType: row.ticket_type,
     ticketPrice: row.ticket_price,
-    ticketTypes: parseJson<Array<{ name: string; price: string; quota: number | null; saleStartDate: string; saleEndDate: string; description: string }>>(
-      row.ticket_types_json,
-      row.ticket_type === "Berbayar" && row.ticket_price
-        ? [{ name: "Tiket Umum", price: row.ticket_price, quota: null, saleStartDate: "", saleEndDate: "", description: "" }]
-        : [],
-    ),
+    ticketTypes,
     ticketLink: row.ticket_link,
     registrationInfo: row.registration_info,
     contactName: row.contact_name || "",
