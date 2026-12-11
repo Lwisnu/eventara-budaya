@@ -52,3 +52,15 @@ Verify the following after the migration and deployment:
 - The public Go endpoint returns no more than the configured concurrent slot limit, up to the existing maximum of 10.
 
 The GitHub Actions workflow validates TypeScript only. It does not apply D1 migrations or deploy the Worker; those two staging commands remain an explicit release step.
+
+## Event registration and contact fields
+
+- A free event labels its optional URL as **Tautan pendaftaran**; the free-ticket note says organizers may still require registration.
+- A paid event labels the same URL field as **Tautan pembelian tiket** and still requires a ticket price.
+- Registration conditions remain optional for both ticket types.
+- Contact name, WhatsApp number, and contact information are optional and do not block draft saving or event submission.
+- Create an event with contact details, then verify the organizer API and public event API return `contactName`, `contactWhatsapp`, and `contactInfo`.
+- Open the public event detail and verify the contact block appears only when at least one contact field is present; the WhatsApp CTA must use a valid `wa.me` URL.
+- Edit an existing event and confirm omitted contact fields preserve previously stored values.
+- Existing rows receive empty contact defaults after migration `0009_event_contact_fields.sql`; no existing event data should be rewritten.
+- Confirm new submissions no longer require the retired cultural-relevance field, and editing an existing event without that field preserves its legacy value.
