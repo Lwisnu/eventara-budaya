@@ -2262,7 +2262,8 @@ body{background:var(--ivory);color:var(--forest)}
 .site-shell>.navbar{
   background:var(--forest);
   box-shadow:0 0 0 100vmax var(--forest);
-  clip-path:inset(0 -100vmax);
+  /* Keep dropdown descendants visible outside the navbar bounds. */
+  clip-path:none;
   border-bottom-color:rgba(216,203,179,.28);
 }
 .site-shell>.navbar .brand{color:var(--ivory)}
@@ -5997,6 +5998,13 @@ body{background:var(--ivory);color:var(--forest)}
   display: none !important;
 }
 
+
+/* Dropdown must escape the navbar stacking box and remain tappable. */
+@media (max-width:760px){
+  .site-shell>.navbar{clip-path:none!important;overflow:visible!important}
+  .site-shell>.navbar .nav-links{pointer-events:none}
+  .site-shell>.navbar .nav-links.open{pointer-events:auto}
+}
 
 /* Mobile navigation: compact dropdown anchored to the existing navbar. */
 .mobile-drawer-heading,.mobile-nav-divider,.mobile-nav-label,.mobile-only-nav-link{display:none}
