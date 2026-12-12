@@ -36,19 +36,13 @@ a{color:inherit}
 .menu-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .hero{
   position:relative;isolation:isolate;min-height:500px;display:flex;align-items:center;overflow:hidden;
-  background:linear-gradient(90deg,#082D25 0%,#123A30 54%,#C48D52 100%)
-}
-.hero:before{
-  content:"";position:absolute;z-index:-2;inset:0;
-  background:radial-gradient(ellipse at 76% 22%,rgba(255,211,139,.8),transparent 24%),
-    linear-gradient(180deg,rgba(242,190,123,.1),rgba(4,31,25,.15));
+  background:linear-gradient(112deg,#082D25 0%,#0B3028 64%,#174436 100%)
 }
 .hero:after{
   content:"";position:absolute;inset:0;z-index:-1;
   background:linear-gradient(90deg,rgba(5,39,31,.98) 0%,rgba(5,39,31,.94) 29%,rgba(5,39,31,.72) 49%,rgba(5,39,31,.08) 78%),
              linear-gradient(0deg,rgba(5,39,31,.25),transparent 42%);
 }
-.borobudur-art{position:absolute;z-index:-1;right:0;bottom:0;width:min(72%,1000px);height:100%;opacity:.98}
 .hero-content{width:min(1320px,100%);margin:0 auto;padding:74px clamp(24px,4.7vw,76px) 102px;color:var(--ivory)}
 .eyebrow{margin:0 0 18px;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:2.3px;text-transform:uppercase}
 .hero h1{max-width:660px;margin:0;color:var(--ivory);font:700 clamp(42px,5vw,68px)/1.08 "Playfair Display",Georgia,serif;letter-spacing:-1.2px}
@@ -74,14 +68,14 @@ a{color:inherit}
 .collaboration-card p{max-width:390px;margin:0;color:#172B24;font-size:17px;line-height:1.45}
 .cta-wrap{width:min(1320px,100%);margin:0 auto;padding:0 clamp(20px,3.2vw,48px) 28px}
 .cta-panel{
-  position:relative;isolation:isolate;min-height:315px;display:flex;align-items:center;overflow:hidden;
+  position:relative;isolation:isolate;min-height:270px;display:flex;align-items:center;justify-content:center;overflow:hidden;
   padding:42px clamp(24px,4vw,58px);border:1px solid rgba(216,203,179,.7);border-radius:17px;
-  background:linear-gradient(105deg,#E9EBD9 0%,#EEF0DF 62%,#E4EBD8 100%)
+  background:linear-gradient(115deg,#E9EBD9 0%,#EEF0DF 54%,#E4EBD8 100%)
 }
-.cta-copy{position:relative;z-index:2;max-width:490px}
-.cta-copy .section-rule{margin-bottom:16px}
-.cta-copy h2{max-width:500px;margin:0;color:var(--forest-deep);font:700 clamp(30px,3.4vw,43px)/1.12 "Playfair Display",Georgia,serif;letter-spacing:-.5px}
-.cta-copy p{max-width:385px;margin:15px 0 20px;color:#172B24;font-size:17px;line-height:1.5}
+.cta-copy{position:relative;z-index:2;width:100%;max-width:720px;text-align:center}
+.cta-copy .section-rule{margin:0 auto 16px}
+.cta-copy h2{max-width:none;margin:0;color:var(--forest-deep);font:700 clamp(30px,3.4vw,43px)/1.12 "Playfair Display",Georgia,serif;letter-spacing:-.5px}
+.cta-copy p{max-width:560px;margin:15px auto 20px;color:#172B24;font-size:17px;line-height:1.5}
 .cta-button{
   min-height:54px;display:inline-flex;align-items:center;justify-content:center;gap:36px;padding:0 22px;
   border:0;border-radius:8px;background:var(--gold);color:#102F27;text-decoration:none;
@@ -90,7 +84,6 @@ a{color:inherit}
 }
 .cta-button:hover{transform:translateY(-2px);background:#E3C17D}
 .cta-button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.cta-art{position:absolute;z-index:1;right:0;bottom:0;width:min(52%,660px);height:100%;color:#688A70}
 .landscape-divider{height:52px;overflow:hidden;background:var(--ivory)}
 .landscape-divider svg{display:block;width:100%;height:100%}
 .landscape-divider path:first-child{fill:#B5C3B0}
@@ -136,7 +129,6 @@ a{color:inherit}
   .hero{min-height:490px;align-items:flex-start}
   .hero:before{background:radial-gradient(ellipse at 77% 24%,rgba(255,211,139,.62),transparent 26%),linear-gradient(180deg,#173D31,#0B3028)}
   .hero:after{background:linear-gradient(90deg,rgba(5,39,31,.97),rgba(5,39,31,.76) 67%,rgba(5,39,31,.35)),linear-gradient(0deg,rgba(5,39,31,.35),transparent 55%)}
-  .borobudur-art{width:100%;height:58%;opacity:.84}
   .hero-content{padding:58px 22px 70px}
   .eyebrow{font-size:10px;letter-spacing:1.8px;margin-bottom:15px}
   .hero h1{max-width:420px;font-size:clamp(36px,9.4vw,48px);letter-spacing:-.8px;line-height:1.12}
@@ -152,12 +144,12 @@ a{color:inherit}
   .collaboration-card h3{font-size:18px;margin-bottom:5px}
   .collaboration-card p{font-size:13px;line-height:1.45}
   .cta-wrap{padding:0 14px 18px}
-  .cta-panel{min-height:410px;align-items:flex-start;padding:28px 20px 185px;border-radius:13px}
-  .cta-copy{max-width:100%}
-  .cta-copy h2{font-size:29px;max-width:340px}
-  .cta-copy p{max-width:330px;font-size:14px;margin:11px 0 16px}
+  .cta-panel{min-height:280px;align-items:center;justify-content:center;padding:30px 20px;border-radius:13px}
+  .cta-copy{max-width:100%;text-align:center}
+  .cta-copy .section-rule{margin:0 auto 14px}
+  .cta-copy h2{font-size:29px;max-width:360px;margin:0 auto}
+  .cta-copy p{max-width:330px;font-size:14px;margin:11px auto 16px}
   .cta-button{min-height:49px;gap:23px;padding:0 16px;font-size:13px}
-  .cta-art{width:100%;height:52%;right:0;bottom:0;opacity:.8}
   .landscape-divider{height:34px}
   .site-footer{padding:23px 18px 25px}
   .footer-inner{display:grid;grid-template-columns:1fr;gap:13px}
@@ -191,57 +183,6 @@ a{color:inherit}
 
 <main>
   <section class="hero" aria-labelledby="cooperationTitle">
-    <svg class="borobudur-art" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="borobudurTitle borobudurDesc">
-      <title id="borobudurTitle">Lanskap Candi Borobudur saat senja</title>
-      <desc id="borobudurDesc">Ilustrasi lanskap perbukitan dan susunan stupa Candi Borobudur dalam cahaya senja keemasan.</desc>
-      <defs>
-        <linearGradient id="borobudurSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9B978"/><stop offset=".55" stop-color="#D89555"/><stop offset="1" stop-color="#8A6548"/></linearGradient>
-        <linearGradient id="borobudurStone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6C5540"/><stop offset="1" stop-color="#241F1A"/></linearGradient>
-        <linearGradient id="borobudurLight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2C98E" stop-opacity=".85"/><stop offset="1" stop-color="#D39B5D" stop-opacity="0"/></linearGradient>
-        <pattern id="stoneLines" width="34" height="18" patternUnits="userSpaceOnUse"><path d="M0 17H34M17 0V17" fill="none" stroke="#1D1A16" stroke-opacity=".35" stroke-width="1.3"/></pattern>
-      </defs>
-      <rect width="1000" height="520" fill="url(#borobudurSky)"/>
-      <circle cx="690" cy="115" r="92" fill="#FFDCA7" opacity=".35"/>
-      <path d="M0 275 115 195l90 54 125-122 122 115 105-70 115 92 105-115 105 88 118-72v355H0Z" fill="#6A6A50" opacity=".48"/>
-      <path d="m0 324 145-105 112 67 134-116 113 114 100-74 105 85 135-111 156 106v230H0Z" fill="#3C5643" opacity=".72"/>
-      <path d="M0 365c170-78 287-22 422-61s260-5 378-34 145-13 200 9v241H0Z" fill="#213E31"/>
-      <path d="M0 400c180-58 311-17 457-43s300 5 543-43v206H0Z" fill="#17352B"/>
-      <path d="M300 520 600 300l400 76v144Z" fill="url(#borobudurLight)" opacity=".55"/>
-      <g fill="url(#borobudurStone)" stroke="#211D18" stroke-width="3">
-        <path d="M80 510h290l-18-28H98Z"/><path d="M111 482h230l-10-25H121Z"/><path d="M140 457h172l-12-24H152Z"/>
-        <path d="M165 433h124l-8-22H173Z"/><path d="M187 411h82l-5-20h-72Z"/>
-        <path d="M205 391h47l-6-35h-35Z"/><path d="M213 356h31v-28h-31Z"/><path d="M220 328h17l-3-58h-11Z"/>
-        <path d="M206 270h45l-5-18h-35Z"/>
-        <path d="M600 520h400V450l-35-18-40-17-35-28-55-12-40-28-65 8-48 24-35 40-47 20Z"/>
-        <path d="M638 448h362v-25l-25-17-37-14-25-26-48-12-30-26-57 8-45 21-28 35-38 18Z"/>
-        <path d="M687 385h313v-21l-22-15-34-10-23-22-38-8-24-20-49 7-38 15-25 28-34 17Z"/>
-        <path d="M734 323h266v-18l-21-13-28-8-21-17-33-7-22-17-41 7-34 12-22 22-27 16Z"/>
-        <path d="M780 265h220v-16l-18-10-24-7-18-14-28-5-19-14-34 5-28 10-19 19-24 13Z"/>
-        <path d="M820 209h180v-14l-15-9-20-5-15-12-23-4-16-12-28 4-22 8-16 15-20 10Z"/>
-      </g>
-      <g fill="none" stroke="#A58A68" stroke-width="2" opacity=".55">
-        <path d="M82 500h290M110 474h230M139 449h176M165 425h126M187 404h82"/>
-        <path d="M600 505h400M635 438h365M684 376h316M731 315h269M778 258h222M819 203h181"/>
-      </g>
-      <g fill="url(#borobudurStone)" stroke="#211D18" stroke-width="2.5">
-        <path d="M742 420h112l-8-16h-96Z"/><path d="M753 404h90l-7-16h-76Z"/><path d="M765 388h66l-5-17h-56Z"/><path d="M782 371h32l-4-35h-24Z"/><path d="M788 336h20l-2-50h-16Z"/>
-        <path d="M770 286h56l-6-17h-44Z"/>
-        <path d="M822 490h178v-20l-20-12-24-5-18-18-30-5-20-18-36 5-28 10-17 17-20 11Z"/>
-        <path d="M842 432h158v-16l-18-10-20-5-15-14-25-4-17-13-29 4-24 9-14 14-18 9Z"/>
-        <path d="M864 377h136v-14l-15-8-18-4-13-12-21-3-15-10-25 4-20 7-13 12-15 8Z"/>
-        <path d="M888 327h112v-12l-13-7-15-4-11-10-17-3-12-8-21 3-16 6-11 10-13 7Z"/>
-        <path d="M910 283h90v-11l-10-6-12-3-9-8-13-2-9-6-17 3-13 4-9 7-10 5Z"/>
-        <path d="M930 247h70v-9l-8-5-10-2-7-6-10-1-7-5-13 2-10 3-7 6-8 4Z"/>
-        <path d="M949 220h34v-13h-34Z"/>
-        <path d="M956 207h20l-3-65h-14Z"/>
-        <path d="M953 142h26l-4-12h-18Z"/>
-        <path d="M961 130h10l-2-22h-6Z"/>
-      </g>
-      <g stroke="#D9B879" stroke-width="2" fill="none" opacity=".58">
-        <path d="M956 189h20M952 225h28M909 280h91M888 325h112M864 375h136M821 430h179"/>
-      </g>
-      <rect width="1000" height="520" fill="url(#stoneLines)" opacity=".12"/>
-    </svg>
     <svg class="hero-ornament top" viewBox="0 0 200 100" aria-hidden="true"><path d="M-8 48c20-30 45-25 47-5 14-25 39-15 38 4 17-21 37-10 34 6 20-18 40-5 36 10 17-12 36-5 44 10M-4 72c24-18 42-11 48 5 16-17 35-13 42 1 19-16 39-7 42 8 18-11 32-5 45 6"/></svg>
     <div class="hero-content">
       <p class="eyebrow">Kerja Sama</p>
@@ -285,26 +226,6 @@ a{color:inherit}
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
       </div>
-      <svg class="cta-art" viewBox="0 0 720 350" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="jogloTitle jogloDesc">
-        <title id="jogloTitle">Ilustrasi pendopo Joglo</title>
-        <desc id="jogloDesc">Ilustrasi garis hijau pendopo Joglo, pepohonan dan lampu jalan sebagai ornamen budaya Yogyakarta.</desc>
-        <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M44 178c24-42 65-39 78-8 18-30 54-21 57 8 27-28 63-13 65 12M25 207c43-20 77-8 98 15 25-16 58-10 80 11"/>
-          <path d="M440 94c20-30 51-28 60-4 17-24 45-18 47 7 23-20 50-6 53 17M415 123c39-16 64-6 81 12 21-14 46-9 65 7"/>
-          <path d="M115 309h502M155 289h420M182 271h366"/>
-          <path d="M190 270V181h385v89M174 181l207-120 211 120M153 181l228-137 230 137"/>
-          <path d="M200 181h365M215 193h335M228 205h310M247 218h274M260 230h248"/>
-          <path d="M210 181v89M260 181v89M310 181v89M360 181v89M410 181v89M460 181v89M510 181v89M555 181v89"/>
-          <path d="M185 270h400M205 282h360M222 294h325"/>
-          <path d="M363 60v-27M380 60V33M363 33h17M371 33V14"/>
-          <path d="M160 308v-86M160 222l-13-19M160 222l14-19M144 203h32"/>
-          <path d="M586 308V88M570 88h32l-6-22h-20Z M575 66l11-18 11 18M586 48V24"/>
-          <path d="M575 106h23M573 122h26M570 138h32"/>
-          <path d="M110 308v-64m-18 17c1-23 14-35 30-31 13-16 32-10 36 8-3 19-19 27-48 23M610 308v-57m-20 20c4-19 20-27 33-18 12-10 28-3 30 13-4 18-20 23-44 19"/>
-        </g>
-        <g fill="currentColor" opacity=".15"><path d="M180 181 382 63l204 118Z"/></g>
-        <g fill="#829E7D" opacity=".6"><circle cx="100" cy="263" r="34"/><circle cx="133" cy="252" r="37"/><circle cx="618" cy="263" r="36"/><circle cx="650" cy="246" r="38"/></g>
-      </svg>
     </div>
   </section>
 
