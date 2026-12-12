@@ -5296,8 +5296,20 @@ body{background:var(--ivory);color:var(--forest)}
                   <label>Deskripsi singkat
                     <textarea id="profileDescription" rows="3" maxlength="1200" placeholder="Ceritakan kegiatan dan fokus budaya penyelenggara."></textarea>
                   </label>
-                  <label>Kota / wilayah
-                    <input id="profileCity" value="Yogyakarta" maxlength="120" placeholder="Contoh: Yogyakarta">
+                  <label>Kota / kabupaten
+                    <select id="profileCity">
+                      <option value="">Pilih kota / kabupaten</option>
+                      <option value="Kota Yogyakarta">Kota Yogyakarta</option>
+                      <option value="Kabupaten Sleman">Kabupaten Sleman</option>
+                      <option value="Kabupaten Kulon Progo">Kabupaten Kulon Progo</option>
+                      <option value="Kabupaten Bantul">Kabupaten Bantul</option>
+                      <option value="Kabupaten Gunungkidul">Kabupaten Gunungkidul</option>
+                      <option value="Luar D.I. Yogyakarta">Luar D.I. Yogyakarta</option>
+                    </select>
+                  </label>
+                  <label>Foto profil <span class="profile-field-tag">OPSIONAL</span>
+                    <input id="profileAvatarDriveUrl" type="url" maxlength="1000" placeholder="https://drive.google.com/file/d/...">
+                    <small>Tempel tautan berbagi Google Drive. Atur akses file menjadi “Siapa saja yang memiliki link” dengan peran Viewer. Kosongkan untuk menghapus foto profil.</small>
                   </label>
                 </div>
               </section>
@@ -5351,10 +5363,9 @@ body{background:var(--ivory);color:var(--forest)}
             <div class="organizer-dashboard-avatar">
               <span class="organizer-dashboard-avatar-initial" id="organizerDashboardAvatar" aria-hidden="true">E</span>
               <img class="organizer-dashboard-avatar-image" id="organizerDashboardAvatarImage" alt="Foto profil penyelenggara" hidden>
-              <button type="button" class="organizer-avatar-upload-button" id="organizerAvatarUploadButton" aria-label="Unggah foto profil" title="Unggah foto profil">
+              <button type="button" class="organizer-avatar-upload-button" id="organizerAvatarUploadButton" aria-label="Atur foto profil melalui tautan Google Drive" title="Atur foto profil">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg>
               </button>
-              <input type="file" id="organizerAvatarFile" accept="image/jpeg,image/png,image/webp" hidden>
             </div>
             <div class="organizer-dashboard-profile-identity">
               <span class="organizer-dashboard-profile-kicker">PROFIL PENYELENGGARA</span>
@@ -6321,13 +6332,12 @@ async function loadPublicPublisherAvatar(ownerId){
     if(publicPublisherAvatarCache.has(id)){
       avatar=publicPublisherAvatarCache.get(id);
     }else{
-      const response=await fetch(base+'/api/public/organizers/'+encodeURIComponent(id)+'/profile',{
+      const response=await fetch(base+'/api/public/organizers/'+encodeURIComponent(id),{
         method:'GET',headers:{Accept:'application/json'},cache:'no-store'
       });
       if(!response.ok)throw new Error('Profil publik tidak tersedia.');
       const payload=await response.json();
-      avatar=typeof payload.avatarDataUrl==='string'&&payload.avatarDataUrl.startsWith('data:image/jpeg;base64,')
-        ?payload.avatarDataUrl:'';
+      avatar=normalizeOrganizerDriveImageUrl(payload.profile?.avatarUrl,'w320')||'';
       publicPublisherAvatarCache.set(id,avatar);
     }
     if(requestId!==detailPublisherAvatarRequest||!detailDialog.open||!avatar)return;
@@ -7937,65 +7947,7 @@ async function loadOrganizerWorkspace(){
   renderOrganizerDashboard();
   organizerShowView('organizerDashboardView');
 }
-async function compressOrganizerAvatar(file){
-  if(!file)throw new Error('Pilih foto terlebih dahulu.');
-  if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Format foto harus JPG, PNG, atau WEBP.');
-  if(file.size>5*1024*1024)throw new Error('Ukuran foto maksimal 5 MB.');
-  if(typeof createImageBitmap!=='function')throw new Error('Browser ini belum mendukung pemrosesan foto. Perbarui browser lalu coba lagi.');
-  let bitmap;
-  try{bitmap=await createImageBitmap(file);}catch{throw new Error('Foto tidak dapat dibuka. Coba pilih file gambar lain.');}
-  try{
-    const width=bitmap.width,height=bitmap.height,side=Math.min(width,height);
-    if(!width||!height||!side)throw new Error('Dimensi foto tidak valid.');
-    for(const size of [320,256]){
-      const canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;
-      const context=canvas.getContext('2d');
-      if(!context)throw new Error('Browser tidak dapat memproses foto.');
-      context.fillStyle='#F5F0E5';context.fillRect(0,0,size,size);
-      context.drawImage(bitmap,(width-side)/2,(height-side)/2,side,side,0,0,size,size);
-      for(const quality of (size===320?[0.84,0.76,0.68,0.60,0.54]:[0.74,0.64,0.56,0.50])){
-        const dataUrl=canvas.toDataURL('image/jpeg',quality);
-        if(dataUrl.length<=95000)return dataUrl;
-      }
-    }
-    throw new Error('Foto masih terlalu besar setelah diperkecil. Pilih foto lain dengan detail lebih sederhana.');
-  }finally{if(typeof bitmap.close==='function')bitmap.close();}
-}
-document.getElementById('organizerAvatarUploadButton').addEventListener('click',()=>{
-  document.getElementById('organizerAvatarFile').click();
-});
-document.getElementById('organizerAvatarFile').addEventListener('change',async event=>{
-  const file=event.target.files&&event.target.files[0];
-  if(!file)return;
-  const button=document.getElementById('organizerAvatarUploadButton');
-  button.disabled=true;
-  organizerSetMessage('organizerDashboardMessage','Memproses dan menyimpan foto profil…');
-  try{
-    const avatarDataUrl=await compressOrganizerAvatar(file);
-    const profile=organizerProfile||{};
-    const payload={
-      type:profile.type||'individual',
-      displayName:String(profile.displayName||organizerUser?.name||'Penyelenggara').trim(),
-      description:profile.description||'',
-      city:profile.city||'',
-      website:profile.website||'',
-      socialLink:profile.socialLink||'',
-      avatarDataUrl
-    };
-    const result=await organizerApi('/api/organizer/profile',{method:'POST',body:JSON.stringify(payload)});
-    if(!result.profile||result.profile.avatarDataUrl!==avatarDataUrl){
-      throw new Error('Server profil belum mendukung penyimpanan foto. Worker dan migrasi foto profil perlu diterapkan terlebih dahulu.');
-    }
-    organizerProfile={...profile,...result.profile};
-    renderOrganizerDashboard();
-    organizerSetMessage('organizerDashboardMessage','Foto profil berhasil diperbarui.','success');
-  }catch(error){
-    organizerSetMessage('organizerDashboardMessage',error.message||'Foto profil gagal disimpan.','error');
-  }finally{
-    button.disabled=false;
-    event.target.value='';
-  }
-});
+document.getElementById('organizerAvatarUploadButton').addEventListener('click',openOrganizerProfileEditor);
 
 function openOrganizerProfileEditor(){
   if(!organizerProfile)return;
@@ -8003,7 +7955,13 @@ function openOrganizerProfileEditor(){
   document.getElementById('profileType').value=profile.type||'individual';
   document.getElementById('profileDisplayName').value=profile.displayName||'';
   document.getElementById('profileDescription').value=profile.description||'';
-  document.getElementById('profileCity').value=profile.city||'';
+  const citySelect=document.getElementById('profileCity');
+  const currentCity=String(profile.city||'');
+  if(currentCity&&!Array.from(citySelect.options).some(option=>option.value===currentCity)){
+    citySelect.add(new Option(currentCity+' (data sebelumnya)',currentCity));
+  }
+  citySelect.value=currentCity||'Kota Yogyakarta';
+  document.getElementById('profileAvatarDriveUrl').value=profile.avatarUrl||'';
   document.getElementById('profileWebsite').value=profile.website||'';
   document.getElementById('profileSocial').value=profile.socialLink||'';
   document.querySelector('.organizer-profile-form-header h2').textContent='Edit Profil Penyelenggara';
@@ -8028,8 +7986,17 @@ document.getElementById('organizerSettingsButton').addEventListener('click',()=>
 document.getElementById('organizerDashboardLogoutButton').addEventListener('click',()=>document.getElementById('organizerSignOut').click());
 
 document.getElementById('organizerProfileForm').addEventListener('submit',async event=>{
-  event.preventDefault();const button=document.getElementById('saveProfileButton');button.disabled=true;button.textContent='Menyimpan…';organizerSetMessage('profileMessage','');
-  const profile={type:document.getElementById('profileType').value,displayName:document.getElementById('profileDisplayName').value.trim(),description:document.getElementById('profileDescription').value.trim(),city:document.getElementById('profileCity').value.trim(),website:document.getElementById('profileWebsite').value.trim(),socialLink:document.getElementById('profileSocial').value.trim()};
+  event.preventDefault();
+  organizerSetMessage('profileMessage','');
+  const rawAvatarUrl=document.getElementById('profileAvatarDriveUrl').value.trim();
+  const avatarUrl=rawAvatarUrl?normalizeOrganizerDriveImageUrl(rawAvatarUrl,'w320'):'';
+  if(rawAvatarUrl&&!avatarUrl){
+    organizerSetMessage('profileMessage','Tautan foto harus berupa tautan berbagi Google Drive dari drive.google.com.','error');
+    document.getElementById('profileAvatarDriveUrl').focus();
+    return;
+  }
+  const button=document.getElementById('saveProfileButton');button.disabled=true;button.textContent='Menyimpan…';
+  const profile={type:document.getElementById('profileType').value,displayName:document.getElementById('profileDisplayName').value.trim(),description:document.getElementById('profileDescription').value.trim(),city:document.getElementById('profileCity').value.trim(),website:document.getElementById('profileWebsite').value.trim(),socialLink:document.getElementById('profileSocial').value.trim(),avatarUrl};
   try{await organizerApi('/api/organizer/profile',{method:'POST',body:JSON.stringify(profile)});document.getElementById('cancelOrganizerProfileEdit').hidden=true;document.querySelector('.organizer-profile-form-header h2').textContent='Buat Profil Penyelenggara';document.querySelector('.organizer-profile-form-header .organizer-lead').textContent='Lengkapi identitas penyelenggara untuk memudahkan pengelolaan dan pengajuan acara di Eventara.';await loadOrganizerWorkspace();}
   catch(error){organizerSetMessage('profileMessage',error.message,'error');}
   finally{button.disabled=false;button.textContent='Simpan profil';}
@@ -8064,11 +8031,12 @@ function renderOrganizerDashboard(){
   if(helpSection)helpSection.hidden=elevated;
   const avatarInitial=document.getElementById('organizerDashboardAvatar');
   const avatarImage=document.getElementById('organizerDashboardAvatarImage');
-  const avatarData=typeof profile.avatarDataUrl==='string'?profile.avatarDataUrl:'';
+  const avatarUrl=normalizeOrganizerDriveImageUrl(profile.avatarUrl,'w320')||'';
   avatarInitial.textContent=initial;
-  avatarInitial.hidden=!!avatarData;
-  avatarImage.hidden=!avatarData;
-  if(avatarData&&avatarImage.src!==avatarData)avatarImage.src=avatarData;
+  avatarInitial.hidden=!!avatarUrl;
+  avatarImage.hidden=!avatarUrl;
+  if(avatarUrl&&avatarImage.src!==avatarUrl)avatarImage.src=avatarUrl;
+  if(!avatarUrl)avatarImage.removeAttribute('src');
   avatarImage.onerror=()=>{avatarImage.hidden=true;avatarInitial.hidden=false;};
   document.getElementById('organizerDashboardProfileName').textContent=displayName;
   document.getElementById('organizerDashboardProfileType').textContent=typeLabel;
@@ -9341,17 +9309,20 @@ document.getElementById('eventVenue').addEventListener('input',updateOrganizerPr
 document.getElementById('eventDistrict').addEventListener('change',updateOrganizerPreview);
 document.getElementById('eventDescription').addEventListener('input',updateOrganizerPreview);
 document.getElementById('eventOrganizerName').addEventListener('input',updateOrganizerPreview);
-function normalizeOrganizerDrivePosterUrl(value){
+function normalizeOrganizerDriveImageUrl(value,size='w1600'){
   const raw=String(value||'').trim();
   if(!raw)return '';
   try{
     const url=new URL(raw);
     if(url.protocol!=='https:'||url.hostname.toLowerCase()!=='drive.google.com')return '';
-    const pathMatch=url.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]+)/);
+    const pathMatch=url.pathname.match(/^\\/file\\/d\\/([A-Za-z0-9_-]+)/);
     const fileId=pathMatch?.[1]||url.searchParams.get('id')||'';
     if(!/^[A-Za-z0-9_-]{10,}$/.test(fileId))return '';
-    return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(fileId)+'&sz=w1600';
+    return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(fileId)+'&sz='+size;
   }catch{return '';}
+}
+function normalizeOrganizerDrivePosterUrl(value){
+  return normalizeOrganizerDriveImageUrl(value,'w1600');
 }
 document.getElementById('organizerAddPosterLinks').addEventListener('click',()=>{
   const input=document.getElementById('eventPosterDriveLinks');
