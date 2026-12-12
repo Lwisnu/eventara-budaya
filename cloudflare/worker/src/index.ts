@@ -1151,7 +1151,7 @@ async function route(request: Request, env: Env): Promise<Response> {
       user: { userId: user.subject, email: user.email, name: user.name },
       role: await roleFor(user, env),
       profile: profile ? toProfile(profile) : null,
-      events: await Promise.all(rows.map(row => toEvent(row, url.origin, env))),
+      events: await Promise.all(rows.filter(row => row.status !== "deleted").map(row => toEvent(row, url.origin, env))),
     });
   }
 
@@ -1431,7 +1431,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     return response({ id, status: previousStatus });
   }
 
-  const deleteMatch = path.match(/^\\/api\\/admin\\/events\\/([^/]+)\\/delete$/);
+  const deleteMatch = path.match(/^\/api\/admin\/events\/([^/]+)\/delete$/);
   if (method === "POST" && deleteMatch) {
     if (!user) return failure("Autentikasi diperlukan.", 401);
     const denied = await requireRole(user, env);
@@ -1461,7 +1461,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     return response({ id, status: "deleted", deletedAt: timestamp });
   }
 
-  const restoreDeletedMatch = path.match(/^\\/api\\/admin\\/events\\/([^/]+)\\/restore-deleted$/);
+  const restoreDeletedMatch = path.match(/^\/api\/admin\/events\/([^/]+)\/restore-deleted$/);
   if (method === "POST" && restoreDeletedMatch) {
     if (!user) return failure("Autentikasi diperlukan.", 401);
     const denied = await requireRole(user, env);
@@ -1491,7 +1491,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     return response({ id, status: previousStatus });
   }
 
-  const purgeMatch = path.match(/^\\/api\\/admin\\/events\\/([^/]+)\\/purge$/);
+  const purgeMatch = path.match(/^\/api\/admin\/events\/([^/]+)\/purge$/);
   if (method === "POST" && purgeMatch) {
     if (!user) return failure("Autentikasi diperlukan.", 401);
     const denied = await requireRole(user, env, "superadmin");
