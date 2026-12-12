@@ -953,7 +953,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     const id = decodeURIComponent(organizerEventMatch[1]);
     const existing = await findEvent(env, id);
     if (!existing || !(await isOwner(user, env, existing))) return failure("Acara tidak ditemukan pada akun ini.", 404);
-    if (["archived", "cancelled", "rejected"].includes(existing.status)) {
+    if (["archived", "cancelled", "rejected", "deleted"].includes(existing.status)) {
       return failure("Acara dengan status ini tidak dapat diubah oleh penyelenggara. Hubungi administrator bila diperlukan.", 409);
     }
     const body = await readBody(request) as EventInput;
