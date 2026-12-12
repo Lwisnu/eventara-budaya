@@ -43,7 +43,7 @@ type EventRow = {
 
 type ProfileRow = {
   id: string; display_name: string; type: string; description: string; city: string;
-  website: string; social_link: string; avatar_data_url?: string | null;
+  website: string; social_link: string; avatar_url?: string | null; avatar_data_url?: string | null;
   owner_id: string; legacy_owner_id?: string | null; updated_at: string;
 };
 
@@ -107,7 +107,7 @@ function cors(request: Request, env: Env) {
   return headers;
 }
 
-function drivePosterUrl(value: string) {
+function drivePosterUrl(value: string, size = "w1600") {
   const raw = textValue(value, 1000);
   if (!raw) return "";
   try {
@@ -116,7 +116,7 @@ function drivePosterUrl(value: string) {
     const pathMatch = url.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]+)/);
     const fileId = pathMatch?.[1] || url.searchParams.get("id") || "";
     if (!/^[A-Za-z0-9_-]{10,}$/.test(fileId)) return "";
-    return `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w1600`;
+    return `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=${size}`;
   } catch {
     return "";
   }
@@ -236,6 +236,7 @@ function toProfile(row: ProfileRow) {
     city: row.city,
     website: row.website,
     socialLink: row.social_link,
+    avatarUrl: row.avatar_url || "",
     avatarDataUrl: row.avatar_data_url || "",
     ownerId: row.owner_id,
     updatedAt: row.updated_at,
@@ -806,7 +807,7 @@ async function route(request: Request, env: Env): Promise<Response> {
   if (method === "GET" && organizerAvatarMatch) {
     const id = decodeURIComponent(organizerAvatarMatch[1]);
     const profile = await env.DB.prepare(
-      "SELECT id, owner_id, legacy_owner_id, avatar_data_url FROM organizer_profiles WHERE id = ? OR owner_id = ? OR legacy_owner_id = ? LIMIT 1"
+      "SELECT id, owner_id, legacy_owner_id, avatar_url, avatar_data_url FROM organizer_profiles WHERE id = ? OR owner_id = ? OR legacy_owner_id = ? LIMIT 1"
     ).bind(id, id, id).first<ProfileRow>();
     if (!profile) return failure("Profil penyelenggara tidak ditemukan.", 404);
     const ownerIds = [profile.owner_id, profile.legacy_owner_id || profile.id];
@@ -814,7 +815,7 @@ async function route(request: Request, env: Env): Promise<Response> {
       "SELECT id FROM events WHERE (owner_id IN (?, ?) OR legacy_owner_id IN (?, ?)) AND status = 'published' LIMIT 1"
     ).bind(...ownerIds, ...ownerIds).first<{ id: string }>();
     if (!publishedEvent) return failure("Profil publik tersedia setelah acara pertama disetujui.", 404);
-    return response({ avatarDataUrl: profile.avatar_data_url || "" }, 200, {
+    return response({ avatarUrl: profile.avatar_url || "", avatarDataUrl: profile.avatar_data_url || "" }, 200, {
       "Cache-Control": "public, max-age=300, stale-while-revalidate=600",
     });
   }
@@ -852,32 +853,27 @@ async function route(request: Request, env: Env): Promise<Response> {
     const city = textValue(body.city, 120);
     const website = /^https?:\/\//i.test(String(body.website || "")) ? textValue(body.website, 1000) : "";
     const socialLink = /^https?:\/\//i.test(String(body.socialLink || "")) ? textValue(body.socialLink, 1000) : "";
-    const avatarInput = body.avatarDataUrl;
-    const avatarDataUrl = typeof avatarInput === "string"
-      ? avatarInput
-      : (existing?.avatar_data_url || "");
-    if (avatarDataUrl) {
-      const prefix = "data:image/jpeg;base64,";
-      const encoded = avatarDataUrl.startsWith(prefix) ? avatarDataUrl.slice(prefix.length) : "";
-      const padding = encoded.endsWith("==") ? 2 : encoded.endsWith("=") ? 1 : 0;
-      const decodedBytes = Math.floor(encoded.length * 3 / 4) - padding;
-      if (!encoded || avatarDataUrl.length > 100000 ||
-          !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded) || encoded.length % 4 !== 0 ||
-          decodedBytes > 72000) {
-        return failure("Foto profil tidak valid atau terlalu besar. Gunakan JPG/PNG/WEBP hingga 5 MB; foto akan diperkecil otomatis.", 400);
-      }
+    const avatarUrlWasProvided = typeof body.avatarUrl === "string";
+    const rawAvatarUrl = avatarUrlWasProvided ? textValue(body.avatarUrl, 1000) : "";
+    const avatarUrl = avatarUrlWasProvided
+      ? (rawAvatarUrl ? drivePosterUrl(rawAvatarUrl, "w320") : "")
+      : (existing?.avatar_url || "");
+    if (avatarUrlWasProvided && rawAvatarUrl && !avatarUrl) {
+      return failure("Gunakan tautan foto profil Google Drive yang valid dan dapat diakses.", 400);
     }
+    // Retain older Base64 avatars until the owner replaces or clears them with a Drive link.
+    const avatarDataUrl = avatarUrlWasProvided ? "" : (existing?.avatar_data_url || "");
     const updatedAt = now();
     if (existing) {
       await env.DB.prepare(
-        "UPDATE organizer_profiles SET display_name = ?, type = ?, description = ?, city = ?, website = ?, social_link = ?, avatar_data_url = ?, owner_id = ?, legacy_owner_id = ?, updated_at = ? WHERE id = ?"
-      ).bind(displayName, type, description, city, website, socialLink, avatarDataUrl, user.subject, legacyId, updatedAt, id).run();
+        "UPDATE organizer_profiles SET display_name = ?, type = ?, description = ?, city = ?, website = ?, social_link = ?, avatar_url = ?, avatar_data_url = ?, owner_id = ?, legacy_owner_id = ?, updated_at = ? WHERE id = ?"
+      ).bind(displayName, type, description, city, website, socialLink, avatarUrl, avatarDataUrl, user.subject, legacyId, updatedAt, id).run();
     } else {
       await env.DB.prepare(
-        "INSERT INTO organizer_profiles (id, display_name, type, description, city, website, social_link, avatar_data_url, owner_id, legacy_owner_id, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
-      ).bind(id, displayName, type, description, city, website, socialLink, avatarDataUrl, user.subject, legacyId, updatedAt).run();
+        "INSERT INTO organizer_profiles (id, display_name, type, description, city, website, social_link, avatar_url, avatar_data_url, owner_id, legacy_owner_id, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      ).bind(id, displayName, type, description, city, website, socialLink, avatarUrl, avatarDataUrl, user.subject, legacyId, updatedAt).run();
     }
-    return response({ profile: { id, displayName, type, description, city, website, socialLink, avatarDataUrl, ownerId: user.subject, updatedAt } });
+    return response({ profile: { id, displayName, type, description, city, website, socialLink, avatarUrl, avatarDataUrl, ownerId: user.subject, updatedAt } });
   }
 
   if (method === "POST" && path === "/api/organizer/events") {
