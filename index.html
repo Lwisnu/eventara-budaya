@@ -2262,8 +2262,8 @@ body{background:var(--ivory);color:var(--forest)}
 .site-shell>.navbar{
   background:var(--forest);
   box-shadow:0 0 0 100vmax var(--forest);
-  /* Keep dropdown descendants visible outside the navbar bounds. */
-  clip-path:none;
+  /* Desktop: clip the full-width paint shadow to the navbar height. */
+  clip-path:inset(0 -100vmax);
   border-bottom-color:rgba(216,203,179,.28);
 }
 .site-shell>.navbar .brand{color:var(--ivory)}
