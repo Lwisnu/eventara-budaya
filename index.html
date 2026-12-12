@@ -5989,6 +5989,13 @@ body{background:var(--ivory);color:var(--forest)}
     padding:0 8px!important;
   }
 }
+
+
+/* Ensure organizer status filters can hide grid-based submission cards. */
+.organizer-dashboard-view .organizer-submission[hidden] {
+  display: none !important;
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
