@@ -6030,7 +6030,7 @@ body{background:var(--ivory);color:var(--forest)}
       <div class="admin-mobile-drawer-heading"><b>Menu Eventara</b><button type="button" id="adminMobileDrawerClose" aria-label="Tutup menu">×</button></div>
       <button type="button" data-admin-mobile-view="dashboard" id="adminDrawerDashboard">Dashboard</button>
       <button type="button" data-admin-mobile-view="moderation" id="adminDrawerModeration">Verifikasi Pengajuan</button>
-      <button type="button" class="mobile-superadmin-only" data-admin-mobile-view="events" id="adminDrawerEvents">Manajemen Acara</button>
+      <button type="button" data-admin-mobile-view="events" id="adminDrawerEvents">Manajemen Acara</button>
       <button type="button" data-admin-mobile-view="rejected" id="adminDrawerRejected">Acara Ditolak</button>
       <button type="button" data-admin-mobile-view="archived" id="adminDrawerArchived">Acara Diarsipkan</button>
       <button type="button" data-admin-mobile-view="expired" id="adminDrawerExpired">Acara Kedaluwarsa</button>
@@ -8380,7 +8380,7 @@ async function purgeAdminEvent(item){
   const note=window.prompt('Alasan penghapusan permanen "'+item.title+'":');
   if(note===null)return;
   if(note.trim().length<5){organizerSetMessage('adminEventsMessage','Alasan penghapusan permanen minimal 5 karakter.','error');return;}
-  const confirmation=window.prompt('Penghapusan permanen tidak dapat dipulihkan. Ketik persis nama acara berikut:\\n'+item.title);
+  const confirmation=window.prompt('Penghapusan permanen tidak dapat dipulihkan. Ketik persis nama acara berikut:\n'+item.title);
   if(confirmation===null)return;
   if(confirmation!==item.title){organizerSetMessage('adminEventsMessage','Nama acara tidak cocok. Penghapusan permanen dibatalkan.','error');return;}
   if(!window.confirm('Hapus permanen dari database? Tindakan ini tidak dapat dibatalkan.'))return;
