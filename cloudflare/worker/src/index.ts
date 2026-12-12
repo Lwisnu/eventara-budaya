@@ -22,7 +22,7 @@ type Role = "superadmin" | "admin" | "organizer" | "visitor";
 
 type EventRow = {
   id: string; legacy_event_id: string | null; owner_id: string; legacy_owner_id?: string | null;
-  organizer_name: string; publisher_name: string; title: string; category: string; description: string;
+  organizer_name: string; publisher_name: string; published_by_name?: string; published_by_email?: string; title: string; category: string; description: string;
   cultural_relevance: string; supporting_links_json: string; format: string;
   start_date: string; end_date: string; start_time: string; end_time: string;
   venue: string; address: string; district: string; map_link: string;
@@ -178,6 +178,8 @@ async function toEvent(row: EventRow, origin: string, env: Env) {
     ownerId: row.owner_id,
     organizerName: row.organizer_name || "",
     publisherName: row.publisher_name || "",
+    publishedByName: row.published_by_name || "",
+    publishedByEmail: row.published_by_email || "",
     title: row.title,
     category: row.category,
     description: row.description,
@@ -303,6 +305,23 @@ async function roleFor(user: AuthUser, env: Env): Promise<Role> {
   return "organizer";
 }
 
+async function recordUserLogin(user: AuthUser, env: Env) {
+  const role = await roleFor(user, env);
+  const timestamp = now();
+  await env.DB.prepare(
+    `INSERT INTO user_directory (user_id, oidc_issuer, email, name, role, first_seen_at, last_login_at, last_seen_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET
+       oidc_issuer = excluded.oidc_issuer,
+       email = excluded.email,
+       name = excluded.name,
+       role = excluded.role,
+       last_login_at = excluded.last_login_at,
+       last_seen_at = excluded.last_seen_at`
+  ).bind(user.subject, user.issuer, user.email, user.name || "", role, timestamp, timestamp, timestamp).run();
+  return role;
+}
+
 async function requireRole(user: AuthUser, env: Env, minimum: "admin" | "superadmin" = "admin") {
   const role = await roleFor(user, env);
   if (minimum === "superadmin" && role !== "superadmin") return failure("Akses khusus superadmin.", 403);
@@ -318,6 +337,70 @@ async function allEvents(env: Env) {
     const result = await env.DB.prepare(
       "SELECT * FROM events ORDER BY created_at DESC, id ASC LIMIT ? OFFSET ?"
     ).bind(pageSize, offset).all<EventRow>();
+    const page = result.results || [];
+    collected.push(...page);
+    if (page.length < pageSize) break;
+    offset += pageSize;
+  }
+  return collected;
+}
+
+async function allProfiles(env: Env) {
+  const collected: ProfileRow[] = [];
+  const pageSize = 500;
+  let offset = 0;
+  while (true) {
+    const result = await env.DB.prepare(
+      "SELECT * FROM organizer_profiles ORDER BY updated_at DESC, id ASC LIMIT ? OFFSET ?"
+    ).bind(pageSize, offset).all<ProfileRow>();
+    const page = result.results || [];
+    collected.push(...page);
+    if (page.length < pageSize) break;
+    offset += pageSize;
+  }
+  return collected;
+}
+
+async function allDirectoryUsers(env: Env) {
+  const collected: Array<Record<string, unknown>> = [];
+  const pageSize = 500;
+  let offset = 0;
+  while (true) {
+    const result = await env.DB.prepare(
+      "SELECT user_id, email, name, role, first_seen_at, last_login_at, last_seen_at FROM user_directory ORDER BY last_login_at DESC, email ASC LIMIT ? OFFSET ?"
+    ).bind(pageSize, offset).all<Record<string, unknown>>();
+    const page = result.results || [];
+    collected.push(...page);
+    if (page.length < pageSize) break;
+    offset += pageSize;
+  }
+  return collected;
+}
+
+async function allAdminRows(env: Env) {
+  const collected: Array<Record<string, unknown>> = [];
+  const pageSize = 500;
+  let offset = 0;
+  while (true) {
+    const result = await env.DB.prepare(
+      "SELECT email, active, created_at, updated_at, granted_by, revoked_by FROM admins ORDER BY active DESC, email ASC LIMIT ? OFFSET ?"
+    ).bind(pageSize, offset).all<Record<string, unknown>>();
+    const page = result.results || [];
+    collected.push(...page);
+    if (page.length < pageSize) break;
+    offset += pageSize;
+  }
+  return collected;
+}
+
+async function allAuditRows(env: Env) {
+  const collected: Array<Record<string, unknown>> = [];
+  const pageSize = 500;
+  let offset = 0;
+  while (true) {
+    const result = await env.DB.prepare(
+      "SELECT * FROM admin_audit ORDER BY created_at DESC, id ASC LIMIT ? OFFSET ?"
+    ).bind(pageSize, offset).all<Record<string, unknown>>();
     const page = result.results || [];
     collected.push(...page);
     if (page.length < pageSize) break;
@@ -842,7 +925,7 @@ async function route(request: Request, env: Env): Promise<Response> {
 
   if (method === "GET" && path === "/api/access/me") {
     if (!user) return failure("Autentikasi diperlukan.", 401);
-    return response({ role: await roleFor(user, env) });
+    return response({ role: await recordUserLogin(user, env) });
   }
 
   if (method === "POST" && path === "/api/organizer/profile") {
@@ -1137,6 +1220,8 @@ async function route(request: Request, env: Env): Promise<Response> {
     const ok = await updateEventIfStatus(env, existing.id, "pending", {
       status, admin_note: note, updated_at: timestamp,
       published_at: action === "approve" ? timestamp : existing.published_at,
+      published_by_name: action === "approve" ? (user.name || user.email) : (existing.published_by_name || ""),
+      published_by_email: action === "approve" ? user.email : (existing.published_by_email || ""),
       history_json: JSON.stringify(history.slice(-40)),
     });
     if (!ok) return failure("Pengajuan baru saja diproses oleh administrator lain. Muat ulang antrean.", 409);
@@ -1146,10 +1231,12 @@ async function route(request: Request, env: Env): Promise<Response> {
 
   if (method === "GET" && path === "/api/organizer/me") {
     if (!user) return failure("Autentikasi diperlukan.", 401);
-    const [profile, rows] = await Promise.all([allProfilesFor(user, env), eventsForOwner(user, env)]);
+    const [profile, rows, role] = await Promise.all([
+      allProfilesFor(user, env), eventsForOwner(user, env), recordUserLogin(user, env),
+    ]);
     return response({
       user: { userId: user.subject, email: user.email, name: user.name },
-      role: await roleFor(user, env),
+      role,
       profile: profile ? toProfile(profile) : null,
       events: await Promise.all(rows.filter(row => row.status !== "deleted").map(row => toEvent(row, url.origin, env))),
     });
@@ -1533,6 +1620,82 @@ async function route(request: Request, env: Env): Promise<Response> {
       organizers: Number(profileCount?.total || 0),
       admins: (adminRows.results || []).filter(row => row.active).length,
     });
+  }
+
+  if (method === "GET" && path === "/api/admin/report-data") {
+    if (!user) return failure("Autentikasi diperlukan.", 401);
+    const denied = await requireRole(user, env, "superadmin");
+    if (denied) return denied;
+
+    const [eventRows, profiles, directoryRows, adminRows, auditRows] = await Promise.all([
+      allEvents(env), allProfiles(env), allDirectoryUsers(env), allAdminRows(env), allAuditRows(env),
+    ]);
+
+    const events = await Promise.all(eventRows.map(row => toEvent(row, url.origin, env)));
+    const users = directoryRows.map(row => {
+      const userId = String(row.user_id || "");
+      const profile = profiles.find(item => item.owner_id === userId || item.legacy_owner_id === userId);
+      return {
+        userId,
+        email: String(row.email || ""),
+        name: String(row.name || ""),
+        role: String(row.role || "organizer"),
+        firstSeenAt: String(row.first_seen_at || ""),
+        lastLoginAt: String(row.last_login_at || ""),
+        lastSeenAt: String(row.last_seen_at || ""),
+        organizerName: profile?.display_name || "",
+      };
+    });
+
+    const organizers = profiles.map(profile => {
+      const ownerIds = [profile.owner_id, profile.legacy_owner_id || ""].filter(Boolean);
+      const account = directoryRows.find(row => ownerIds.includes(String(row.user_id || "")));
+      const relatedEvents = eventRows.filter(row =>
+        ownerIds.includes(row.owner_id) || ownerIds.includes(String(row.legacy_owner_id || ""))
+      );
+      return {
+        id: profile.id,
+        ownerId: profile.owner_id,
+        displayName: profile.display_name,
+        type: profile.type,
+        description: profile.description,
+        city: profile.city,
+        website: profile.website,
+        socialLink: profile.social_link,
+        email: String(account?.email || ""),
+        accountName: String(account?.name || ""),
+        accountRole: String(account?.role || ""),
+        firstSeenAt: String(account?.first_seen_at || ""),
+        updatedAt: profile.updated_at,
+        totalEvents: relatedEvents.length,
+        publishedEvents: relatedEvents.filter(row => row.status === "published").length,
+        pendingEvents: relatedEvents.filter(row => row.status === "pending").length,
+        revisionEvents: relatedEvents.filter(row => row.status === "revision").length,
+        rejectedEvents: relatedEvents.filter(row => row.status === "rejected").length,
+        archivedEvents: relatedEvents.filter(row => row.status === "archived").length,
+        deletedEvents: relatedEvents.filter(row => row.status === "deleted").length,
+      };
+    });
+
+    const admins = adminRows.map(row => ({
+      email: String(row.email || ""),
+      active: Boolean(row.active),
+      createdAt: String(row.created_at || ""),
+      updatedAt: String(row.updated_at || ""),
+      grantedBy: String(row.granted_by || ""),
+      revokedBy: String(row.revoked_by || ""),
+    }));
+    const audit = auditRows.map(row => ({
+      id: String(row.id || ""),
+      actorUserId: String(row.actor_user_id || ""),
+      actorEmail: String(row.actor_email || ""),
+      action: String(row.action || ""),
+      target: String(row.target || ""),
+      details: String(row.details || ""),
+      createdAt: String(row.created_at || ""),
+    }));
+
+    return response({ events, users, organizers, admins, audit });
   }
 
   if (method === "GET" && path === "/api/admin/users") {
