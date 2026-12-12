@@ -10108,6 +10108,10 @@ async function loadAdminReports(){
     if(from&&to&&from>to)throw new Error('Tanggal awal tidak boleh melewati tanggal akhir.');
 
     const allAudit=Array.isArray(payload.audit)?payload.audit:[];
+    const allUsers=Array.isArray(payload.users)?payload.users:[];
+    const userNameByEmail=new Map(allUsers.map(item=>[
+      String(item.email||'').toLowerCase(),String(item.name||'')
+    ]));
     const approvalByTarget=new Map();
     allAudit.filter(item=>String(item.action||'')==='event_approve').forEach(item=>{
       const target=String(item.target||'');
@@ -10118,13 +10122,12 @@ async function loadAdminReports(){
       const legacyEmail=String(approval?.actorEmail||'');
       return {
         ...item,
-        publishedByName:item.publishedByName||'',
+        publishedByName:item.publishedByName||userNameByEmail.get(legacyEmail.toLowerCase())||'',
         publishedByEmail:item.publishedByEmail||legacyEmail,
         publishedBySource:item.publishedByEmail?'Catatan publikasi baru':legacyEmail?'Audit log historis':'Belum tercatat'
       };
     });
     const allAdmins=Array.isArray(payload.admins)?payload.admins:[];
-    const allUsers=Array.isArray(payload.users)?payload.users:[];
     const allOrganizers=Array.isArray(payload.organizers)?payload.organizers:[];
     const events=allEvents.filter(item=>adminReportInPeriod(item,from,to));
     const admins=allAdmins.filter(item=>adminReportInPeriod(item,from,to));
