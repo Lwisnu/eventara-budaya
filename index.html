@@ -8007,7 +8007,7 @@ function renderNearbyRecommendations(){
   nearbyRecommendationsPage=Math.min(Math.max(1,nearbyRecommendationsPage),totalPages);
   const firstIndex=(nearbyRecommendationsPage-1)*NEARBY_RECOMMENDATIONS_PAGE_SIZE;
   const recommendations=withinRadius.slice(firstIndex,firstIndex+NEARBY_RECOMMENDATIONS_PAGE_SIZE);
-  summary.textContent='Semua acara dalam radius 25 km, diurutkan dari yang terdekat hingga terjauh.';
+  summary.textContent='Ditemukan '+withinRadius.length+' acara dalam radius 25 km. Daftar diurutkan dari yang terdekat hingga terjauh.';
 
   recommendations.forEach(({item,distance})=>{
     const card=document.createElement('button');
