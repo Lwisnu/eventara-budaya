@@ -2,6 +2,15 @@ name: Deploy Eventara Worker (staging)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - cloudflare-migration
+    paths:
+      - 'cloudflare/worker/src/**'
+      - 'cloudflare/worker/wrangler.toml'
+      - 'cloudflare/worker/package.json'
+      - 'cloudflare/migrations/**'
+      - '.github/workflows/deploy-cloudflare-staging.yml'
 
 permissions:
   contents: read
