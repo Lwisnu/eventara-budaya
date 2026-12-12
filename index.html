@@ -5886,94 +5886,109 @@ body{background:var(--ivory);color:var(--forest)}
 
 
 
-/* Mobile organizer header: keep logout visible and easy to tap. */
+/* Mobile organizer header: isolate organizer controls from admin toolbar. */
 @media (max-width: 600px) {
-  body:not(.admin-entry-mode) .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-header {
-    display:flex;
-    flex-wrap:nowrap;
-    align-items:center;
-    justify-content:flex-start;
-    gap:7px;
-    min-height:60px;
-    padding:8px 10px;
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-header {
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    gap:8px!important;
+    min-height:64px!important;
+    padding:8px 10px!important;
+    overflow:hidden;
   }
-  body:not(.admin-entry-mode) .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-mobile-menu-button {
-    flex:0 0 32px;
-    width:32px;
-    height:40px;
-  }
-  body:not(.admin-entry-mode) .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-header > .brand {
-    display:flex;
-    flex:1 1 auto;
-    min-width:0;
-    width:auto;
-    gap:5px;
-    font-size:clamp(13px,3.8vw,16px);
-    line-height:1.1;
-    white-space:nowrap;
-  }
-  body:not(.admin-entry-mode) .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-header > .brand .brand-logo {
-    flex:0 0 32px;
-    width:32px;
-    height:32px;
-  }
-  body:not(.admin-entry-mode) .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-actions {
-    display:flex;
-    flex:0 0 auto;
-    align-items:center;
-    justify-content:flex-end;
-    gap:6px;
-    min-width:0;
-    margin-left:auto;
-  }
-  body:not(.admin-entry-mode) .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-actions > span {
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) .admin-mobile-menu-button,
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) .admin-mobile-controls,
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) .admin-mobile-searchbar,
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) .admin-mobile-profile-popover {
     display:none!important;
   }
-  body:not(.admin-entry-mode) .organizer-dialog:has(#organizerDashboardView:not([hidden])) #organizerSignOut:not([hidden]) {
-    display:inline-flex!important;
-    flex:0 0 auto;
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-mobile-menu-button:not([hidden]) {
+    display:grid!important;
+    flex:0 0 32px!important;
+    width:32px!important;
+    height:40px!important;
+  }
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-header > .brand {
+    display:flex!important;
+    flex:1 1 auto!important;
+    min-width:0!important;
+    width:auto!important;
     align-items:center;
-    justify-content:center;
-    width:auto;
-    min-width:76px;
-    min-height:42px;
-    margin:0;
-    padding:0 12px;
+    gap:5px!important;
+    font-size:clamp(13px,3.7vw,16px)!important;
+    line-height:1.1;
+    white-space:nowrap;
+    overflow:hidden;
+  }
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-header > .brand .brand-logo {
+    flex:0 0 32px!important;
+    width:32px!important;
+    height:32px!important;
+  }
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-header > .brand > span {
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-actions {
+    display:flex!important;
+    flex:0 0 auto!important;
+    align-items:center!important;
+    justify-content:flex-end!important;
+    gap:5px!important;
+    min-width:0!important;
+    margin:0!important;
+  }
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) #organizerSignedEmail {
+    display:none!important;
+  }
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) #organizerSignOut:not([hidden]) {
+    display:inline-flex!important;
+    flex:0 0 auto!important;
+    align-items:center!important;
+    justify-content:center!important;
+    min-width:72px!important;
+    min-height:42px!important;
+    margin:0!important;
+    padding:0 10px!important;
     border:1px solid #D8B66F!important;
-    border-radius:8px;
+    border-radius:8px!important;
     background:#D8B66F!important;
     color:#0B3028!important;
-    font:700 11px/1 'DM Sans',sans-serif;
-    white-space:nowrap;
+    font:700 11px/1 'DM Sans',sans-serif!important;
+    white-space:nowrap!important;
     box-shadow:0 2px 7px rgba(0,0,0,.12);
     -webkit-tap-highlight-color:transparent;
   }
-  body:not(.admin-entry-mode) .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-close {
-    display:grid;
-    flex:0 0 30px;
-    width:30px;
-    height:40px;
-    place-items:center;
-    margin-left:0;
-    padding:0;
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-close {
+    display:grid!important;
+    flex:0 0 28px!important;
+    width:28px!important;
+    height:40px!important;
+    place-items:center!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-close svg {
+    width:22px;
+    height:22px;
   }
 }
 @media (max-width: 390px) {
-  body:not(.admin-entry-mode) .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-header {
-    gap:5px;
-    padding-right:8px;
-    padding-left:8px;
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-header {
+    gap:6px!important;
+    padding-right:8px!important;
+    padding-left:8px!important;
   }
-  body:not(.admin-entry-mode) .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-header > .brand {
-    font-size:13px;
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) .organizer-dialog-header > .brand {
+    font-size:13px!important;
   }
-  body:not(.admin-entry-mode) .organizer-dialog:has(#organizerDashboardView:not([hidden])) #organizerSignOut:not([hidden]) {
-    min-width:72px;
-    min-height:42px;
-    padding:0 10px;
+  .organizer-dialog:has(#organizerDashboardView:not([hidden])) #organizerSignOut:not([hidden]) {
+    min-width:68px!important;
+    padding:0 8px!important;
   }
 }
-
 </style>
 <script src="./config.js"></script>
 </head>
