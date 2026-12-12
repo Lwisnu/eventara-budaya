@@ -6960,14 +6960,16 @@ body{background:var(--ivory);color:var(--forest)}
         </div>
         <section class="admin-report-includes">
           <h3>Isi file Excel</h3>
-          <p>Satu file memuat empat lembar kerja yang dapat difilter dan diolah kembali.</p>
+          <p>Satu file memuat enam lembar kerja yang dapat difilter dan diolah kembali.</p>
           <div class="admin-report-sheet-list">
-            <div><b>01</b><span><strong>Ringkasan</strong><small>Indikator utama sesuai periode laporan.</small></span></div>
-            <div><b>02</b><span><strong>Data Acara</strong><small>Nama acara, penyelenggara, status, jadwal, lokasi, dan waktu pencatatan.</small></span></div>
-            <div><b>03</b><span><strong>Daftar Admin</strong><small>Email administrator, status akses, dan waktu pengelolaan.</small></span></div>
-            <div><b>04</b><span><strong>Audit Log</strong><small>Waktu, pelaku, tindakan, target, dan keterangan aktivitas.</small></span></div>
+            <div><b>01</b><span><strong>Ringkasan</strong><small>Statistik acara, pengguna, penyelenggara, admin, dan publikasi.</small></span></div>
+            <div><b>02</b><span><strong>Data Acara</strong><small>Penyelenggara acara, akun pengaju, admin penerbit, email penerbit, status, jadwal, dan lokasi.</small></span></div>
+            <div><b>03</b><span><strong>Daftar Pengguna</strong><small>Akun yang pernah masuk ke Ruang Penyelenggara, peran, dan waktu login.</small></span></div>
+            <div><b>04</b><span><strong>Daftar Penyelenggara</strong><small>Profil, akun pemilik, kota, dan jumlah acara berdasarkan status.</small></span></div>
+            <div><b>05</b><span><strong>Daftar Admin</strong><small>Email administrator, status akses, dan riwayat pemberian akses.</small></span></div>
+            <div><b>06</b><span><strong>Audit Log</strong><small>Seluruh riwayat tindakan administratif yang tersimpan.</small></span></div>
           </div>
-          <p class="admin-report-note">Data laporan diambil dari layanan Eventara yang tersedia untuk akun Superadmin. Periode diterapkan berdasarkan tanggal pencatatan; data tanpa tanggal pencatatan tetap disertakan agar tidak hilang dari laporan.</p>
+          <p class="admin-report-note">Daftar pengguna mulai merekam akun setelah pembaruan Worker aktif dan akun kembali masuk ke Ruang Penyelenggara. Profil penyelenggara lama tetap ditampilkan, tetapi emailnya dapat kosong sampai pemilik akun login kembali. Publikasi lama dicocokkan dengan email di Audit Log bila jejaknya tersedia; nama admin akan tercatat untuk publikasi setelah pembaruan aktif. Tanpa filter tanggal, laporan mengambil seluruh data yang tersedia.</p>
         </section>
         <button type="button" class="organizer-secondary" id="adminReportsBack">Kembali ke dashboard</button>
       </section>
@@ -10073,7 +10075,7 @@ function renderAdminDesktopDashboard(){
 
 let adminReportSnapshot=null;
 function adminReportPeriodValue(record){
-  return String(record.createdAt||record.updatedAt||record.publishedAt||record.startDate||'').slice(0,10);
+  return String(record.createdAt||record.firstSeenAt||record.lastLoginAt||record.updatedAt||record.publishedAt||record.startDate||'').slice(0,10);
 }
 function adminReportInPeriod(record,from,to){
   if(!from&&!to)return true;
@@ -10098,29 +10100,48 @@ async function loadAdminReports(){
   }
   const button=document.getElementById('refreshAdminReports');
   if(button){button.disabled=true;button.textContent='Memuat…';}
-  organizerSetMessage('adminReportsMessage','Mengambil data acara, administrator, dan audit log…');
+  organizerSetMessage('adminReportsMessage','Mengambil data acara, akun pengguna, penyelenggara, administrator, dan seluruh audit log…');
   try{
-    const [eventsPayload,adminsPayload,auditPayload]=await Promise.all([
-      organizerApi('/api/admin/events'),
-      organizerApi('/api/admin/users?includeInactive=true'),
-      organizerApi('/api/admin/audit')
-    ]);
+    const payload=await organizerApi('/api/admin/report-data');
     const from=document.getElementById('adminReportFrom').value;
     const to=document.getElementById('adminReportTo').value;
     if(from&&to&&from>to)throw new Error('Tanggal awal tidak boleh melewati tanggal akhir.');
-    const allEvents=Array.isArray(eventsPayload.events)?eventsPayload.events:[];
-    const allAdmins=Array.isArray(adminsPayload.admins)?adminsPayload.admins:[];
-    const allAudit=Array.isArray(auditPayload.entries)?auditPayload.entries:[];
+
+    const allAudit=Array.isArray(payload.audit)?payload.audit:[];
+    const approvalByTarget=new Map();
+    allAudit.filter(item=>String(item.action||'')==='event_approve').forEach(item=>{
+      const target=String(item.target||'');
+      if(target&&!approvalByTarget.has(target))approvalByTarget.set(target,item);
+    });
+    const allEvents=(Array.isArray(payload.events)?payload.events:[]).map(item=>{
+      const approval=approvalByTarget.get(String(item.id||''))||approvalByTarget.get(String(item.eventId||''));
+      const legacyEmail=String(approval?.actorEmail||'');
+      return {
+        ...item,
+        publishedByName:item.publishedByName||'',
+        publishedByEmail:item.publishedByEmail||legacyEmail,
+        publishedBySource:item.publishedByEmail?'Catatan publikasi baru':legacyEmail?'Audit log historis':'Belum tercatat'
+      };
+    });
+    const allAdmins=Array.isArray(payload.admins)?payload.admins:[];
+    const allUsers=Array.isArray(payload.users)?payload.users:[];
+    const allOrganizers=Array.isArray(payload.organizers)?payload.organizers:[];
     const events=allEvents.filter(item=>adminReportInPeriod(item,from,to));
     const admins=allAdmins.filter(item=>adminReportInPeriod(item,from,to));
+    const users=allUsers.filter(item=>adminReportInPeriod(item,from,to));
+    const organizers=allOrganizers.filter(item=>adminReportInPeriod(item,from,to));
     const audit=allAudit.filter(item=>adminReportInPeriod(item,from,to));
-    adminReportSnapshot={events,admins,audit,from,to,generatedAt:new Date().toISOString()};
+    adminReportSnapshot={events,admins,users,organizers,audit,from,to,generatedAt:new Date().toISOString()};
+
     const stats=[
       ['Total acara',events.filter(item=>item.status!=='deleted').length],
       ['Menunggu verifikasi',events.filter(item=>item.status==='pending').length],
       ['Telah diterbitkan',events.filter(item=>item.status==='published').length],
       ['Ditolak',events.filter(item=>item.status==='rejected').length],
+      ['Pengguna tercatat',users.length],
+      ['Penyelenggara',organizers.length],
       ['Admin aktif',admins.filter(item=>item.active===true).length],
+      ['Publikasi dengan identitas',events.filter(item=>item.status==='published'&&item.publishedByEmail).length],
       ['Aktivitas tercatat',audit.length]
     ];
     const summary=document.getElementById('adminReportSummary');
@@ -10133,7 +10154,7 @@ async function loadAdminReports(){
       card.append(title,number,note);summary.appendChild(card);
     });
     const period=from||to?(from||'awal data')+' sampai '+(to||'tanggal terbaru'):'seluruh periode tersedia';
-    organizerSetMessage('adminReportsMessage','Laporan '+period+': '+events.length+' acara, '+admins.length+' akun admin, dan '+audit.length+' aktivitas berhasil dimuat.','success');
+    organizerSetMessage('adminReportsMessage','Laporan '+period+': '+events.length+' acara, '+users.length+' akun pengguna, '+organizers.length+' penyelenggara, '+admins.length+' administrator, dan '+audit.length+' aktivitas berhasil dimuat.','success');
   }catch(error){
     adminReportSnapshot=null;
     organizerSetMessage('adminReportsMessage',error.message||'Laporan gagal dimuat.','error');
@@ -10174,6 +10195,7 @@ async function exportAdminReportsExcel(){
     const statusCount=status=>data.events.filter(item=>String(item.status||'')===status).length;
     const period=data.from||data.to?(data.from||'Awal data')+' s.d. '+(data.to||'Terbaru'):'Seluruh periode tersedia';
     const workbook=XLSX.utils.book_new();
+
     const summaryRows=[
       ['Nama laporan','Laporan Operasional Eventara Budaya'],
       ['Periode',period],
@@ -10183,31 +10205,68 @@ async function exportAdminReportsExcel(){
       ['Diterbitkan',statusCount('published')],
       ['Perlu revisi',statusCount('revision')],
       ['Ditolak',statusCount('rejected')],
+      ['Dibatalkan',statusCount('cancelled')],
       ['Diarsipkan',statusCount('archived')],
       ['Dihapus',statusCount('deleted')],
+      ['Pengguna tercatat',data.users.length],
+      ['Penyelenggara',data.organizers.length],
       ['Admin aktif',data.admins.filter(item=>item.active===true).length],
+      ['Publikasi dengan identitas admin',data.events.filter(item=>item.status==='published'&&item.publishedByEmail).length],
       ['Aktivitas audit',data.audit.length],
-      ['Catatan sumber','Data diekspor dari endpoint dashboard Eventara yang tersedia untuk akun Superadmin.']
+      ['Catatan akun','Daftar pengguna mulai mencatat akun saat fitur registri login aktif dan akun kembali masuk ke Ruang Penyelenggara.'],
+      ['Catatan publikasi','Nama dan email admin dicatat untuk publikasi setelah pembaruan Worker aktif. Publikasi lama dicocokkan dari Audit Log bila catatannya masih tersedia.']
     ];
-    XLSX.utils.book_append_sheet(workbook,adminBuildSheet(XLSX,['Indikator','Nilai'],summaryRows,[30,80]),'Ringkasan');
+    XLSX.utils.book_append_sheet(workbook,adminBuildSheet(XLSX,['Indikator','Nilai'],summaryRows,[38,100]),'Ringkasan');
+
     const eventRows=data.events.map(item=>[
-      item.id,item.title,item.category,item.organizerName,item.status,item.format,
+      item.id,item.title,item.category,item.organizerName,item.publisherName,
+      item.publishedByName,item.publishedByEmail,item.status,item.format,
       item.startDate,item.endDate,item.startTime,item.endTime,item.venue,item.district,
-      item.address,item.ticketType,item.ticketPrice,item.createdAt,item.updatedAt,item.publishedAt
+      item.address,item.ticketType,item.ticketPrice,item.createdAt,item.updatedAt,
+      item.publishedAt,item.publishedBySource
     ]);
     XLSX.utils.book_append_sheet(workbook,adminBuildSheet(XLSX,
-      ['ID Acara','Nama Acara','Kategori','Penyelenggara','Status','Format','Tanggal Mulai','Tanggal Selesai','Jam Mulai','Jam Selesai','Tempat','Wilayah','Alamat','Jenis Tiket','Harga Tiket','Dibuat Pada','Diperbarui Pada','Diterbitkan Pada'],
-      eventRows,[24,36,24,28,24,16,16,16,13,13,30,20,42,16,20,23,23,23]),'Data Acara');
-    const adminRows=data.admins.map(item=>[item.email,item.active?'Aktif':'Nonaktif',item.createdAt,item.updatedAt]);
+      ['ID Acara','Nama Acara','Kategori','Penyelenggara Acara','Publisher / Akun Pengaju',
+       'Diterbitkan Oleh (Admin)','Email Admin Penerbit','Status','Format','Tanggal Mulai',
+       'Tanggal Selesai','Jam Mulai','Jam Selesai','Tempat','Wilayah','Alamat',
+       'Jenis Tiket','Harga Tiket','Diajukan Pada','Diperbarui Pada','Tanggal Publikasi',
+       'Sumber Identitas Publisher'],
+      eventRows,[24,36,24,30,30,30,38,22,16,16,16,13,13,30,20,42,16,20,24,24,24,30]),'Data Acara');
+
+    const userRows=data.users.map(item=>[
+      item.name,item.email,item.role,item.firstSeenAt,item.lastLoginAt,item.lastSeenAt,item.organizerName
+    ]);
     XLSX.utils.book_append_sheet(workbook,adminBuildSheet(XLSX,
-      ['Email Administrator','Status Akses','Akses Dibuat','Terakhir Diperbarui'],adminRows,[38,18,24,24]),'Daftar Admin');
+      ['Nama Akun','Email','Peran','Pertama Tercatat','Login Terakhir','Aktivitas Terakhir','Profil Penyelenggara'],
+      userRows,[30,40,18,24,24,24,34]),'Daftar Pengguna');
+
+    const organizerRows=data.organizers.map(item=>[
+      item.displayName,item.email,item.accountName,item.type,item.city,item.totalEvents,
+      item.publishedEvents,item.pendingEvents,item.revisionEvents,item.rejectedEvents,
+      item.archivedEvents,item.deletedEvents,item.firstSeenAt,item.updatedAt,item.website,item.socialLink
+    ]);
+    XLSX.utils.book_append_sheet(workbook,adminBuildSheet(XLSX,
+      ['Nama Penyelenggara','Email Akun','Nama Akun','Jenis Profil','Kota','Total Acara',
+       'Diterbitkan','Menunggu Verifikasi','Perlu Revisi','Ditolak','Diarsipkan','Dihapus',
+       'Pertama Login','Profil Diperbarui','Website','Media Sosial'],
+      organizerRows,[34,40,30,18,24,14,14,20,16,14,14,14,24,24,36,36]),'Daftar Penyelenggara');
+
+    const adminRows=data.admins.map(item=>[
+      item.email,item.active?'Aktif':'Nonaktif',item.createdAt,item.updatedAt,item.grantedBy,item.revokedBy
+    ]);
+    XLSX.utils.book_append_sheet(workbook,adminBuildSheet(XLSX,
+      ['Email Administrator','Status Akses','Akses Dibuat','Terakhir Diperbarui','Diberikan Oleh','Dicabut Oleh'],
+      adminRows,[40,18,24,24,38,38]),'Daftar Admin');
+
     const auditRows=data.audit.map(item=>[item.createdAt,item.actorEmail,item.action,item.target,item.details]);
     XLSX.utils.book_append_sheet(workbook,adminBuildSheet(XLSX,
-      ['Waktu','Pelaku','Tindakan','Target','Keterangan'],auditRows,[24,38,30,34,65]),'Audit Log');
+      ['Waktu','Pelaku','Tindakan','Target','Keterangan'],
+      auditRows,[24,38,30,34,65]),'Audit Log');
+
     const now=new Date();
     const stamp=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('');
     XLSX.writeFile(workbook,'Laporan-Eventara-'+stamp+'.xlsx',{compression:true});
-    organizerSetMessage('adminReportsMessage','File Excel berhasil disiapkan. Periksa folder unduhan perangkatmu.','success');
+    organizerSetMessage('adminReportsMessage','File Excel 6 sheet berhasil disiapkan. Periksa folder unduhan perangkatmu.','success');
   }catch(error){
     organizerSetMessage('adminReportsMessage',error.message||'Ekspor Excel gagal.','error');
   }finally{
