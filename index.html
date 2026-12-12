@@ -55,8 +55,9 @@ footer{background:#061713;color:#c0c9bf;padding:30px 36px}.foot{max-width:1248px
 .footer-intro{display:flex;align-items:center;gap:clamp(12px,1.65vw,34px);padding-left:clamp(12px,1.65vw,34px);border-left:1px solid rgba(217,184,121,.72);min-width:0}
 .footer-intro p{font-size:clamp(9px,.59vw,12px);line-height:1.45;color:#aebbb2;margin:0;max-width:210px}
 .footer-nav{display:flex;align-items:center;white-space:nowrap}
-.footer-nav span{font-size:clamp(9px,.62vw,13px);font-weight:600;color:#e9e8df;padding:0 clamp(9px,1.45vw,30px)}
-.footer-nav span+span{border-left:1px solid rgba(217,184,121,.6)}
+.footer-nav span,.footer-nav a{font-size:clamp(9px,.62vw,13px);font-weight:600;color:#e9e8df;padding:0 clamp(9px,1.45vw,30px);text-decoration:none;white-space:nowrap}
+.footer-nav a:hover{color:var(--gold)}
+.footer-nav span+span,.footer-nav a+span,.footer-nav span+a,.footer-nav a+a{border-left:1px solid rgba(217,184,121,.6)}
 .footer-social{display:flex;align-items:center;gap:clamp(12px,1.45vw,30px)}
 .footer-social span{display:grid;place-items:center;width:clamp(15px,.98vw,20px);height:clamp(15px,.98vw,20px);color:#f4f1e8}
 .footer-social svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -6158,7 +6159,7 @@ body{background:var(--ivory);color:var(--forest)}
     <p>Platform informasi acara dan<br>ruang jelajah budaya Yogyakarta.</p>
   </div>
   <div class="footer-nav" aria-label="Informasi Eventara">
-    <span>Tentang Kami</span><span>Kerja Sama</span><span>Panduan</span><span>Kebijakan Privasi</span>
+    <a href="./tentang-kami.html">Tentang Kami</a><span>Kerja Sama</span><span>Panduan</span><span>Kebijakan Privasi</span>
   </div>
   <div class="footer-social" aria-label="Ikon media sosial">
     <span class="youtube" title="YouTube" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.4 6.3a3 3 0 0 0-2.1-2.1C19.4 3.7 12 3.7 12 3.7s-7.4 0-9.3.5A3 3 0 0 0 .6 6.3 31 31 0 0 0 .1 12s0 3.7.5 5.7a3 3 0 0 0 2.1 2.1c1.9.5 9.3.5 9.3.5s7.4 0 9.3-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 23.9 12s0-3.7-.5-5.7Z"/><path class="play" d="m9.7 15.5 6.2-3.5-6.2-3.5v7Z"/></svg></span>
