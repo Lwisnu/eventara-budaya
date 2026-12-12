@@ -6332,12 +6332,15 @@ async function loadPublicPublisherAvatar(ownerId){
     if(publicPublisherAvatarCache.has(id)){
       avatar=publicPublisherAvatarCache.get(id);
     }else{
-      const response=await fetch(base+'/api/public/organizers/'+encodeURIComponent(id),{
+      const response=await fetch(base+'/api/public/organizers/'+encodeURIComponent(id)+'/profile',{
         method:'GET',headers:{Accept:'application/json'},cache:'no-store'
       });
       if(!response.ok)throw new Error('Profil publik tidak tersedia.');
       const payload=await response.json();
-      avatar=normalizeOrganizerDriveImageUrl(payload.profile?.avatarUrl,'w320')||'';
+      const driveAvatar=normalizeOrganizerDriveImageUrl(payload.avatarUrl,'w320')||'';
+      const legacyAvatar=typeof payload.avatarDataUrl==='string'&&payload.avatarDataUrl.startsWith('data:image/jpeg;base64,')
+        ?payload.avatarDataUrl:'';
+      avatar=driveAvatar||legacyAvatar;
       publicPublisherAvatarCache.set(id,avatar);
     }
     if(requestId!==detailPublisherAvatarRequest||!detailDialog.open||!avatar)return;
@@ -8031,7 +8034,10 @@ function renderOrganizerDashboard(){
   if(helpSection)helpSection.hidden=elevated;
   const avatarInitial=document.getElementById('organizerDashboardAvatar');
   const avatarImage=document.getElementById('organizerDashboardAvatarImage');
-  const avatarUrl=normalizeOrganizerDriveImageUrl(profile.avatarUrl,'w320')||'';
+  const driveAvatarUrl=normalizeOrganizerDriveImageUrl(profile.avatarUrl,'w320')||'';
+  const legacyAvatarUrl=typeof profile.avatarDataUrl==='string'&&profile.avatarDataUrl.startsWith('data:image/jpeg;base64,')
+    ?profile.avatarDataUrl:'';
+  const avatarUrl=driveAvatarUrl||legacyAvatarUrl;
   avatarInitial.textContent=initial;
   avatarInitial.hidden=!!avatarUrl;
   avatarImage.hidden=!avatarUrl;
