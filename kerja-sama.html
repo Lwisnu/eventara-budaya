@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3028">
+<meta name="description" content="Jelajahi peluang kerja sama dengan Eventara Budaya untuk publikasi acara, media partner, kolaborasi konten, dan kemitraan promosi budaya.">
+<title>Kerja Sama | Eventara Budaya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:#0B3028;--forest-deep:#06251F;--ivory:#F5F0E5;--sage:#E5EBDD;
+  --gold:#D8B66F;--sand:#D8CBB3;--ink:#102F27;--muted:#68766D;
+  font-family:"DM Sans",sans-serif;color:var(--ink);background:var(--ivory);
+  font-synthesis:none;text-rendering:optimizeLegibility;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-width:320px;background:var(--ivory)}
+a{color:inherit}
+.site-header{
+  position:relative;z-index:10;min-height:78px;padding:0 clamp(20px,4.2vw,68px);
+  display:flex;align-items:center;justify-content:space-between;gap:28px;
+  background:var(--forest);border-bottom:1px solid rgba(216,182,111,.55)
+}
+.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto;text-decoration:none;color:var(--ivory);font:700 24px/1 "Playfair Display",Georgia,serif;white-space:nowrap}
+.brand img{display:block;width:48px;height:48px;object-fit:contain}
+.brand b{color:var(--gold)}
+.site-nav{display:flex;align-items:center;gap:clamp(18px,3vw,44px)}
+.site-nav a{position:relative;display:flex;align-items:center;min-height:78px;text-decoration:none;color:#F5F0E5;font-size:13px;font-weight:600;white-space:nowrap}
+.site-nav a:hover,.site-nav a[aria-current="page"]{color:var(--gold)}
+.site-nav a[aria-current="page"]:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--gold)}
+.menu-toggle{display:none;width:42px;height:42px;border:1px solid rgba(245,240,229,.35);border-radius:8px;background:transparent;color:var(--ivory);place-items:center}
+.menu-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.hero{
+  position:relative;isolation:isolate;min-height:500px;display:flex;align-items:center;overflow:hidden;
+  background:linear-gradient(90deg,#082D25 0%,#123A30 54%,#C48D52 100%)
+}
+.hero:before{
+  content:"";position:absolute;z-index:-2;inset:0;
+  background:radial-gradient(ellipse at 76% 22%,rgba(255,211,139,.8),transparent 24%),
+    linear-gradient(180deg,rgba(242,190,123,.1),rgba(4,31,25,.15));
+}
+.hero:after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,rgba(5,39,31,.98) 0%,rgba(5,39,31,.94) 29%,rgba(5,39,31,.72) 49%,rgba(5,39,31,.08) 78%),
+             linear-gradient(0deg,rgba(5,39,31,.25),transparent 42%);
+}
+.borobudur-art{position:absolute;z-index:-1;right:0;bottom:0;width:min(72%,1000px);height:100%;opacity:.98}
+.hero-content{width:min(1320px,100%);margin:0 auto;padding:74px clamp(24px,4.7vw,76px) 102px;color:var(--ivory)}
+.eyebrow{margin:0 0 18px;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:2.3px;text-transform:uppercase}
+.hero h1{max-width:660px;margin:0;color:var(--ivory);font:700 clamp(42px,5vw,68px)/1.08 "Playfair Display",Georgia,serif;letter-spacing:-1.2px}
+.hero h1 span{color:var(--gold)}
+.hero-copy{max-width:465px;margin:21px 0 0;color:#F3F0E7;font-size:16px;line-height:1.62}
+.hero-ornament{position:absolute;z-index:1;pointer-events:none;width:190px;height:92px;opacity:.2;fill:none;stroke:var(--gold);stroke-width:2}
+.hero-ornament.top{top:5px;left:-10px}
+.hero-ornament.bottom{bottom:18px;left:0;transform:scaleX(-1)}
+.wave-divider{display:block;width:100%;height:72px;margin-top:-1px;background:var(--ivory)}
+.wave-divider path{fill:var(--ivory)}
+.collaboration-section{width:min(1320px,100%);margin:0 auto;padding:28px clamp(24px,4.2vw,64px) 66px}
+.section-rule{display:block;width:54px;height:5px;margin-bottom:17px;background:var(--gold)}
+.section-title{margin:0 0 30px;color:var(--forest-deep);font:700 clamp(31px,3.5vw,44px)/1.16 "Playfair Display",Georgia,serif;letter-spacing:-.5px}
+.collaboration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.collaboration-card{
+  min-height:148px;display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:22px;
+  padding:20px 24px;border:1px solid rgba(216,203,179,.48);border-radius:15px;
+  background:linear-gradient(120deg,#E8EBD9 0%,#F0EEDC 100%);
+}
+.card-icon{width:86px;height:86px;display:grid;place-items:center;border-radius:16px;background:#DCE4C8;color:var(--forest)}
+.card-icon svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.collaboration-card h3{margin:0 0 7px;color:#0B2A22;font:700 clamp(19px,2vw,25px)/1.2 "Playfair Display",Georgia,serif}
+.collaboration-card p{max-width:390px;margin:0;color:#172B24;font-size:17px;line-height:1.45}
+.cta-wrap{width:min(1320px,100%);margin:0 auto;padding:0 clamp(20px,3.2vw,48px) 28px}
+.cta-panel{
+  position:relative;isolation:isolate;min-height:315px;display:flex;align-items:center;overflow:hidden;
+  padding:42px clamp(24px,4vw,58px);border:1px solid rgba(216,203,179,.7);border-radius:17px;
+  background:linear-gradient(105deg,#E9EBD9 0%,#EEF0DF 62%,#E4EBD8 100%)
+}
+.cta-copy{position:relative;z-index:2;max-width:490px}
+.cta-copy .section-rule{margin-bottom:16px}
+.cta-copy h2{max-width:500px;margin:0;color:var(--forest-deep);font:700 clamp(30px,3.4vw,43px)/1.12 "Playfair Display",Georgia,serif;letter-spacing:-.5px}
+.cta-copy p{max-width:385px;margin:15px 0 20px;color:#172B24;font-size:17px;line-height:1.5}
+.cta-button{
+  min-height:54px;display:inline-flex;align-items:center;justify-content:center;gap:36px;padding:0 22px;
+  border:0;border-radius:8px;background:var(--gold);color:#102F27;text-decoration:none;
+  font-size:15px;font-weight:700;box-shadow:0 4px 12px rgba(72,54,20,.08);
+  transition:transform .18s,background .18s
+}
+.cta-button:hover{transform:translateY(-2px);background:#E3C17D}
+.cta-button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cta-art{position:absolute;z-index:1;right:0;bottom:0;width:min(52%,660px);height:100%;color:#688A70}
+.landscape-divider{height:52px;overflow:hidden;background:var(--ivory)}
+.landscape-divider svg{display:block;width:100%;height:100%}
+.landscape-divider path:first-child{fill:#B5C3B0}
+.landscape-divider path:last-child{fill:#8DA58F}
+.site-footer{background:var(--forest);color:var(--ivory);padding:25px clamp(20px,3.8vw,58px)}
+.footer-inner{width:min(1320px,100%);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:23px}
+.footer-brand{font-size:20px}
+.footer-brand img{width:43px;height:43px}
+.footer-intro{min-width:185px;padding-left:20px;border-left:1px solid rgba(216,182,111,.65)}
+.footer-intro p{max-width:220px;margin:0;color:#D5DCD3;font-size:11px;line-height:1.55}
+.footer-nav{display:flex;align-items:center;flex-wrap:wrap;gap:0}
+.footer-nav a,.footer-nav span{display:inline-block;padding:5px 13px;color:#F5F0E5;text-decoration:none;font-size:11px;font-weight:600;white-space:nowrap}
+.footer-nav a+a,.footer-nav span+span{border-left:1px solid rgba(216,182,111,.55)}
+.footer-nav a:hover,.footer-nav a[aria-current="page"]{color:var(--gold)}
+.footer-social{display:flex;align-items:center;gap:13px;color:var(--ivory)}
+.footer-social svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.footer-social .youtube svg{fill:currentColor;stroke:none}
+.footer-social .youtube .play{fill:var(--forest)}
+@media(max-width:900px){
+  .site-header{min-height:70px;padding:0 22px}.site-nav{gap:18px}.site-nav a{min-height:70px;font-size:12px}
+  .brand{font-size:20px}.brand img{width:42px;height:42px}
+  .hero{min-height:450px}.hero-content{padding-top:65px;padding-bottom:85px}
+  .collaboration-section{padding-top:23px;padding-bottom:52px}
+  .collaboration-card{grid-template-columns:70px minmax(0,1fr);gap:17px;padding:17px}
+  .card-icon{width:70px;height:70px}.card-icon svg{width:38px;height:38px}
+  .collaboration-card p{font-size:15px}
+  .cta-panel{min-height:280px}
+  .cta-copy{max-width:390px}.cta-art{width:53%;opacity:.88}
+  .footer-inner{flex-wrap:wrap;justify-content:space-between}.footer-nav{order:3;width:100%;justify-content:center}
+}
+@media(max-width:640px){
+  .site-header{min-height:66px;padding:0 16px;gap:10px}
+  .brand{font-size:18px;gap:7px}.brand img{width:38px;height:38px}
+  .menu-toggle{display:grid;flex:0 0 40px;margin-left:auto}
+  .site-nav{
+    position:absolute;top:calc(100% + 1px);left:0;right:0;display:none;align-items:stretch;gap:0;
+    padding:7px 16px 13px;background:var(--forest);border-bottom:1px solid rgba(216,182,111,.55);
+    box-shadow:0 12px 22px rgba(0,0,0,.18)
+  }
+  .site-nav.is-open{display:flex;flex-direction:column}
+  .site-nav a{min-height:43px;padding:0 5px;font-size:13px}
+  .site-nav a[aria-current="page"]:after{left:5px;right:auto;width:42px;height:2px}
+  .hero{min-height:490px;align-items:flex-start}
+  .hero:before{background:radial-gradient(ellipse at 77% 24%,rgba(255,211,139,.62),transparent 26%),linear-gradient(180deg,#173D31,#0B3028)}
+  .hero:after{background:linear-gradient(90deg,rgba(5,39,31,.97),rgba(5,39,31,.76) 67%,rgba(5,39,31,.35)),linear-gradient(0deg,rgba(5,39,31,.35),transparent 55%)}
+  .borobudur-art{width:100%;height:58%;opacity:.84}
+  .hero-content{padding:58px 22px 70px}
+  .eyebrow{font-size:10px;letter-spacing:1.8px;margin-bottom:15px}
+  .hero h1{max-width:420px;font-size:clamp(36px,9.4vw,48px);letter-spacing:-.8px;line-height:1.12}
+  .hero-copy{max-width:360px;margin-top:17px;font-size:14px;line-height:1.6}
+  .hero-ornament{width:130px;height:66px}
+  .wave-divider{height:40px}
+  .collaboration-section{padding:20px 17px 37px}
+  .section-title{font-size:29px;margin-bottom:21px}
+  .collaboration-grid{grid-template-columns:1fr;gap:11px}
+  .collaboration-card{min-height:112px;grid-template-columns:62px minmax(0,1fr);gap:13px;padding:13px;border-radius:12px}
+  .card-icon{width:62px;height:62px;border-radius:12px}
+  .card-icon svg{width:34px;height:34px}
+  .collaboration-card h3{font-size:18px;margin-bottom:5px}
+  .collaboration-card p{font-size:13px;line-height:1.45}
+  .cta-wrap{padding:0 14px 18px}
+  .cta-panel{min-height:410px;align-items:flex-start;padding:28px 20px 185px;border-radius:13px}
+  .cta-copy{max-width:100%}
+  .cta-copy h2{font-size:29px;max-width:340px}
+  .cta-copy p{max-width:330px;font-size:14px;margin:11px 0 16px}
+  .cta-button{min-height:49px;gap:23px;padding:0 16px;font-size:13px}
+  .cta-art{width:100%;height:52%;right:0;bottom:0;opacity:.8}
+  .landscape-divider{height:34px}
+  .site-footer{padding:23px 18px 25px}
+  .footer-inner{display:grid;grid-template-columns:1fr;gap:13px}
+  .footer-brand{font-size:19px}.footer-brand img{width:40px;height:40px}
+  .footer-intro{min-width:0;padding:12px 0 0;border-left:0;border-top:1px solid rgba(216,182,111,.55)}
+  .footer-intro p{font-size:12px}
+  .footer-nav{order:initial;width:100%;justify-content:flex-start;row-gap:5px}
+  .footer-nav a,.footer-nav span{padding:4px 9px;font-size:10px}
+  .footer-nav a:first-child,.footer-nav span:first-child{padding-left:0}
+  .footer-social{gap:17px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="./index.html#top" aria-label="Eventara Budaya beranda">
+    <img src="./public/resources/eventara-logo.png" alt="">
+    <span>Eventara <b>Budaya</b></span>
+  </a>
+  <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka navigasi" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
+    <a href="./index.html#top">Beranda</a>
+    <a href="./index.html#jelajah-iven">Jelajah Event</a>
+    <a href="./tentang-kami.html">Tentang Kami</a>
+    <a href="./kerja-sama.html" aria-current="page">Kerja Sama</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="cooperationTitle">
+    <svg class="borobudur-art" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="borobudurTitle borobudurDesc">
+      <title id="borobudurTitle">Lanskap Candi Borobudur saat senja</title>
+      <desc id="borobudurDesc">Ilustrasi lanskap perbukitan dan susunan stupa Candi Borobudur dalam cahaya senja keemasan.</desc>
+      <defs>
+        <linearGradient id="borobudurSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9B978"/><stop offset=".55" stop-color="#D89555"/><stop offset="1" stop-color="#8A6548"/></linearGradient>
+        <linearGradient id="borobudurStone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6C5540"/><stop offset="1" stop-color="#241F1A"/></linearGradient>
+        <linearGradient id="borobudurLight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2C98E" stop-opacity=".85"/><stop offset="1" stop-color="#D39B5D" stop-opacity="0"/></linearGradient>
+        <pattern id="stoneLines" width="34" height="18" patternUnits="userSpaceOnUse"><path d="M0 17H34M17 0V17" fill="none" stroke="#1D1A16" stroke-opacity=".35" stroke-width="1.3"/></pattern>
+      </defs>
+      <rect width="1000" height="520" fill="url(#borobudurSky)"/>
+      <circle cx="690" cy="115" r="92" fill="#FFDCA7" opacity=".35"/>
+      <path d="M0 275 115 195l90 54 125-122 122 115 105-70 115 92 105-115 105 88 118-72v355H0Z" fill="#6A6A50" opacity=".48"/>
+      <path d="m0 324 145-105 112 67 134-116 113 114 100-74 105 85 135-111 156 106v230H0Z" fill="#3C5643" opacity=".72"/>
+      <path d="M0 365c170-78 287-22 422-61s260-5 378-34 145-13 200 9v241H0Z" fill="#213E31"/>
+      <path d="M0 400c180-58 311-17 457-43s300 5 543-43v206H0Z" fill="#17352B"/>
+      <path d="M300 520 600 300l400 76v144Z" fill="url(#borobudurLight)" opacity=".55"/>
+      <g fill="url(#borobudurStone)" stroke="#211D18" stroke-width="3">
+        <path d="M80 510h290l-18-28H98Z"/><path d="M111 482h230l-10-25H121Z"/><path d="M140 457h172l-12-24H152Z"/>
+        <path d="M165 433h124l-8-22H173Z"/><path d="M187 411h82l-5-20h-72Z"/>
+        <path d="M205 391h47l-6-35h-35Z"/><path d="M213 356h31v-28h-31Z"/><path d="M220 328h17l-3-58h-11Z"/>
+        <path d="M206 270h45l-5-18h-35Z"/>
+        <path d="M600 520h400V450l-35-18-40-17-35-28-55-12-40-28-65 8-48 24-35 40-47 20Z"/>
+        <path d="M638 448h362v-25l-25-17-37-14-25-26-48-12-30-26-57 8-45 21-28 35-38 18Z"/>
+        <path d="M687 385h313v-21l-22-15-34-10-23-22-38-8-24-20-49 7-38 15-25 28-34 17Z"/>
+        <path d="M734 323h266v-18l-21-13-28-8-21-17-33-7-22-17-41 7-34 12-22 22-27 16Z"/>
+        <path d="M780 265h220v-16l-18-10-24-7-18-14-28-5-19-14-34 5-28 10-19 19-24 13Z"/>
+        <path d="M820 209h180v-14l-15-9-20-5-15-12-23-4-16-12-28 4-22 8-16 15-20 10Z"/>
+      </g>
+      <g fill="none" stroke="#A58A68" stroke-width="2" opacity=".55">
+        <path d="M82 500h290M110 474h230M139 449h176M165 425h126M187 404h82"/>
+        <path d="M600 505h400M635 438h365M684 376h316M731 315h269M778 258h222M819 203h181"/>
+      </g>
+      <g fill="url(#borobudurStone)" stroke="#211D18" stroke-width="2.5">
+        <path d="M742 420h112l-8-16h-96Z"/><path d="M753 404h90l-7-16h-76Z"/><path d="M765 388h66l-5-17h-56Z"/><path d="M782 371h32l-4-35h-24Z"/><path d="M788 336h20l-2-50h-16Z"/>
+        <path d="M770 286h56l-6-17h-44Z"/>
+        <path d="M822 490h178v-20l-20-12-24-5-18-18-30-5-20-18-36 5-28 10-17 17-20 11Z"/>
+        <path d="M842 432h158v-16l-18-10-20-5-15-14-25-4-17-13-29 4-24 9-14 14-18 9Z"/>
+        <path d="M864 377h136v-14l-15-8-18-4-13-12-21-3-15-10-25 4-20 7-13 12-15 8Z"/>
+        <path d="M888 327h112v-12l-13-7-15-4-11-10-17-3-12-8-21 3-16 6-11 10-13 7Z"/>
+        <path d="M910 283h90v-11l-10-6-12-3-9-8-13-2-9-6-17 3-13 4-9 7-10 5Z"/>
+        <path d="M930 247h70v-9l-8-5-10-2-7-6-10-1-7-5-13 2-10 3-7 6-8 4Z"/>
+        <path d="M949 220h34v-13h-34Z"/>
+        <path d="M956 207h20l-3-65h-14Z"/>
+        <path d="M953 142h26l-4-12h-18Z"/>
+        <path d="M961 130h10l-2-22h-6Z"/>
+      </g>
+      <g stroke="#D9B879" stroke-width="2" fill="none" opacity=".58">
+        <path d="M956 189h20M952 225h28M909 280h91M888 325h112M864 375h136M821 430h179"/>
+      </g>
+      <rect width="1000" height="520" fill="url(#stoneLines)" opacity=".12"/>
+    </svg>
+    <svg class="hero-ornament top" viewBox="0 0 200 100" aria-hidden="true"><path d="M-8 48c20-30 45-25 47-5 14-25 39-15 38 4 17-21 37-10 34 6 20-18 40-5 36 10 17-12 36-5 44 10M-4 72c24-18 42-11 48 5 16-17 35-13 42 1 19-16 39-7 42 8 18-11 32-5 45 6"/></svg>
+    <div class="hero-content">
+      <p class="eyebrow">Kerja Sama</p>
+      <h1 id="cooperationTitle">Bersama Merayakan<br>dan Memperkenalkan<br><span>Budaya.</span></h1>
+      <p class="hero-copy">Eventara Budaya membuka kesempatan kolaborasi dengan penyelenggara acara, komunitas, pelaku budaya, institusi, dan berbagai pihak yang memiliki semangat untuk memperkenalkan kekayaan budaya kepada masyarakat.</p>
+    </div>
+    <svg class="hero-ornament bottom" viewBox="0 0 200 100" aria-hidden="true"><path d="M-8 48c20-30 45-25 47-5 14-25 39-15 38 4 17-21 37-10 34 6 20-18 40-5 36 10 17-12 36-5 44 10M-4 72c24-18 42-11 48 5 16-17 35-13 42 1 19-16 39-7 42 8 18-11 32-5 45 6"/></svg>
+  </section>
+  <svg class="wave-divider" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22C160 85 215 0 380 12s225 82 390 49 210-64 340-26 220 58 330 4v51H0Z"/></svg>
+
+  <section class="collaboration-section" id="bentuk-kerja-sama" aria-labelledby="collaborationTitle">
+    <span class="section-rule" aria-hidden="true"></span>
+    <h2 class="section-title" id="collaborationTitle">Bentuk Kerja Sama</h2>
+    <div class="collaboration-grid">
+      <article class="collaboration-card">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="9" width="36" height="33" rx="4"/><path d="M15 5v9M33 5v9M6 19h36"/></svg></span>
+        <div><h3>Publikasi Acara</h3><p>Membantu menyebarkan informasi acara budaya.</p></div>
+      </article>
+      <article class="collaboration-card">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="m7 24 26-10v25L7 29z"/><path d="m16 31 4 11h8l-5-13M33 19l8-5M34 27h9"/></svg></span>
+        <div><h3>Media Partner</h3><p>Kolaborasi publikasi dan promosi kegiatan.</p></div>
+      </article>
+      <article class="collaboration-card">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="5" y="8" width="38" height="32" rx="5"/><path d="m20 17 12 7-12 7z"/></svg></span>
+        <div><h3>Kolaborasi Konten</h3><p>Membuat konten edukasi dan eksplorasi budaya.</p></div>
+      </article>
+      <article class="collaboration-card">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="m24 5 19 11-19 11L5 16 24 5Z"/><path d="m5 25 19 11 19-11M5 34l19 10 19-10"/></svg></span>
+        <div><h3>Kemitraan Promosi</h3><p>Layanan promosi melalui paket Premium dan GO.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="cta-wrap" aria-labelledby="ctaTitle">
+    <div class="cta-panel">
+      <div class="cta-copy">
+        <span class="section-rule" aria-hidden="true"></span>
+        <h2 id="ctaTitle">Punya ide kolaborasi bersama Eventara?</h2>
+        <p>Ceritakan rencana dan kebutuhan kerja samamu kepada kami.</p>
+        <a class="cta-button" href="#bentuk-kerja-sama">Lihat Bentuk Kerja Sama
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+      <svg class="cta-art" viewBox="0 0 720 350" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="jogloTitle jogloDesc">
+        <title id="jogloTitle">Ilustrasi pendopo Joglo</title>
+        <desc id="jogloDesc">Ilustrasi garis hijau pendopo Joglo, pepohonan dan lampu jalan sebagai ornamen budaya Yogyakarta.</desc>
+        <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M44 178c24-42 65-39 78-8 18-30 54-21 57 8 27-28 63-13 65 12M25 207c43-20 77-8 98 15 25-16 58-10 80 11"/>
+          <path d="M440 94c20-30 51-28 60-4 17-24 45-18 47 7 23-20 50-6 53 17M415 123c39-16 64-6 81 12 21-14 46-9 65 7"/>
+          <path d="M115 309h502M155 289h420M182 271h366"/>
+          <path d="M190 270V181h385v89M174 181l207-120 211 120M153 181l228-137 230 137"/>
+          <path d="M200 181h365M215 193h335M228 205h310M247 218h274M260 230h248"/>
+          <path d="M210 181v89M260 181v89M310 181v89M360 181v89M410 181v89M460 181v89M510 181v89M555 181v89"/>
+          <path d="M185 270h400M205 282h360M222 294h325"/>
+          <path d="M363 60v-27M380 60V33M363 33h17M371 33V14"/>
+          <path d="M160 308v-86M160 222l-13-19M160 222l14-19M144 203h32"/>
+          <path d="M586 308V88M570 88h32l-6-22h-20Z M575 66l11-18 11 18M586 48V24"/>
+          <path d="M575 106h23M573 122h26M570 138h32"/>
+          <path d="M110 308v-64m-18 17c1-23 14-35 30-31 13-16 32-10 36 8-3 19-19 27-48 23M610 308v-57m-20 20c4-19 20-27 33-18 12-10 28-3 30 13-4 18-20 23-44 19"/>
+        </g>
+        <g fill="currentColor" opacity=".15"><path d="M180 181 382 63l204 118Z"/></g>
+        <g fill="#829E7D" opacity=".6"><circle cx="100" cy="263" r="34"/><circle cx="133" cy="252" r="37"/><circle cx="618" cy="263" r="36"/><circle cx="650" cy="246" r="38"/></g>
+      </svg>
+    </div>
+  </section>
+
+  <div class="landscape-divider" aria-hidden="true">
+    <svg viewBox="0 0 1440 70" preserveAspectRatio="none"><path d="M0 43 90 19 170 37 260 12 350 36 470 7 560 35 670 18 770 42 870 13 970 35 1090 10 1190 39 1300 5 1440 31V70H0Z"/><path d="M0 54 105 30 210 47 310 26 420 52 535 29 650 54 760 34 875 56 995 31 1110 54 1230 26 1340 47 1440 33V70H0Z"/></svg>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <a class="brand footer-brand" href="./index.html#top" aria-label="Eventara Budaya kembali ke beranda">
+      <img src="./public/resources/eventara-logo.png" alt="">
+      <span>Eventara <b>Budaya</b></span>
+    </a>
+    <div class="footer-intro"><p>Platform informasi acara dan ruang jelajah budaya Yogyakarta.</p></div>
+    <nav class="footer-nav" aria-label="Informasi Eventara">
+      <a href="./tentang-kami.html">Tentang Kami</a>
+      <a href="./kerja-sama.html" aria-current="page">Kerja Sama</a>
+      <span>Panduan</span>
+      <span>Kebijakan Privasi</span>
+    </nav>
+    <div class="footer-social" aria-label="Media sosial Eventara">
+      <span class="youtube" title="YouTube" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.4 6.3a3 3 0 0 0-2.1-2.1C19.4 3.7 12 3.7 12 3.7s-7.4 0-9.3.5A3 3 0 0 0 .6 6.3 31 31 0 0 0 .1 12s0 3.7.5 5.7a3 3 0 0 0 2.1 2.1c1.9.5 9.3.5 9.3.5s7.4 0 9.3-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 23.9 12s0-3.7-.5-5.7Z"/><path class="play" d="m9.7 15.5 6.2-3.5-6.2-3.5v7Z"/></svg></span>
+      <span title="Instagram" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.6" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></span>
+      <span title="TikTok" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3v11.2a4.2 4.2 0 1 1-3.4-4.1"/><path d="M14.5 3c.6 3.1 2.6 5 5.5 5.3"/></svg></span>
+      <span title="X" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3 20 21M20 3 4 21M4 3h4l12 18h-4"/></svg></span>
+    </div>
+  </div>
+</footer>
+<script>
+const menuToggle=document.getElementById('menuToggle');
+const siteNav=document.getElementById('siteNav');
+menuToggle.addEventListener('click',()=>{
+  const open=siteNav.classList.toggle('is-open');
+  menuToggle.setAttribute('aria-expanded',String(open));
+  menuToggle.setAttribute('aria-label',open?'Tutup navigasi':'Buka navigasi');
+});
+siteNav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{
+  siteNav.classList.remove('is-open');
+  menuToggle.setAttribute('aria-expanded','false');
+  menuToggle.setAttribute('aria-label','Buka navigasi');
+}));
+</script>
+</body>
+</html>
