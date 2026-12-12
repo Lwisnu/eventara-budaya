@@ -12,6 +12,20 @@ type EventInput = {
 const now = () => new Date().toISOString();
 const jakartaToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const safe = (value: string) => value.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
+function normalizeDriveImageUrl(value: unknown, size = 'w320'): string | null {
+  const raw = String(value ?? '').trim();
+  if (!raw) return '';
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== 'https:' || url.hostname.toLowerCase() !== 'drive.google.com') return null;
+    const pathMatch = url.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]+)/);
+    const fileId = pathMatch?.[1] || url.searchParams.get('id') || '';
+    if (!/^[A-Za-z0-9_-]{10,}$/.test(fileId)) return null;
+    return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(fileId) + '&sz=' + size;
+  } catch {
+    return null;
+  }
+}
 async function recordsWithPosterUrls<T extends { posterPath?: string; posterUrl?: string }>(items: T[]) {
   const paths = items.map(item => item.posterPath).filter((path): path is string => Boolean(path));
   const urls = paths.length ? await storage.url(paths) : [];
@@ -127,9 +141,13 @@ export const handler = router({
     requireAuth(),
     async (ctx) => {
       const user = ctx.user!;
-      const body = (ctx.body || {}) as { displayName?: string; type?: string; description?: string; city?: string; website?: string; socialLink?: string };
+      const body = (ctx.body || {}) as { displayName?: string; type?: string; description?: string; city?: string; website?: string; socialLink?: string; avatarUrl?: string };
       const displayName = String(body.displayName || '').trim();
       if (!displayName) return error('Nama tampilan penyelenggara wajib diisi.', 400);
+      const [existing] = await db.get<Record<string, unknown>>('organizer_profiles', [user.userId], { consistent: true });
+      const rawAvatarUrl = body.avatarUrl === undefined ? String(existing?.avatarUrl || '') : String(body.avatarUrl || '').trim();
+      const avatarUrl = rawAvatarUrl ? normalizeDriveImageUrl(rawAvatarUrl, 'w320') : '';
+      if (rawAvatarUrl && !avatarUrl) return error('Foto profil harus menggunakan tautan berbagi Google Drive yang valid.', 400);
       const record = {
         displayName: displayName.slice(0, 120),
         type: body.type === 'organization' ? 'organization' : 'individual',
@@ -137,10 +155,10 @@ export const handler = router({
         city: String(body.city || '').trim().slice(0, 120),
         website: /^https?:\/\//i.test(String(body.website || '')) ? String(body.website) : '',
         socialLink: /^https?:\/\//i.test(String(body.socialLink || '')) ? String(body.socialLink) : '',
+        avatarUrl,
         ownerId: user.userId,
         updatedAt: now(),
       };
-      const [existing] = await db.get<Record<string, unknown>>('organizer_profiles', [user.userId], { consistent: true });
       if (existing) {
         const [ok] = await db.update('organizer_profiles', [{ id: user.userId, record }]);
         if (!ok) return error('Profil gagal diperbarui.', 500);
