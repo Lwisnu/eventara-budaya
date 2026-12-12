@@ -8233,8 +8233,10 @@ async function loadAdminDashboard(){
   try{
     const payload=await organizerApi('/api/admin/events');
     adminManagedEvents=Array.isArray(payload.events)?payload.events:[];
-    const count=status=>adminManagedEvents.filter(item=>item.status===status).length;
-    document.getElementById('adminStatTotal').textContent=String(adminManagedEvents.length);
+    const count=status=>status==='published'
+      ?adminManagedEvents.filter(item=>item.status==='published'&&!isAdminEventExpired(item)).length
+      :adminManagedEvents.filter(item=>item.status===status).length;
+    document.getElementById('adminStatTotal').textContent=String(adminManagedEvents.filter(item=>item.status!=='deleted').length);
     document.getElementById('adminStatPending').textContent=String(count('pending'));
     document.getElementById('adminStatPublished').textContent=String(count('published'));
     document.getElementById('adminStatArchived').textContent=String(count('archived'));
@@ -8287,7 +8289,7 @@ function renderAdminManageEvents(){
   const status=document.getElementById('adminEventStatus').value;
   const items=adminManagedEvents.filter(item=>{
     const text=[item.title,item.organizerName,item.publisherName,item.category,item.venue,item.address,item.district].join(' ').toLowerCase();
-    const matchesStatus=status==='all'||(status==='expired'?isAdminEventExpired(item):item.status===status);
+    const matchesStatus=status==='all'||(status==='expired'?isAdminEventExpired(item):status==='published'?(item.status==='published'&&!isAdminEventExpired(item)):item.status===status);
     return (!query||text.includes(query))&&matchesStatus;
   }).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
   list.replaceChildren();
@@ -8537,8 +8539,10 @@ function renderAdminDesktopRecentEvents(){
   });
 }
 function renderAdminDesktopDashboard(){
-  const total=adminManagedEvents.length;
-  const count=status=>adminManagedEvents.filter(item=>item.status===status).length;
+  const total=adminManagedEvents.filter(item=>item.status!=='deleted').length;
+  const count=status=>status==='published'
+    ?adminManagedEvents.filter(item=>item.status==='published'&&!isAdminEventExpired(item)).length
+    :adminManagedEvents.filter(item=>item.status===status).length;
   const values={
     adminDesktopTotal:total,adminDesktopPending:count('pending'),adminDesktopPublished:count('published'),adminDesktopArchived:count('archived'),
     adminDesktopStatusTotal:total,adminStatusPublished:count('published'),adminStatusPending:count('pending'),adminStatusArchived:count('archived')
