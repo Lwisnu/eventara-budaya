@@ -5679,6 +5679,84 @@ body{background:var(--ivory);color:var(--forest)}
   }
 }
 
+
+
+/* Nearby recommendations: 25 km radius and six-result pagination. */
+.nearby-recommendations-radius{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  margin-top:3px;
+  padding:7px 12px;
+  border:1px solid #D4E1CC;
+  border-radius:999px;
+  background:#E8F0E2;
+  color:#244A3C;
+  font:700 11px/1.2 'DM Sans',sans-serif;
+}
+.nearby-recommendations-pagination{
+  width:100%;
+  max-width:1320px;
+  margin:18px auto 0;
+  padding-top:15px;
+  border-top:1px solid #E5DCCC;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+}
+.nearby-recommendations-pagination[hidden]{display:none!important}
+.nearby-recommendations-page-controls{
+  width:100%;
+  justify-content:center;
+  gap:7px;
+}
+.nearby-recommendations-page-status{
+  order:2;
+  color:#68766D;
+  text-align:center;
+  font-size:11px;
+  line-height:1.5;
+}
+.nearby-recommendations-page-controls .iven-explore-page-button[data-nav="prev"],
+.nearby-recommendations-page-controls .iven-explore-page-button[data-nav="next"]{
+  min-width:98px;
+  padding:0 13px;
+}
+@media(max-width:760px){
+  .nearby-recommendations-section{padding:22px 18px 26px}
+  .nearby-recommendations-heading{align-items:flex-start;text-align:left}
+  .nearby-recommendations-heading h2{font-size:20px}
+  .nearby-recommendations-radius{margin-top:2px;font-size:10px}
+  .nearby-recommendations-pagination{gap:11px;margin-top:15px;padding-top:13px}
+  .nearby-recommendations-page-controls{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:5px;
+  }
+  .nearby-recommendations-page-controls .iven-explore-page-button{
+    min-width:31px;
+    height:34px;
+    padding:0 9px;
+  }
+  .nearby-recommendations-page-controls .iven-explore-page-button[data-nav="prev"],
+  .nearby-recommendations-page-controls .iven-explore-page-button[data-nav="next"]{
+    min-width:82px;
+    flex:0 1 auto;
+    padding:0 9px;
+  }
+  .nearby-recommendations-page-status{font-size:10px}
+}
+@media(max-width:390px){
+  .nearby-recommendations-page-controls .iven-explore-page-button[data-nav="prev"],
+  .nearby-recommendations-page-controls .iven-explore-page-button[data-nav="next"]{
+    min-width:70px;
+    font-size:10px;
+  }
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -5718,9 +5796,14 @@ body{background:var(--ivory);color:var(--forest)}
   <div class="nearby-recommendations-heading">
     <span class="nearby-recommendations-kicker">BERDASARKAN LOKASIMU</span>
     <h2 id="nearbyRecommendationsTitle">Rekomendasi Acara Terdekat</h2>
+    <span class="nearby-recommendations-radius">Radius maksimal 25 km</span>
   </div>
   <p class="nearby-recommendations-summary" id="nearbyRecommendationsSummary" aria-live="polite"></p>
   <div class="iven-explore-grid nearby-recommendations-grid" id="nearbyRecommendationsGrid" aria-live="polite"></div>
+  <nav class="iven-explore-pagination nearby-recommendations-pagination" id="nearbyRecommendationsPagination" aria-label="Halaman rekomendasi acara terdekat" hidden>
+    <p class="iven-explore-page-status nearby-recommendations-page-status" id="nearbyRecommendationsPageStatus"></p>
+    <div class="iven-explore-page-controls nearby-recommendations-page-controls" id="nearbyRecommendationsPageControls"></div>
+  </nav>
 </section>
 
 <section class="upcoming-agenda-section" id="agenda-terdekat" aria-labelledby="upcomingAgendaTitle">
@@ -6886,9 +6969,9 @@ document.getElementById('nearbyButton').addEventListener('click',function(){
 
     const summary=document.getElementById('nearbyRecommendationsSummary');
     const grid=document.getElementById('nearbyRecommendationsGrid');
-    const recommendationCount=grid?grid.querySelectorAll('.nearby-recommendation-card').length:0;
+    const recommendationCount=grid?Number(grid.dataset.totalRecommendations||0):0;
     const message=recommendationCount
-      ?'Lokasi ditemukan. '+recommendationCount+' rekomendasi acara terdekat ditampilkan.'
+      ?'Lokasi ditemukan. '+recommendationCount+' acara ditemukan dalam radius 25 km; 6 acara ditampilkan per halaman.'
       :(summary&&summary.textContent?summary.textContent:'Lokasi ditemukan. Rekomendasi acara diperbarui.');
     showNearbyToast(message);
   };
@@ -7319,6 +7402,9 @@ const catalogState={events:[],loading:false,error:''};
 let goRecommendationEvents=[];
 let goRecommendationLoading=false;
 let goRecommendationError='';
+const NEARBY_RECOMMENDATIONS_RADIUS_KM=25;
+const NEARBY_RECOMMENDATIONS_PAGE_SIZE=6;
+let nearbyRecommendationsPage=1;
 let nearbySearchLocation=null;
 function getCatalogEventCoordinates(item){
   if(!item)return null;
@@ -7784,21 +7870,99 @@ document.getElementById('completedEventsToggle')?.addEventListener('click',()=>{
   renderCompletedEvents();
 });
 
+function makeNearbyRecommendationsPageButton(label,page,options={}){
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='iven-explore-page-button';
+  button.textContent=label;
+  if(options.nav)button.dataset.nav=options.nav;
+  if(options.current)button.setAttribute('aria-current','page');
+  if(options.disabled)button.disabled=true;
+  button.addEventListener('click',()=>{
+    if(options.disabled||page===nearbyRecommendationsPage)return;
+    nearbyRecommendationsPage=page;
+    renderNearbyRecommendations();
+    document.getElementById('nearbyRecommendations')?.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  return button;
+}
+
+function renderNearbyRecommendationsPagination(totalEvents,totalPages){
+  const nav=document.getElementById('nearbyRecommendationsPagination');
+  const controls=document.getElementById('nearbyRecommendationsPageControls');
+  const status=document.getElementById('nearbyRecommendationsPageStatus');
+  if(!nav||!controls||!status)return;
+  controls.replaceChildren();
+  if(totalPages<=1){
+    nav.hidden=true;
+    return;
+  }
+  nav.hidden=false;
+  const first=(nearbyRecommendationsPage-1)*NEARBY_RECOMMENDATIONS_PAGE_SIZE+1;
+  const last=Math.min(nearbyRecommendationsPage*NEARBY_RECOMMENDATIONS_PAGE_SIZE,totalEvents);
+  status.textContent='Menampilkan '+first+'–'+last+' dari '+totalEvents+' acara dalam radius 25 km';
+
+  controls.appendChild(makeNearbyRecommendationsPageButton('Sebelumnya',Math.max(1,nearbyRecommendationsPage-1),{
+    nav:'prev',disabled:nearbyRecommendationsPage===1
+  }));
+
+  let start=Math.max(1,nearbyRecommendationsPage-2);
+  let end=Math.min(totalPages,start+4);
+  start=Math.max(1,end-4);
+  if(start>1){
+    controls.appendChild(makeNearbyRecommendationsPageButton('1',1));
+    if(start>2){
+      const dots=document.createElement('span');
+      dots.className='iven-explore-page-ellipsis';
+      dots.textContent='…';
+      controls.appendChild(dots);
+    }
+  }
+  for(let page=start;page<=end;page++){
+    controls.appendChild(makeNearbyRecommendationsPageButton(String(page),page,{current:page===nearbyRecommendationsPage}));
+  }
+  if(end<totalPages){
+    if(end<totalPages-1){
+      const dots=document.createElement('span');
+      dots.className='iven-explore-page-ellipsis';
+      dots.textContent='…';
+      controls.appendChild(dots);
+    }
+    controls.appendChild(makeNearbyRecommendationsPageButton(String(totalPages),totalPages));
+  }
+  controls.appendChild(makeNearbyRecommendationsPageButton('Berikutnya',Math.min(totalPages,nearbyRecommendationsPage+1),{
+    nav:'next',disabled:nearbyRecommendationsPage===totalPages
+  }));
+}
+
 function renderNearbyRecommendations(){
   const section=document.getElementById('nearbyRecommendations');
   const summary=document.getElementById('nearbyRecommendationsSummary');
   const grid=document.getElementById('nearbyRecommendationsGrid');
+  const pagination=document.getElementById('nearbyRecommendationsPagination');
+  const pageControls=document.getElementById('nearbyRecommendationsPageControls');
+  const pageStatus=document.getElementById('nearbyRecommendationsPageStatus');
   if(!section||!summary||!grid)return;
 
+  const hidePagination=()=>{
+    if(pagination)pagination.hidden=true;
+    if(pageControls)pageControls.replaceChildren();
+    if(pageStatus)pageStatus.textContent='';
+  };
+
   if(!nearbySearchLocation){
+    nearbyRecommendationsPage=1;
     section.hidden=true;
     grid.replaceChildren();
+    grid.dataset.totalRecommendations='0';
     summary.textContent='';
+    hidePagination();
     return;
   }
 
   section.hidden=false;
   grid.replaceChildren();
+  hidePagination();
   const showMessage=message=>{
     const state=document.createElement('p');
     state.className='iven-explore-state';
@@ -7807,11 +7971,13 @@ function renderNearbyRecommendations(){
   };
 
   if(catalogState.loading){
+    grid.dataset.totalRecommendations='0';
     summary.textContent='Lokasi berhasil ditemukan. Sedang memuat acara yang diterbitkan…';
     showMessage('Memuat rekomendasi acara terdekat…');
     return;
   }
   if(catalogState.error){
+    grid.dataset.totalRecommendations='0';
     summary.textContent='Lokasi berhasil ditemukan, tetapi katalog acara belum dapat dimuat.';
     showMessage(catalogState.error);
     return;
@@ -7823,17 +7989,26 @@ function renderNearbyRecommendations(){
     .map(item=>({item,distance:getCatalogEventDistanceKm(item)}))
     .filter(result=>Number.isFinite(result.distance))
     .sort((a,b)=>a.distance-b.distance);
+  const withinRadius=located.filter(result=>result.distance<=NEARBY_RECOMMENDATIONS_RADIUS_KM);
 
-  if(!located.length){
-    summary.textContent='Lokasi perangkat berhasil ditemukan.';
-    showMessage(published.length
-      ?'Ada '+published.length+' acara terbit, tetapi belum ada yang memiliki koordinat yang dapat dihitung. Lengkapi latitude/longitude atau gunakan tautan Google Maps yang memuat koordinat agar acara bisa direkomendasikan berdasarkan jarak.'
-      :'Belum ada acara budaya terbit yang akan datang atau sedang berlangsung untuk direkomendasikan.');
+  grid.dataset.totalRecommendations=String(withinRadius.length);
+  if(!withinRadius.length){
+    nearbyRecommendationsPage=1;
+    summary.textContent='Acara yang direkomendasikan harus berada dalam radius maksimal 25 km.';
+    showMessage(!published.length
+      ?'Belum ada acara budaya terbit yang akan datang atau sedang berlangsung untuk direkomendasikan.'
+      :!located.length
+        ?'Ada '+published.length+' acara terbit, tetapi belum ada yang memiliki koordinat yang dapat dihitung. Lengkapi latitude/longitude atau gunakan tautan Google Maps yang memuat koordinat agar acara bisa direkomendasikan berdasarkan jarak.'
+        :'Belum ada acara dalam radius 25 km. Acara terdekat saat ini berada di luar jangkauan.');
     return;
   }
 
-  const recommendations=located.slice(0,3);
-  summary.textContent='Menampilkan '+recommendations.length+' acara terdekat dari '+located.length+' acara yang memiliki titik lokasi.';
+  const totalPages=Math.ceil(withinRadius.length/NEARBY_RECOMMENDATIONS_PAGE_SIZE);
+  nearbyRecommendationsPage=Math.min(Math.max(1,nearbyRecommendationsPage),totalPages);
+  const firstIndex=(nearbyRecommendationsPage-1)*NEARBY_RECOMMENDATIONS_PAGE_SIZE;
+  const recommendations=withinRadius.slice(firstIndex,firstIndex+NEARBY_RECOMMENDATIONS_PAGE_SIZE);
+  summary.textContent='Semua acara dalam radius 25 km, diurutkan dari yang terdekat hingga terjauh.';
+
   recommendations.forEach(({item,distance})=>{
     const card=document.createElement('button');
     card.type='button';
@@ -7881,6 +8056,8 @@ function renderNearbyRecommendations(){
     card.addEventListener('click',()=>openPublicEventDetail(item));
     grid.appendChild(card);
   });
+
+  renderNearbyRecommendationsPagination(withinRadius.length,totalPages);
 }
 
 function renderPublicCatalog(){
