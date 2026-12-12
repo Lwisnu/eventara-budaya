@@ -2819,6 +2819,9 @@ body{background:var(--ivory);color:var(--forest)}
   color:#7B806F;font-size:8px;font-weight:800;letter-spacing:.5px;
 }
 .profile-field-tag.required{border-color:#D8B66F;background:#F1E7D2;color:#8A652C}
+.organizer-profile-form label.profile-avatar-remove{display:flex;align-items:center;gap:8px;grid-column:1/-1;color:#7B5148;font-size:10px;font-weight:700;cursor:pointer}
+.organizer-profile-form label.profile-avatar-remove input{grid-column:auto;width:16px;min-width:16px;min-height:16px;margin:0;padding:0;accent-color:#8B5148}
+.organizer-profile-form label.profile-avatar-remove[hidden]{display:none!important}
 .organizer-profile-submit-area{padding-top:19px}
 .organizer-profile-submit-area .organizer-feedback{min-height:0;margin:0 0 7px;font-size:11px}
 .organizer-profile-submit-area .organizer-feedback:empty{display:none}
@@ -5309,7 +5312,11 @@ body{background:var(--ivory);color:var(--forest)}
                   </label>
                   <label>Foto profil <span class="profile-field-tag">OPSIONAL</span>
                     <input id="profileAvatarDriveUrl" type="url" maxlength="1000" placeholder="https://drive.google.com/file/d/...">
-                    <small>Tempel tautan berbagi Google Drive. Atur akses file menjadi “Siapa saja yang memiliki link” dengan peran Viewer. Kosongkan untuk menghapus foto profil.</small>
+                    <small>Tempel tautan berbagi Google Drive. Atur akses file menjadi “Siapa saja yang memiliki link” dengan peran Viewer.</small>
+                  </label>
+                  <label id="profileAvatarRemoveWrap" class="profile-avatar-remove" hidden>
+                    <input id="profileAvatarRemove" type="checkbox">
+                    Hapus foto profil yang sedang digunakan
                   </label>
                 </div>
               </section>
@@ -7965,6 +7972,8 @@ function openOrganizerProfileEditor(){
   }
   citySelect.value=currentCity||'Kota Yogyakarta';
   document.getElementById('profileAvatarDriveUrl').value=profile.avatarUrl||'';
+  document.getElementById('profileAvatarRemoveWrap').hidden=!(profile.avatarUrl||profile.avatarDataUrl);
+  document.getElementById('profileAvatarRemove').checked=false;
   document.getElementById('profileWebsite').value=profile.website||'';
   document.getElementById('profileSocial').value=profile.socialLink||'';
   document.querySelector('.organizer-profile-form-header h2').textContent='Edit Profil Penyelenggara';
@@ -7992,13 +8001,15 @@ document.getElementById('organizerProfileForm').addEventListener('submit',async 
   event.preventDefault();
   organizerSetMessage('profileMessage','');
   const rawAvatarUrl=document.getElementById('profileAvatarDriveUrl').value.trim();
-  const avatarUrl=rawAvatarUrl?normalizeOrganizerDriveImageUrl(rawAvatarUrl,'w320'):'';
-  if(rawAvatarUrl&&!avatarUrl){
+  const clearAvatar=document.getElementById('profileAvatarRemove').checked;
+  const normalizedAvatarUrl=rawAvatarUrl?normalizeOrganizerDriveImageUrl(rawAvatarUrl,'w320'):'';
+  if(rawAvatarUrl&&!normalizedAvatarUrl){
     organizerSetMessage('profileMessage','Tautan foto harus berupa tautan berbagi Google Drive dari drive.google.com.','error');
     document.getElementById('profileAvatarDriveUrl').focus();
     return;
   }
   const button=document.getElementById('saveProfileButton');button.disabled=true;button.textContent='Menyimpan…';
+  const avatarUrl=clearAvatar?'':(rawAvatarUrl?normalizedAvatarUrl:undefined);
   const profile={type:document.getElementById('profileType').value,displayName:document.getElementById('profileDisplayName').value.trim(),description:document.getElementById('profileDescription').value.trim(),city:document.getElementById('profileCity').value.trim(),website:document.getElementById('profileWebsite').value.trim(),socialLink:document.getElementById('profileSocial').value.trim(),avatarUrl};
   try{await organizerApi('/api/organizer/profile',{method:'POST',body:JSON.stringify(profile)});document.getElementById('cancelOrganizerProfileEdit').hidden=true;document.querySelector('.organizer-profile-form-header h2').textContent='Buat Profil Penyelenggara';document.querySelector('.organizer-profile-form-header .organizer-lead').textContent='Lengkapi identitas penyelenggara untuk memudahkan pengelolaan dan pengajuan acara di Eventara.';await loadOrganizerWorkspace();}
   catch(error){organizerSetMessage('profileMessage',error.message,'error');}
