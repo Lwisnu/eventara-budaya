@@ -5658,6 +5658,27 @@ body{background:var(--ivory);color:var(--forest)}
   }
 }
 
+
+
+/* Eventara mobile category span fix 2026-12. */
+/* Explicitly target the seventh existing category button on mobile. */
+@media (max-width: 760px) {
+  #top .category-strip {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-flow: row !important;
+  }
+  #top .category-strip > button.category-item:nth-of-type(7) {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    justify-self: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    justify-content: center !important;
+  }
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
