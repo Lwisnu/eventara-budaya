@@ -10082,8 +10082,9 @@ function adminReportInPeriod(record,from,to){
   return (!from||date>=from)&&(!to||date<=to);
 }
 function adminReportText(value){
-  const text=String(value??'').replace(/\\s+/g,' ').trim();
-  return /^[=+\\-@\\t\\r]/.test(text)?"'"+text:text;
+  const text=String(value??'').replaceAll('\n',' ').replaceAll('\r',' ').replaceAll('\t',' ').trim();
+  const first=text.charAt(0);
+  return ['=','+','-','@'].includes(first)?"'"+text:text;
 }
 async function openAdminReports(){
   if(organizerRole!=='superadmin')return;
@@ -10159,7 +10160,6 @@ function adminBuildSheet(XLSX,headers,rows,widths){
   const sheet=XLSX.utils.aoa_to_sheet(values);
   sheet['!cols']=widths.map(w=>({wch:w}));
   sheet['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(0,values.length-1),c:headers.length-1}})};
-  sheet['!freeze']={xSplit:0,ySplit:1,topLeftCell:'A2',activePane:'bottomLeft',state:'frozen'};
   return sheet;
 }
 async function exportAdminReportsExcel(){
