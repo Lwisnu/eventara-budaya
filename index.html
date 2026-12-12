@@ -6041,6 +6041,39 @@ body{background:var(--ivory);color:var(--forest)}
 }
 @media(prefers-reduced-motion:reduce){.navbar .nav-links{transition:none!important}}
 
+
+/* Superadmin reports: scoped components, no global dashboard layout changes. */
+.admin-report-toolbar{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px;padding:17px;margin:20px 0;border:1px solid #e1e4dc;border-radius:10px;background:#fff}
+.admin-report-date-field{display:grid;gap:6px;min-width:170px;color:#43584b;font-size:11px;font-weight:700}
+.admin-report-date-field input{min-height:42px;padding:9px 11px;border:1px solid #d7ded4;border-radius:6px;background:#fff;color:#183b30;font:500 13px 'DM Sans',sans-serif}
+.admin-report-toolbar .organizer-primary,.admin-report-toolbar .organizer-secondary{min-height:42px}
+.admin-report-toolbar .organizer-primary svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.admin-report-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:20px 0 26px}
+.admin-report-summary-grid article{display:grid;gap:7px;min-width:0;padding:18px;border:1px solid #e0e4db;border-radius:9px;background:#fff;color:#173d32}
+.admin-report-summary-grid span{color:#66746b;font-size:11px;font-weight:600}
+.admin-report-summary-grid strong{font:600 29px Oswald,'Arial Narrow',sans-serif;color:#0b493b}
+.admin-report-summary-grid small{color:#8a938a;font-size:10px}
+.admin-report-includes{margin:20px 0 24px;padding:21px;border:1px solid #e0e4db;border-radius:10px;background:#fff;color:#173d32}
+.admin-report-includes h3{margin:0 0 6px;font:600 21px Oswald,'Arial Narrow',sans-serif}
+.admin-report-includes>p{margin:0 0 15px;color:#68766d;font-size:12px;line-height:1.6}
+.admin-report-sheet-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-report-sheet-list>div{display:flex;align-items:flex-start;gap:11px;padding:13px;border-radius:7px;background:#f5f7f1}
+.admin-report-sheet-list>div>b{color:#9b7a3d;font:600 15px Oswald,sans-serif}
+.admin-report-sheet-list>div>span{display:grid;gap:4px}
+.admin-report-sheet-list strong{font-size:12px}
+.admin-report-sheet-list small{color:#68766d;font-size:10px;line-height:1.5}
+.admin-report-includes .admin-report-note{margin-top:16px;padding:11px 13px;border-left:3px solid #d8b66f;background:#f7f4eb;color:#66746b;font-size:10px;line-height:1.6}
+#adminReportsBack{margin-top:2px}
+@media(max-width:760px){
+  .admin-report-toolbar{align-items:stretch;flex-direction:column;padding:14px}
+  .admin-report-date-field{min-width:0;width:100%}
+  .admin-report-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .admin-report-summary-grid article{padding:14px}
+  .admin-report-summary-grid strong{font-size:25px}
+  .admin-report-sheet-list{grid-template-columns:1fr}
+  .admin-report-includes{padding:16px}
+}
+
 </style>
 <script src="./config.js"></script>
 </head>
@@ -6426,6 +6459,10 @@ body{background:var(--ivory);color:var(--forest)}
           <button type="button" class="admin-sidebar-link superadmin-only" data-admin-view="audit" id="adminSideAudit">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg><span>Log Aktivitas</span>
           </button>
+          <p class="admin-sidebar-label superadmin-only">ANALISIS &amp; DATA</p>
+          <button type="button" class="admin-sidebar-link superadmin-only" data-admin-view="reports" id="adminSideReports">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17M8 15v-3m4 3V7m4 8v-5m4 5V4"/></svg><span>Laporan &amp; Ekspor</span>
+          </button>
         </nav>
         <div class="admin-sidebar-bottom">
           <div class="admin-sidebar-art" aria-hidden="true"><span class="admin-art-moon"></span><span class="admin-art-tower"></span><span class="admin-art-cloud"></span></div>
@@ -6751,6 +6788,7 @@ body{background:var(--ivory);color:var(--forest)}
                 <button type="button" class="admin-quick-card superadmin-only" id="adminQuickPremium"><span class="admin-quick-icon">✦</span><b>Promosi Premium</b><small>Pilih acara dan atur poster promosi di Hero.</small><span class="admin-quick-arrow">→</span></button>
                 <button type="button" class="admin-quick-card superadmin-only" id="adminQuickUsers"><span class="admin-quick-icon">♧</span><b>Manajemen Admin</b><small>Tambah dan kelola akses administrator.</small><span class="admin-quick-arrow">→</span></button>
                 <button type="button" class="admin-quick-card superadmin-only" id="adminQuickAudit"><span class="admin-quick-icon">⌁</span><b>Log Aktivitas</b><small>Lihat riwayat tindakan admin dan superadmin.</small><span class="admin-quick-arrow">→</span></button>
+                <button type="button" class="admin-quick-card superadmin-only" id="adminQuickReports"><span class="admin-quick-icon">▤</span><b>Laporan &amp; Ekspor</b><small>Unduh ringkasan data Eventara dalam format Excel.</small><span class="admin-quick-arrow">→</span></button>
               </div>
             </section>
             <section class="admin-desktop-panel admin-recent-panel">
@@ -6778,6 +6816,7 @@ body{background:var(--ivory);color:var(--forest)}
           <button type="button" class="admin-nav-button" id="adminHomePremium" hidden><strong>Promosi Premium</strong><span>Pilih acara yang akan dipromosikan pada Hero halaman utama.</span></button>
           <button type="button" class="admin-nav-button" id="adminHomeUsers" hidden><strong>Manajemen admin</strong><span>Tambah, aktifkan, dan nonaktifkan akun administrator.</span></button>
           <button type="button" class="admin-nav-button" id="adminHomeAudit" hidden><strong>Log aktivitas</strong><span>Periksa riwayat tindakan administrator dan superadmin.</span></button>
+          <button type="button" class="admin-nav-button" id="adminHomeReports" hidden><strong>Laporan &amp; Ekspor</strong><span>Unduh laporan operasional Eventara dalam format Excel.</span></button>
         </div>
         <p id="adminHomeMessage" class="organizer-feedback" role="status"></p>
         <button type="button" class="organizer-secondary" id="adminHomeBack">Kembali ke website publik</button>
@@ -6900,6 +6939,39 @@ body{background:var(--ivory);color:var(--forest)}
         <div id="adminAuditList"></div>
         <button type="button" class="organizer-secondary" id="adminAuditBack">Kembali ke dashboard</button>
       </section>
+      <section id="organizerAdminReportsView" class="organizer-view" hidden>
+        <p class="eyebrow">ANALISIS &amp; DATA</p>
+        <h2>Laporan &amp; Ekspor</h2>
+        <p class="admin-dashboard-lead">Susun laporan operasional Eventara berdasarkan periode, lalu unduh seluruh lembar laporan dalam satu file Excel.</p>
+        <div class="admin-report-toolbar">
+          <label class="admin-report-date-field"><span>Dari tanggal</span><input type="date" id="adminReportFrom"></label>
+          <label class="admin-report-date-field"><span>Sampai tanggal</span><input type="date" id="adminReportTo"></label>
+          <button type="button" class="organizer-secondary" id="refreshAdminReports"><span aria-hidden="true">↻</span> Muat laporan</button>
+          <button type="button" class="organizer-primary" id="exportAdminReportButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg> Unduh Excel (.xlsx)</button>
+        </div>
+        <p id="adminReportsMessage" class="organizer-feedback" role="status">Pilih periode bila diperlukan, lalu muat laporan.</p>
+        <div class="admin-report-summary-grid" id="adminReportSummary">
+          <article><span>Total acara</span><strong>—</strong><small>Data sesuai periode</small></article>
+          <article><span>Menunggu verifikasi</span><strong>—</strong><small>Pengajuan masuk</small></article>
+          <article><span>Telah diterbitkan</span><strong>—</strong><small>Status diterbitkan</small></article>
+          <article><span>Ditolak</span><strong>—</strong><small>Keputusan verifikasi</small></article>
+          <article><span>Admin aktif</span><strong>—</strong><small>Akun administrator</small></article>
+          <article><span>Aktivitas tercatat</span><strong>—</strong><small>Audit log</small></article>
+        </div>
+        <section class="admin-report-includes">
+          <h3>Isi file Excel</h3>
+          <p>Satu file memuat empat lembar kerja yang dapat difilter dan diolah kembali.</p>
+          <div class="admin-report-sheet-list">
+            <div><b>01</b><span><strong>Ringkasan</strong><small>Indikator utama sesuai periode laporan.</small></span></div>
+            <div><b>02</b><span><strong>Data Acara</strong><small>Nama acara, penyelenggara, status, jadwal, lokasi, dan waktu pencatatan.</small></span></div>
+            <div><b>03</b><span><strong>Daftar Admin</strong><small>Email administrator, status akses, dan waktu pengelolaan.</small></span></div>
+            <div><b>04</b><span><strong>Audit Log</strong><small>Waktu, pelaku, tindakan, target, dan keterangan aktivitas.</small></span></div>
+          </div>
+          <p class="admin-report-note">Data laporan diambil dari layanan Eventara yang tersedia untuk akun Superadmin. Periode diterapkan berdasarkan tanggal pencatatan; data tanpa tanggal pencatatan tetap disertakan agar tidak hilang dari laporan.</p>
+        </section>
+        <button type="button" class="organizer-secondary" id="adminReportsBack">Kembali ke dashboard</button>
+      </section>
+
       <section id="organizerEventFormView" class="organizer-view" hidden>
         <header class="organizer-form-hero">
           <div class="organizer-form-hero-copy">
@@ -7224,12 +7296,14 @@ body{background:var(--ivory);color:var(--forest)}
       <button type="button" class="mobile-superadmin-only" data-admin-mobile-view="go" id="adminDrawerGo">Paket Go</button>
       <button type="button" class="mobile-superadmin-only" data-admin-mobile-view="users" id="adminDrawerUsers">Manajemen Admin</button>
       <button type="button" class="mobile-superadmin-only" data-admin-mobile-view="audit" id="adminDrawerAudit">Log Aktivitas</button>
+      <button type="button" class="mobile-superadmin-only" data-admin-mobile-view="reports" id="adminDrawerReports">Laporan &amp; Ekspor</button>
       <div class="admin-mobile-drawer-foot"><span id="adminDrawerIdentity">Superadmin</span><button type="button" id="adminDrawerLogout">Keluar</button></div>
     </aside>
     <div class="admin-mobile-more-sheet" id="adminMobileMoreSheet" hidden>
       <div class="admin-mobile-sheet-grabber"></div>
       <div class="admin-mobile-drawer-heading"><b>Lainnya</b><button type="button" id="adminMobileMoreClose" aria-label="Tutup">×</button></div>
       <button type="button" class="mobile-superadmin-only" data-admin-mobile-view="audit" id="adminMobileAudit">Log Aktivitas</button>
+      <button type="button" class="mobile-superadmin-only" data-admin-mobile-view="reports" id="adminMobileReports">Laporan &amp; Ekspor</button>
       <button type="button" id="adminMobileWebsite">Kembali ke website publik</button>
       <button type="button" id="adminMobileMoreLogout">Keluar dari akun</button>
     </div>
@@ -9161,13 +9235,13 @@ const organizerPosterMaxCount=10;
 let currentSubmissionKey='';
 let googleButtonReady=false;
 const organizerDialog=document.getElementById('organizerDialog');
-const organizerViews=['organizerAuthView','organizerProfileView','organizerDashboardView','organizerAdminView','organizerAdminHomeView','organizerAdminManageEventsView','organizerAdminPremiumView','organizerAdminGoView','organizerAdminUsersView','organizerAdminAuditView','organizerEventFormView'];
+const organizerViews=['organizerAuthView','organizerProfileView','organizerDashboardView','organizerAdminView','organizerAdminHomeView','organizerAdminManageEventsView','organizerAdminPremiumView','organizerAdminGoView','organizerAdminUsersView','organizerAdminAuditView','organizerAdminReportsView','organizerEventFormView'];
 function organizerShowView(id){
   organizerViews.forEach(viewId=>{document.getElementById(viewId).hidden=viewId!==id;});
   if(eventaraAdminEntry&&organizerIdToken)document.body.classList.add('admin-authenticated');
   const adminBody=document.querySelector('.organizer-dialog-body');
   if(adminBody&&window.matchMedia('(max-width:900px)').matches)adminBody.scrollTo({top:0,behavior:'auto'});
-  const activeMap={organizerAdminHomeView:'dashboard',organizerAdminView:'moderation',organizerAdminManageEventsView:'events',organizerAdminPremiumView:'premium',organizerAdminGoView:'go',organizerAdminUsersView:'users',organizerAdminAuditView:'audit'};
+  const activeMap={organizerAdminHomeView:'dashboard',organizerAdminView:'moderation',organizerAdminManageEventsView:'events',organizerAdminPremiumView:'premium',organizerAdminGoView:'go',organizerAdminUsersView:'users',organizerAdminAuditView:'audit',organizerAdminReportsView:'reports'};
   const active=activeMap[id]||'';
   document.querySelectorAll('.admin-sidebar-link').forEach(button=>button.classList.toggle('active',button.dataset.adminView===active));
   const mobileActive=active==='audit'?'more':active;
@@ -9978,8 +10052,9 @@ function renderAdminDesktopDashboard(){
   const roleNode=document.getElementById('adminDesktopUserRole');if(roleNode)roleNode.textContent=isSuper?'Superadmin':'Administrator';
   const avatar=document.getElementById('adminDesktopAvatar');if(avatar)avatar.textContent=String(name).trim().charAt(0).toUpperCase()||'E';
   const roleLabel=document.getElementById('adminSidebarRole');if(roleLabel)roleLabel.textContent=isSuper?'SUPERADMIN':'ADMINISTRATOR';
-  ['adminSidePremium','adminSideGo','adminSideUsers','adminSideAudit'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=!isSuper;});
-  ['adminQuickEvents','adminQuickPremium','adminQuickUsers','adminQuickAudit'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=!isSuper;});
+  ['adminSidePremium','adminSideGo','adminSideUsers','adminSideAudit','adminSideReports'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=!isSuper;});
+  ['adminQuickEvents','adminQuickPremium','adminQuickUsers','adminQuickAudit','adminQuickReports'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=!isSuper;});
+  const legacyReports=document.getElementById('adminHomeReports');if(legacyReports)legacyReports.hidden=!isSuper;
   syncAdminMobileRoleAndIdentity();
   const pendingCount=count('pending');
   const categoryCounts={adminSideRejectedCount:count('rejected'),adminSideArchivedCount:count('archived'),adminSideExpiredCount:adminManagedEvents.filter(isAdminEventExpired).length,adminSideDeletedCount:count('deleted')};
@@ -9995,6 +10070,150 @@ function renderAdminDesktopDashboard(){
   renderAdminDesktopChart(adminManagedEvents);
   renderAdminDesktopRecentEvents();
 }
+
+let adminReportSnapshot=null;
+function adminReportPeriodValue(record){
+  return String(record.createdAt||record.updatedAt||record.publishedAt||record.startDate||'').slice(0,10);
+}
+function adminReportInPeriod(record,from,to){
+  if(!from&&!to)return true;
+  const date=adminReportPeriodValue(record);
+  if(!date)return true;
+  return (!from||date>=from)&&(!to||date<=to);
+}
+function adminReportText(value){
+  const text=String(value??'').replace(/\\s+/g,' ').trim();
+  return /^[=+\\-@\\t\\r]/.test(text)?"'"+text:text;
+}
+async function openAdminReports(){
+  if(organizerRole!=='superadmin')return;
+  organizerShowView('organizerAdminReportsView');
+  await loadAdminReports();
+}
+async function loadAdminReports(){
+  if(organizerRole!=='superadmin'){
+    organizerSetMessage('adminReportsMessage','Laporan hanya tersedia untuk Superadmin.','error');
+    return;
+  }
+  const button=document.getElementById('refreshAdminReports');
+  if(button){button.disabled=true;button.textContent='Memuat…';}
+  organizerSetMessage('adminReportsMessage','Mengambil data acara, administrator, dan audit log…');
+  try{
+    const [eventsPayload,adminsPayload,auditPayload]=await Promise.all([
+      organizerApi('/api/admin/events'),
+      organizerApi('/api/admin/users?includeInactive=true'),
+      organizerApi('/api/admin/audit')
+    ]);
+    const from=document.getElementById('adminReportFrom').value;
+    const to=document.getElementById('adminReportTo').value;
+    if(from&&to&&from>to)throw new Error('Tanggal awal tidak boleh melewati tanggal akhir.');
+    const allEvents=Array.isArray(eventsPayload.events)?eventsPayload.events:[];
+    const allAdmins=Array.isArray(adminsPayload.admins)?adminsPayload.admins:[];
+    const allAudit=Array.isArray(auditPayload.entries)?auditPayload.entries:[];
+    const events=allEvents.filter(item=>adminReportInPeriod(item,from,to));
+    const admins=allAdmins.filter(item=>adminReportInPeriod(item,from,to));
+    const audit=allAudit.filter(item=>adminReportInPeriod(item,from,to));
+    adminReportSnapshot={events,admins,audit,from,to,generatedAt:new Date().toISOString()};
+    const stats=[
+      ['Total acara',events.filter(item=>item.status!=='deleted').length],
+      ['Menunggu verifikasi',events.filter(item=>item.status==='pending').length],
+      ['Telah diterbitkan',events.filter(item=>item.status==='published').length],
+      ['Ditolak',events.filter(item=>item.status==='rejected').length],
+      ['Admin aktif',admins.filter(item=>item.active===true).length],
+      ['Aktivitas tercatat',audit.length]
+    ];
+    const summary=document.getElementById('adminReportSummary');
+    summary.replaceChildren();
+    stats.forEach(([label,value])=>{
+      const card=document.createElement('article');
+      const title=document.createElement('span');title.textContent=String(label);
+      const number=document.createElement('strong');number.textContent=Number(value).toLocaleString('id-ID');
+      const note=document.createElement('small');note.textContent='Data sesuai periode';
+      card.append(title,number,note);summary.appendChild(card);
+    });
+    const period=from||to?(from||'awal data')+' sampai '+(to||'tanggal terbaru'):'seluruh periode tersedia';
+    organizerSetMessage('adminReportsMessage','Laporan '+period+': '+events.length+' acara, '+admins.length+' akun admin, dan '+audit.length+' aktivitas berhasil dimuat.','success');
+  }catch(error){
+    adminReportSnapshot=null;
+    organizerSetMessage('adminReportsMessage',error.message||'Laporan gagal dimuat.','error');
+  }finally{
+    if(button){button.disabled=false;button.innerHTML='<span aria-hidden="true">↻</span> Muat laporan';}
+  }
+}
+let adminXlsxPromise=null;
+function loadAdminXlsx(){
+  if(window.XLSX)return Promise.resolve(window.XLSX);
+  if(adminXlsxPromise)return adminXlsxPromise;
+  adminXlsxPromise=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    script.async=true;
+    script.onload=()=>window.XLSX?resolve(window.XLSX):reject(new Error('Library Excel gagal disiapkan.'));
+    script.onerror=()=>{adminXlsxPromise=null;reject(new Error('Library Excel tidak dapat dimuat. Periksa koneksi lalu coba lagi.'));};
+    document.head.appendChild(script);
+  });
+  return adminXlsxPromise;
+}
+function adminBuildSheet(XLSX,headers,rows,widths){
+  const values=[headers,...rows.map(row=>row.map(adminReportText))];
+  const sheet=XLSX.utils.aoa_to_sheet(values);
+  sheet['!cols']=widths.map(w=>({wch:w}));
+  sheet['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(0,values.length-1),c:headers.length-1}})};
+  sheet['!freeze']={xSplit:0,ySplit:1,topLeftCell:'A2',activePane:'bottomLeft',state:'frozen'};
+  return sheet;
+}
+async function exportAdminReportsExcel(){
+  if(organizerRole!=='superadmin')return;
+  const button=document.getElementById('exportAdminReportButton');
+  button.disabled=true;button.textContent='Menyiapkan Excel…';
+  try{
+    if(!adminReportSnapshot)await loadAdminReports();
+    if(!adminReportSnapshot)throw new Error('Muat laporan terlebih dahulu. Data laporan belum tersedia.');
+    const XLSX=await loadAdminXlsx();
+    const data=adminReportSnapshot;
+    const statusCount=status=>data.events.filter(item=>String(item.status||'')===status).length;
+    const period=data.from||data.to?(data.from||'Awal data')+' s.d. '+(data.to||'Terbaru'):'Seluruh periode tersedia';
+    const workbook=XLSX.utils.book_new();
+    const summaryRows=[
+      ['Nama laporan','Laporan Operasional Eventara Budaya'],
+      ['Periode',period],
+      ['Dibuat pada',data.generatedAt],
+      ['Total acara',data.events.filter(item=>item.status!=='deleted').length],
+      ['Menunggu verifikasi',statusCount('pending')],
+      ['Diterbitkan',statusCount('published')],
+      ['Perlu revisi',statusCount('revision')],
+      ['Ditolak',statusCount('rejected')],
+      ['Diarsipkan',statusCount('archived')],
+      ['Dihapus',statusCount('deleted')],
+      ['Admin aktif',data.admins.filter(item=>item.active===true).length],
+      ['Aktivitas audit',data.audit.length],
+      ['Catatan sumber','Data diekspor dari endpoint dashboard Eventara yang tersedia untuk akun Superadmin.']
+    ];
+    XLSX.utils.book_append_sheet(workbook,adminBuildSheet(XLSX,['Indikator','Nilai'],summaryRows,[30,80]),'Ringkasan');
+    const eventRows=data.events.map(item=>[
+      item.id,item.title,item.category,item.organizerName,item.status,item.format,
+      item.startDate,item.endDate,item.startTime,item.endTime,item.venue,item.district,
+      item.address,item.ticketType,item.ticketPrice,item.createdAt,item.updatedAt,item.publishedAt
+    ]);
+    XLSX.utils.book_append_sheet(workbook,adminBuildSheet(XLSX,
+      ['ID Acara','Nama Acara','Kategori','Penyelenggara','Status','Format','Tanggal Mulai','Tanggal Selesai','Jam Mulai','Jam Selesai','Tempat','Wilayah','Alamat','Jenis Tiket','Harga Tiket','Dibuat Pada','Diperbarui Pada','Diterbitkan Pada'],
+      eventRows,[24,36,24,28,24,16,16,16,13,13,30,20,42,16,20,23,23,23]),'Data Acara');
+    const adminRows=data.admins.map(item=>[item.email,item.active?'Aktif':'Nonaktif',item.createdAt,item.updatedAt]);
+    XLSX.utils.book_append_sheet(workbook,adminBuildSheet(XLSX,
+      ['Email Administrator','Status Akses','Akses Dibuat','Terakhir Diperbarui'],adminRows,[38,18,24,24]),'Daftar Admin');
+    const auditRows=data.audit.map(item=>[item.createdAt,item.actorEmail,item.action,item.target,item.details]);
+    XLSX.utils.book_append_sheet(workbook,adminBuildSheet(XLSX,
+      ['Waktu','Pelaku','Tindakan','Target','Keterangan'],auditRows,[24,38,30,34,65]),'Audit Log');
+    const now=new Date();
+    const stamp=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('');
+    XLSX.writeFile(workbook,'Laporan-Eventara-'+stamp+'.xlsx',{compression:true});
+    organizerSetMessage('adminReportsMessage','File Excel berhasil disiapkan. Periksa folder unduhan perangkatmu.','success');
+  }catch(error){
+    organizerSetMessage('adminReportsMessage',error.message||'Ekspor Excel gagal.','error');
+  }finally{
+    button.disabled=false;button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg> Unduh Excel (.xlsx)';
+  }
+}
 function openAdminDesktopSidebarView(view){
   if(view==='dashboard'){openAdminDashboard();return;}
   if(view==='moderation'){organizerShowView('organizerAdminView');loadAdminQueue();return;}
@@ -10007,6 +10226,7 @@ function openAdminDesktopSidebarView(view){
   if(view==='go'){openAdminGoPromotions();return;}
   if(view==='users'){openAdminUsers();return;}
   if(view==='audit'){openAdminAudit();return;}
+  if(view==='reports'){openAdminReports();return;}
 }
 document.getElementById('adminSideDashboard').addEventListener('click',()=>openAdminDesktopSidebarView('dashboard'));
 document.getElementById('adminSideModeration').addEventListener('click',()=>openAdminDesktopSidebarView('moderation'));
@@ -10019,11 +10239,13 @@ document.getElementById('adminSidePremium').addEventListener('click',()=>openAdm
 document.getElementById('adminSideGo').addEventListener('click',()=>openAdminDesktopSidebarView('go'));
 document.getElementById('adminSideUsers').addEventListener('click',()=>openAdminDesktopSidebarView('users'));
 document.getElementById('adminSideAudit').addEventListener('click',()=>openAdminDesktopSidebarView('audit'));
+document.getElementById('adminSideReports').addEventListener('click',()=>openAdminDesktopSidebarView('reports'));
 document.getElementById('adminQuickModeration').addEventListener('click',()=>openAdminDesktopSidebarView('moderation'));
 document.getElementById('adminQuickEvents').addEventListener('click',()=>openAdminDesktopSidebarView('events'));
 document.getElementById('adminQuickPremium').addEventListener('click',()=>openAdminDesktopSidebarView('premium'));
 document.getElementById('adminQuickUsers').addEventListener('click',()=>openAdminDesktopSidebarView('users'));
 document.getElementById('adminQuickAudit').addEventListener('click',()=>openAdminDesktopSidebarView('audit'));
+document.getElementById('adminQuickReports').addEventListener('click',()=>openAdminDesktopSidebarView('reports'));
 document.getElementById('adminDesktopNotifications').addEventListener('click',()=>openAdminDesktopSidebarView('moderation'));
 document.getElementById('adminDesktopSeeAll').addEventListener('click',()=>openAdminDesktopSidebarView('events'));
 document.getElementById('adminDesktopLogout').addEventListener('click',()=>document.getElementById('organizerSignOut').click());
@@ -10123,6 +10345,7 @@ document.getElementById('adminHomeEvents').addEventListener('click',openAdminMan
 document.getElementById('adminHomePremium').addEventListener('click',openAdminPremiumPromotions);
 document.getElementById('adminHomeUsers').addEventListener('click',openAdminUsers);
 document.getElementById('adminHomeAudit').addEventListener('click',openAdminAudit);
+document.getElementById('adminHomeReports').addEventListener('click',openAdminReports);
 document.getElementById('adminHomeBack').addEventListener('click',()=>{window.location.href='./';});
 document.getElementById('refreshAdminDashboard').addEventListener('click',loadAdminDashboard);
 document.getElementById('adminEventsBack').addEventListener('click',openAdminDashboard);
@@ -10144,6 +10367,9 @@ document.getElementById('adminEventSearch').addEventListener('input',renderAdmin
 document.getElementById('adminEventStatus').addEventListener('change',renderAdminManageEvents);
 document.getElementById('refreshAdminUsers').addEventListener('click',loadAdminUsers);
 document.getElementById('refreshAdminAudit').addEventListener('click',loadAdminAudit);
+document.getElementById('refreshAdminReports').addEventListener('click',loadAdminReports);
+document.getElementById('exportAdminReportButton').addEventListener('click',exportAdminReportsExcel);
+document.getElementById('adminReportsBack').addEventListener('click',openAdminDashboard);
 document.getElementById('adminUserForm').addEventListener('submit',grantAdminUser);
 let adminPremiumEvents=[];
 let adminPremiumPromotions=[];
