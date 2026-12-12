@@ -6001,7 +6001,13 @@ body{background:var(--ivory);color:var(--forest)}
 
 /* Dropdown must escape the navbar stacking box and remain tappable. */
 @media (max-width:760px){
-  .site-shell>.navbar{clip-path:none!important;overflow:visible!important}
+  .site-shell>.navbar{
+    /* On mobile the navbar already spans the viewport, so the giant desktop shadow is unnecessary. */
+    box-shadow:none!important;
+    clip-path:none!important;
+    overflow:visible!important;
+    z-index:1200!important;
+  }
   .site-shell>.navbar .nav-links{pointer-events:none}
   .site-shell>.navbar .nav-links.open{pointer-events:auto}
 }
