@@ -5213,8 +5213,21 @@ body{background:var(--ivory);color:var(--forest)}
           <button type="button" class="admin-sidebar-link" data-admin-view="moderation" id="adminSideModeration">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l5 5v13H7zM15 3v5h5M10 13h7M10 17h7M3 7v14h13"/></svg><span>Verifikasi Pengajuan</span><b class="admin-sidebar-count" id="adminSidePendingCount" hidden>0</b>
           </button>
-          <button type="button" class="admin-sidebar-link superadmin-only" data-admin-view="events" id="adminSideEvents">
+          <button type="button" class="admin-sidebar-link" data-admin-view="events" id="adminSideEvents">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h6"/></svg><span>Manajemen Acara</span>
+          </button>
+          <p class="admin-sidebar-label">RIWAYAT &amp; ARSIP</p>
+          <button type="button" class="admin-sidebar-link" data-admin-view="rejected" id="adminSideRejected">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg><span>Acara Ditolak</span><b class="admin-sidebar-count" id="adminSideRejectedCount" hidden>0</b>
+          </button>
+          <button type="button" class="admin-sidebar-link" data-admin-view="archived" id="adminSideArchived">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></svg><span>Acara Diarsipkan</span><b class="admin-sidebar-count" id="adminSideArchivedCount" hidden>0</b>
+          </button>
+          <button type="button" class="admin-sidebar-link" data-admin-view="expired" id="adminSideExpired">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M5 4l2 2M19 4l-2 2"/></svg><span>Acara Kedaluwarsa</span><b class="admin-sidebar-count" id="adminSideExpiredCount" hidden>0</b>
+          </button>
+          <button type="button" class="admin-sidebar-link" data-admin-view="deleted" id="adminSideDeleted">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 10v6m4-6v6"/></svg><span>Acara Dihapus</span><b class="admin-sidebar-count" id="adminSideDeletedCount" hidden>0</b>
           </button>
           <button type="button" class="admin-sidebar-link superadmin-only" data-admin-view="premium" id="adminSidePremium">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.4 6.2L21 11l-6.6 2.8L12 20l-2.4-6.2L3 11l6.6-2.8L12 2Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L17 18l1.2-.8L19 15Z"/></svg><span>Promosi Premium</span>
@@ -5586,12 +5599,12 @@ body{background:var(--ivory);color:var(--forest)}
         </div>
       </section>
       <section id="organizerAdminManageEventsView" class="organizer-view" hidden>
-        <p class="eyebrow">PENGELOLAAN KONTEN</p><h2>Manajemen acara</h2>
-        <p class="admin-dashboard-lead">Kelola acara dari semua penyelenggara. Pengarsipan dapat dipulihkan; penghapusan permanen tidak dapat dibatalkan.</p>
+        <p class="eyebrow">PENGELOLAAN KONTEN</p><h2 id="adminManageEventsTitle">Manajemen acara</h2>
+        <p class="admin-dashboard-lead" id="adminManageEventsLead">Kelola acara dari semua penyelenggara. Arsip dan tempat sampah dapat dipulihkan; penghapusan permanen hanya tersedia untuk superadmin.</p>
         <div class="admin-toolbar">
           <input id="adminEventSearch" type="search" placeholder="Cari nama acara, penyelenggara, atau lokasi" aria-label="Cari acara">
           <select id="adminEventStatus" aria-label="Filter status">
-            <option value="all">Semua status</option><option value="published">Diterbitkan</option><option value="pending">Menunggu verifikasi</option><option value="revision">Perlu revisi</option><option value="rejected">Ditolak</option><option value="draft">Draf</option><option value="cancelled">Dibatalkan</option><option value="archived">Diarsipkan</option>
+            <option value="all">Semua status</option><option value="published">Diterbitkan</option><option value="pending">Menunggu verifikasi</option><option value="revision">Perlu revisi</option><option value="rejected">Ditolak</option><option value="draft">Draf</option><option value="cancelled">Dibatalkan</option><option value="archived">Diarsipkan</option><option value="expired">Kedaluwarsa</option><option value="deleted">Tempat sampah</option>
           </select>
           <button type="button" id="refreshAdminEvents" class="organizer-secondary">Muat ulang</button>
         </div>
@@ -5999,7 +6012,7 @@ body{background:var(--ivory);color:var(--forest)}
       <button type="button" class="admin-mobile-nav-link active" data-admin-mobile-view="dashboard" id="adminMobileDashboard">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span>
       </button>
-      <button type="button" class="admin-mobile-nav-link mobile-superadmin-only" data-admin-mobile-view="events" id="adminMobileEvents">
+      <button type="button" class="admin-mobile-nav-link" data-admin-mobile-view="events" id="adminMobileEvents">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3"/></svg><span>Acara</span>
       </button>
       <button type="button" class="admin-mobile-nav-link" data-admin-mobile-view="moderation" id="adminMobileModeration">
@@ -6018,6 +6031,10 @@ body{background:var(--ivory);color:var(--forest)}
       <button type="button" data-admin-mobile-view="dashboard" id="adminDrawerDashboard">Dashboard</button>
       <button type="button" data-admin-mobile-view="moderation" id="adminDrawerModeration">Verifikasi Pengajuan</button>
       <button type="button" class="mobile-superadmin-only" data-admin-mobile-view="events" id="adminDrawerEvents">Manajemen Acara</button>
+      <button type="button" data-admin-mobile-view="rejected" id="adminDrawerRejected">Acara Ditolak</button>
+      <button type="button" data-admin-mobile-view="archived" id="adminDrawerArchived">Acara Diarsipkan</button>
+      <button type="button" data-admin-mobile-view="expired" id="adminDrawerExpired">Acara Kedaluwarsa</button>
+      <button type="button" data-admin-mobile-view="deleted" id="adminDrawerDeleted">Acara Dihapus</button>
       <button type="button" class="mobile-superadmin-only" data-admin-mobile-view="premium" id="adminDrawerPremium">Promosi Premium</button>
       <button type="button" class="mobile-superadmin-only" data-admin-mobile-view="go" id="adminDrawerGo">Paket Go</button>
       <button type="button" class="mobile-superadmin-only" data-admin-mobile-view="users" id="adminDrawerUsers">Manajemen Admin</button>
@@ -8204,7 +8221,7 @@ async function loadAdminQueue(){
 
 let adminManagedEvents=[];
 function adminStatusLabel(status){
-  return ({draft:'DRAF',pending:'MENUNGGU VERIFIKASI',revision:'PERLU REVISI',published:'DITERBITKAN',rejected:'DITOLAK',cancelled:'DIBATALKAN',archived:'DIARSIPKAN',cancellation_requested:'MENUNGGU PEMBATALAN'})[status]||String(status||'STATUS').toUpperCase();
+  return ({draft:'DRAF',pending:'MENUNGGU VERIFIKASI',revision:'PERLU REVISI',published:'DITERBITKAN',rejected:'DITOLAK',cancelled:'DIBATALKAN',archived:'DIARSIPKAN',deleted:'DIHAPUS · TEMPAT SAMPAH',cancellation_requested:'MENUNGGU PEMBATALAN'})[status]||String(status||'STATUS').toUpperCase();
 }
 function openAdminDashboard(){
   if(organizerRole!=='admin'&&organizerRole!=='superadmin')return;
@@ -8235,8 +8252,14 @@ async function loadAdminDashboard(){
     organizerSetMessage('adminDesktopMessage','Data diperbarui dari Cloudflare D1.','success');
   }catch(error){organizerSetMessage('adminHomeMessage',error.message||'Dashboard gagal dimuat.','error');}
 }
-async function openAdminManageEvents(){
-  if(organizerRole!=='superadmin')return;
+async function openAdminManageEvents(filter='all'){
+  if(organizerRole!=='admin'&&organizerRole!=='superadmin')return;
+  const selector=document.getElementById('adminEventStatus');
+  if(selector)selector.value=filter;
+  const titles={all:['Manajemen acara','Kelola seluruh acara dari semua penyelenggara.'],rejected:['Acara Ditolak','Pengajuan yang ditolak admin beserta catatan keputusan.'],archived:['Acara Diarsipkan','Acara yang sengaja disimpan dalam arsip dan dapat dipulihkan.'],expired:['Acara Kedaluwarsa','Acara terbit yang tanggal akhirnya sudah lewat. Kategori ini dihitung otomatis.'],deleted:['Acara Dihapus','Tempat sampah. Acara dapat dipulihkan; penghapusan permanen hanya untuk superadmin.']};
+  const selected=titles[filter]||titles.all;
+  document.getElementById('adminManageEventsTitle').textContent=selected[0];
+  document.getElementById('adminManageEventsLead').textContent=selected[1];
   organizerShowView('organizerAdminManageEventsView');
   await loadAdminManageEvents();
 }
@@ -8251,6 +8274,12 @@ async function loadAdminManageEvents(){
     organizerSetMessage('adminEventsMessage',adminManagedEvents.length+' acara ditemukan.','success');
   }catch(error){organizerSetMessage('adminEventsMessage',error.message||'Daftar acara gagal dimuat.','error');}
 }
+function adminTodayJakarta(){
+  return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+}
+function isAdminEventExpired(item){
+  return item.status==='published'&&!!item.endDate&&String(item.endDate)<adminTodayJakarta();
+}
 function renderAdminManageEvents(){
   const list=document.getElementById('adminManageEventList');
   if(!list)return;
@@ -8258,7 +8287,8 @@ function renderAdminManageEvents(){
   const status=document.getElementById('adminEventStatus').value;
   const items=adminManagedEvents.filter(item=>{
     const text=[item.title,item.organizerName,item.publisherName,item.category,item.venue,item.address,item.district].join(' ').toLowerCase();
-    return (!query||text.includes(query))&&(status==='all'||item.status===status);
+    const matchesStatus=status==='all'||(status==='expired'?isAdminEventExpired(item):item.status===status);
+    return (!query||text.includes(query))&&matchesStatus;
   }).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
   list.replaceChildren();
   if(!items.length){const empty=adminText('div','admin-empty','Tidak ada acara yang sesuai dengan pencarian atau filter.');list.appendChild(empty);return;}
@@ -8267,7 +8297,8 @@ function renderAdminManageEvents(){
     const head=adminText('div','admin-manage-head','');
     const titleArea=adminText('div','','');
     titleArea.append(adminText('h3','',item.title||'Tanpa nama'),adminText('p','admin-manage-meta',[getEventCategoryLabel(item.category),item.startDate].filter(Boolean).join(' · ')));
-    const statusPill=adminText('span','admin-status-pill',adminStatusLabel(item.status));
+    const expired=isAdminEventExpired(item);
+    const statusPill=adminText('span','admin-status-pill',expired?'KEDALUWARSA':adminStatusLabel(item.status));
     head.append(titleArea,statusPill);
     const place=adminText('p','admin-manage-meta',[item.venue,item.address,item.district].filter(Boolean).join(' · ')||'Lokasi belum diisi');
     const organizerMeta=adminText('p','admin-manage-meta','Penyelenggara: '+(item.organizerName||'Belum dicantumkan'));
@@ -8275,10 +8306,22 @@ function renderAdminManageEvents(){
     const created=adminText('p','admin-manage-meta','Diperbarui: '+(item.updatedAt||'—'));
     card.append(head,place,organizerMeta,publisherMeta,created);
     if(item.status==='archived'&&item.archiveNote)card.appendChild(adminText('p','admin-manage-note','Alasan arsip: '+item.archiveNote));
+    if(item.status==='deleted'){
+      if(item.deleteNote)card.appendChild(adminText('p','admin-manage-note','Alasan penghapusan: '+item.deleteNote));
+      if(item.deletedAt)card.appendChild(adminText('p','admin-manage-meta','Dipindahkan ke tempat sampah: '+item.deletedAt+' · '+(item.deletedBy||'Admin')));
+    }
     const actions=adminText('div','admin-manage-actions','');
-    if(organizerRole==='superadmin'){
+    if(item.status==='deleted'){
+      const restoreTrash=document.createElement('button');restoreTrash.type='button';restoreTrash.className='organizer-secondary';restoreTrash.textContent='Pulihkan dari tempat sampah';
+      restoreTrash.addEventListener('click',()=>restoreDeletedAdminEvent(item));
+      actions.appendChild(restoreTrash);
+      if(organizerRole==='superadmin'){
+        const purge=document.createElement('button');purge.type='button';purge.className='organizer-secondary';purge.textContent='Hapus permanen';
+        purge.addEventListener('click',()=>purgeAdminEvent(item));actions.appendChild(purge);
+      }
+    }else{
       if(item.status==='archived'){
-        const restore=document.createElement('button');restore.type='button';restore.className='organizer-secondary';restore.textContent='Pulihkan';
+        const restore=document.createElement('button');restore.type='button';restore.className='organizer-secondary';restore.textContent='Pulihkan dari arsip';
         restore.addEventListener('click',()=>restoreAdminEvent(item));
         actions.appendChild(restore);
       }else{
@@ -8286,7 +8329,8 @@ function renderAdminManageEvents(){
         archive.addEventListener('click',()=>archiveAdminEvent(item));
         actions.appendChild(archive);
       }
-      const remove=document.createElement('button');remove.type='button';remove.className='organizer-secondary';remove.textContent='Hapus permanen';remove.addEventListener('click',()=>deleteAdminEvent(item));actions.appendChild(remove);
+      const remove=document.createElement('button');remove.type='button';remove.className='organizer-secondary';remove.textContent='Pindahkan ke tempat sampah';
+      remove.addEventListener('click',()=>moveAdminEventToTrash(item));actions.appendChild(remove);
     }
     card.appendChild(actions);
     list.appendChild(card);
@@ -8311,19 +8355,40 @@ async function restoreAdminEvent(item){
     await loadAdminManageEvents();await loadAdminDashboard();
   }catch(error){organizerSetMessage('adminEventsMessage',error.message||'Pemulihan gagal.','error');}
 }
-async function deleteAdminEvent(item){
-  const note=window.prompt('Alasan menghapus permanen "'+item.title+'":');
+async function moveAdminEventToTrash(item){
+  const note=window.prompt('Alasan memindahkan acara ke tempat sampah "'+item.title+'":');
   if(note===null)return;
   if(note.trim().length<5){organizerSetMessage('adminEventsMessage','Alasan penghapusan minimal 5 karakter.','error');return;}
-  const confirmation=window.prompt('Untuk menghapus permanen, ketik persis nama acara berikut:\n'+item.title);
-  if(confirmation===null)return;
-  if(confirmation!==item.title){organizerSetMessage('adminEventsMessage','Nama acara tidak cocok. Penghapusan dibatalkan.','error');return;}
-  if(!window.confirm('Penghapusan permanen tidak dapat dibatalkan. Lanjutkan?'))return;
+  if(!window.confirm('Acara akan disembunyikan dari katalog dan dipindahkan ke tempat sampah. Acara masih dapat dipulihkan. Lanjutkan?'))return;
   try{
-    await organizerApi('/api/admin/events/'+encodeURIComponent(item.id)+'/delete',{method:'POST',body:JSON.stringify({note:note.trim(),confirmTitle:confirmation})});
-    organizerSetMessage('adminEventsMessage','Acara berhasil dihapus permanen.','success');
+    await organizerApi('/api/admin/events/'+encodeURIComponent(item.id)+'/delete',{method:'POST',body:JSON.stringify({note:note.trim()})});
+    organizerSetMessage('adminEventsMessage','Acara dipindahkan ke tempat sampah dan masih dapat dipulihkan.','success');
     await loadAdminManageEvents();await loadAdminDashboard();
-  }catch(error){organizerSetMessage('adminEventsMessage',error.message||'Penghapusan gagal.','error');}
+  }catch(error){organizerSetMessage('adminEventsMessage',error.message||'Acara gagal dipindahkan ke tempat sampah.','error');}
+}
+async function restoreDeletedAdminEvent(item){
+  const note=window.prompt('Catatan pemulihan (opsional):','Dipulihkan dari tempat sampah oleh admin');
+  if(note===null)return;
+  try{
+    await organizerApi('/api/admin/events/'+encodeURIComponent(item.id)+'/restore-deleted',{method:'POST',body:JSON.stringify({note:note.trim()})});
+    organizerSetMessage('adminEventsMessage','Acara berhasil dipulihkan dari tempat sampah.','success');
+    await loadAdminManageEvents();await loadAdminDashboard();await loadAdminQueue();
+  }catch(error){organizerSetMessage('adminEventsMessage',error.message||'Pemulihan gagal.','error');}
+}
+async function purgeAdminEvent(item){
+  if(organizerRole!=='superadmin')return;
+  const note=window.prompt('Alasan penghapusan permanen "'+item.title+'":');
+  if(note===null)return;
+  if(note.trim().length<5){organizerSetMessage('adminEventsMessage','Alasan penghapusan permanen minimal 5 karakter.','error');return;}
+  const confirmation=window.prompt('Penghapusan permanen tidak dapat dipulihkan. Ketik persis nama acara berikut:\\n'+item.title);
+  if(confirmation===null)return;
+  if(confirmation!==item.title){organizerSetMessage('adminEventsMessage','Nama acara tidak cocok. Penghapusan permanen dibatalkan.','error');return;}
+  if(!window.confirm('Hapus permanen dari database? Tindakan ini tidak dapat dibatalkan.'))return;
+  try{
+    await organizerApi('/api/admin/events/'+encodeURIComponent(item.id)+'/purge',{method:'POST',body:JSON.stringify({note:note.trim(),confirmTitle:confirmation})});
+    organizerSetMessage('adminEventsMessage','Acara dihapus permanen.','success');
+    await loadAdminManageEvents();await loadAdminDashboard();
+  }catch(error){organizerSetMessage('adminEventsMessage',error.message||'Penghapusan permanen gagal.','error');}
 }
 async function openAdminUsers(){
   if(organizerRole!=='superadmin')return;
@@ -8493,10 +8558,12 @@ function renderAdminDesktopDashboard(){
   const roleNode=document.getElementById('adminDesktopUserRole');if(roleNode)roleNode.textContent=isSuper?'Superadmin':'Administrator';
   const avatar=document.getElementById('adminDesktopAvatar');if(avatar)avatar.textContent=String(name).trim().charAt(0).toUpperCase()||'E';
   const roleLabel=document.getElementById('adminSidebarRole');if(roleLabel)roleLabel.textContent=isSuper?'SUPERADMIN':'ADMINISTRATOR';
-  ['adminSideEvents','adminSidePremium','adminSideGo','adminSideUsers','adminSideAudit'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=!isSuper;});
+  ['adminSidePremium','adminSideGo','adminSideUsers','adminSideAudit'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=!isSuper;});
   ['adminQuickEvents','adminQuickPremium','adminQuickUsers','adminQuickAudit'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=!isSuper;});
   syncAdminMobileRoleAndIdentity();
   const pendingCount=count('pending');
+  const categoryCounts={adminSideRejectedCount:count('rejected'),adminSideArchivedCount:count('archived'),adminSideExpiredCount:adminManagedEvents.filter(isAdminEventExpired).length,adminSideDeletedCount:count('deleted')};
+  Object.entries(categoryCounts).forEach(([id,value])=>{const node=document.getElementById(id);if(node){node.textContent=String(value);node.hidden=value===0;}});
   ['adminMobileBellCount','adminMobileNavPending'].forEach(id=>{
     const node=document.getElementById(id);if(!node)return;node.textContent=String(pendingCount);node.hidden=pendingCount===0;
   });
@@ -8511,7 +8578,11 @@ function renderAdminDesktopDashboard(){
 function openAdminDesktopSidebarView(view){
   if(view==='dashboard'){openAdminDashboard();return;}
   if(view==='moderation'){organizerShowView('organizerAdminView');loadAdminQueue();return;}
-  if(view==='events'){openAdminManageEvents();return;}
+  if(view==='events'){openAdminManageEvents('all');return;}
+  if(view==='rejected'){openAdminManageEvents('rejected');return;}
+  if(view==='archived'){openAdminManageEvents('archived');return;}
+  if(view==='expired'){openAdminManageEvents('expired');return;}
+  if(view==='deleted'){openAdminManageEvents('deleted');return;}
   if(view==='premium'){openAdminPremiumPromotions();return;}
   if(view==='go'){openAdminGoPromotions();return;}
   if(view==='users'){openAdminUsers();return;}
@@ -8520,6 +8591,10 @@ function openAdminDesktopSidebarView(view){
 document.getElementById('adminSideDashboard').addEventListener('click',()=>openAdminDesktopSidebarView('dashboard'));
 document.getElementById('adminSideModeration').addEventListener('click',()=>openAdminDesktopSidebarView('moderation'));
 document.getElementById('adminSideEvents').addEventListener('click',()=>openAdminDesktopSidebarView('events'));
+document.getElementById('adminSideRejected').addEventListener('click',()=>openAdminDesktopSidebarView('rejected'));
+document.getElementById('adminSideArchived').addEventListener('click',()=>openAdminDesktopSidebarView('archived'));
+document.getElementById('adminSideExpired').addEventListener('click',()=>openAdminDesktopSidebarView('expired'));
+document.getElementById('adminSideDeleted').addEventListener('click',()=>openAdminDesktopSidebarView('deleted'));
 document.getElementById('adminSidePremium').addEventListener('click',()=>openAdminDesktopSidebarView('premium'));
 document.getElementById('adminSideGo').addEventListener('click',()=>openAdminDesktopSidebarView('go'));
 document.getElementById('adminSideUsers').addEventListener('click',()=>openAdminDesktopSidebarView('users'));
@@ -8633,7 +8708,7 @@ document.getElementById('refreshAdminDashboard').addEventListener('click',loadAd
 document.getElementById('adminEventsBack').addEventListener('click',openAdminDashboard);
 document.getElementById('adminUsersBack').addEventListener('click',openAdminDashboard);
 document.getElementById('adminAuditBack').addEventListener('click',openAdminDashboard);
-document.getElementById('refreshAdminEvents').addEventListener('click',loadAdminManageEvents);
+document.getElementById('refreshAdminEvents').addEventListener('click',()=>loadAdminManageEvents(document.getElementById('adminEventStatus').value));
 document.getElementById('refreshAdminPremium').addEventListener('click',loadAdminPremiumPromotions);
 document.getElementById('adminPremiumBack').addEventListener('click',openAdminDashboard);
 document.getElementById('adminGoBack').addEventListener('click',openAdminDashboard);
