@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+
+Sitemap: https://temukanbudaya.github.io/eventara-budaya/sitemap.xml
