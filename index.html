@@ -7576,14 +7576,16 @@ function renderPublicEventTicketTypes(item){
     const name=document.createElement('strong');name.textContent=ticket.name;
     const price=document.createElement('strong');price.className='detail-ticket-price';price.textContent=formatEventTicketPrice(ticket.price);
     head.append(name,price);card.appendChild(head);
-    const status=document.createElement('span');status.className='detail-ticket-status';
-    const saleStatus=getTicketSaleStatus(ticket);status.textContent=saleStatus;
-    status.dataset.status=saleStatus==='Sedang Dijual'?'active':saleStatus==='Belum Dibuka'?'upcoming':saleStatus==='Penjualan Berakhir'?'ended':'unspecified';
-    card.appendChild(status);
+    const hasSalePeriod=Boolean(ticket.saleStartDate&&ticket.saleEndDate);
+    if(hasSalePeriod){
+      const status=document.createElement('span');status.className='detail-ticket-status';
+      const saleStatus=getTicketSaleStatus(ticket);status.textContent=saleStatus;
+      status.dataset.status=saleStatus==='Sedang Dijual'?'active':saleStatus==='Belum Dibuka'?'upcoming':saleStatus==='Penjualan Berakhir'?'ended':'unspecified';
+      card.appendChild(status);
+    }
     const facts=[];
     if(ticket.quota)facts.push('Kuota '+new Intl.NumberFormat('id-ID').format(Number(ticket.quota))+' tiket');
-    if(ticket.saleStartDate&&ticket.saleEndDate)facts.push('Penjualan '+formatCatalogDate(ticket.saleStartDate)+' – '+formatCatalogDate(ticket.saleEndDate));
-    else facts.push('Jadwal penjualan tidak dicantumkan');
+    if(hasSalePeriod)facts.push('Penjualan '+formatCatalogDate(ticket.saleStartDate)+' – '+formatCatalogDate(ticket.saleEndDate));
     if(facts.length){const meta=document.createElement('p');meta.className='detail-ticket-meta';meta.textContent=facts.join(' · ');card.appendChild(meta);}
     if(ticket.description){const description=document.createElement('p');description.className='detail-ticket-description';description.textContent=ticket.description;card.appendChild(description);}
     list.appendChild(card);
